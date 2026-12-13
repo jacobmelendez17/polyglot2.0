@@ -3,17 +3,35 @@ import { render, screen, within } from "@testing-library/react";
 
 import { PracticeHub } from "@/components/practice/practice-hub";
 import { buildPracticeHubView } from "@/domains/practice";
-import type { PracticeTypeActivity } from "@/domains/practice";
+import type {
+  PracticeConjugationFeature,
+  PracticeTypeActivity,
+} from "@/domains/practice";
 
 const NOW = new Date("2026-09-23T12:00:00.000Z");
+
+function conjugationFeature(
+  qualifyingVerbCount: number,
+): PracticeConjugationFeature {
+  return {
+    status: "supported",
+    tenseLabels: ["Present indicative"],
+    unlock: {
+      qualifyingVerbCount,
+      requiredVerbCount: 7,
+      isUnlocked: qualifyingVerbCount >= 7,
+    },
+  };
+}
 
 function renderHub(
   activity: PracticeTypeActivity[] = [],
   skillFilter: Parameters<typeof PracticeHub>[0]["skillFilter"] = "all",
+  conjugation: PracticeConjugationFeature = conjugationFeature(0),
 ) {
   return render(
     <PracticeHub
-      view={buildPracticeHubView(activity, NOW)}
+      view={buildPracticeHubView(activity, NOW, conjugation)}
       skillFilter={skillFilter}
     />,
   );
@@ -40,7 +58,8 @@ describe("PracticeHub", () => {
   it("never links to a practice whose route does not exist yet", () => {
     renderHub();
 
-    // Only the skill filter links exist; every practice is "Coming soon".
+    // Only the skill filter links exist; every unbuilt practice is "Coming soon",
+    // and Grammar conjugations is "Locked" for a learner who has not earned it.
     const hubLinks = screen
       .getAllByRole("link")
       .map((link) => link.getAttribute("href"));
@@ -119,5 +138,71 @@ describe("PracticeHub", () => {
 
     const filter = screen.getByRole("navigation", { name: "Filter by skill" });
     expect(within(filter).getByLabelText("2 practices")).toBeInTheDocument();
+  });
+});
+
+describe("PracticeHub — Grammar conjugations card (spec 28 §5.1)", () => {
+  const card = () =>
+    screen.getByRole("article", { name: /Grammar conjugations/ });
+
+  it("says it is locked, what unlocks it, and how many verbs qualify", () => {
+    renderHub([], "all", conjugationFeature(4));
+
+    // The badge beside the title; the disabled button says it again.
+    expect(
+      within(card()).getByText("Locked", { selector: "span" }),
+    ).toBeInTheDocument();
+    expect(
+      within(card()).getByText(
+        "Reach Familiar 1 with seven verbs to unlock conjugation practice.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(card()).getByText("4 / 7 verbs")).toBeInTheDocument();
+    expect(
+      within(card()).getByRole("progressbar", { name: "4 of 7 verbs" }),
+    ).toBeInTheDocument();
+  });
+
+  it("offers no way in while locked: a disabled control, not a link", () => {
+    renderHub([], "all", conjugationFeature(4));
+
+    const action = within(card()).getByRole("button", { name: "Locked" });
+    expect(action).toBeDisabled();
+    expect(within(card()).queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("links to the setup page once unlocked, with no lock message", () => {
+    renderHub([], "all", conjugationFeature(7));
+
+    expect(
+      within(card()).getByRole("link", { name: /Set up/ }),
+    ).toHaveAttribute("href", "/practice/conjugation");
+    expect(within(card()).queryByText("Locked")).not.toBeInTheDocument();
+    expect(within(card()).queryByText(/\/ 7 verbs/)).not.toBeInTheDocument();
+  });
+
+  it("shows no unlock progress once unlocked", () => {
+    renderHub([], "all", conjugationFeature(7));
+    expect(within(card()).queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+
+  it("lists the language's tenses as tags", () => {
+    renderHub([], "all", conjugationFeature(7));
+
+    const tenses = within(card()).getByRole("list", { name: "Tenses covered" });
+    expect(within(tenses).getAllByRole("listitem")).toHaveLength(1);
+    expect(within(tenses).getByText("Present indicative")).toBeInTheDocument();
+  });
+
+  it("falls back to Coming soon, with no tags, for a language without conjugation", () => {
+    renderHub([], "all", { status: "unsupported" });
+
+    expect(
+      within(card()).getByRole("button", { name: "Coming soon" }),
+    ).toBeDisabled();
+    expect(within(card()).queryByText("Locked")).not.toBeInTheDocument();
+    expect(
+      within(card()).queryByRole("list", { name: "Tenses covered" }),
+    ).not.toBeInTheDocument();
   });
 });

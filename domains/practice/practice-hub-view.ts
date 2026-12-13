@@ -1,7 +1,7 @@
 import { formatRelativeTime } from "@/lib/time/format-relative-time";
 
+import { describeConjugationUnlockRequirement } from "./conjugation/conjugation-config";
 import {
-  CONJUGATION_TENSES,
   PRACTICE_DEFINITIONS,
   PRACTICE_SKILL_DEFINITIONS,
   PRACTICE_TESTS_HREF,
@@ -11,6 +11,8 @@ import {
 import {
   PRACTICE_SKILLS,
   type PracticeCardView,
+  type PracticeConjugationFeature,
+  type PracticeFeatureUnlockView,
   type PracticeFeatureView,
   type PracticeGroveView,
   type PracticeHubView,
@@ -109,11 +111,27 @@ function buildWalk(): PracticeWalkView {
   };
 }
 
+function buildConjugationUnlock(
+  conjugation: PracticeConjugationFeature,
+): PracticeFeatureUnlockView | null {
+  if (conjugation.status === "unsupported") return null;
+  const { qualifyingVerbCount, requiredVerbCount, isUnlocked } =
+    conjugation.unlock;
+  return {
+    isUnlocked,
+    qualifyingCount: qualifyingVerbCount,
+    requiredCount: requiredVerbCount,
+    requirement: describeConjugationUnlockRequirement(requiredVerbCount),
+  };
+}
+
 function buildFeatures(
   activityByType: ReadonlyMap<PracticeType, PracticeTypeActivity>,
   now: Date,
+  conjugationFeature: PracticeConjugationFeature,
 ): PracticeFeatureView[] {
   const conjugation = toCardView("conjugation", activityByType, now);
+  const unlock = buildConjugationUnlock(conjugationFeature);
   return [
     {
       id: "tests",
@@ -124,28 +142,39 @@ function buildFeatures(
       href: PRACTICE_TESTS_HREF,
       lastPracticedLabel: null,
       tags: [],
+      unlock: null,
     },
     {
       id: "conjugation",
       eyebrow: "Grammar",
       title: conjugation.title,
       description: conjugation.description,
-      href: conjugation.href,
+      // Offered only once it is open. A locked learner who types the URL
+      // still reaches the route, which shows the locked state.
+      href: unlock?.isUnlocked ? conjugation.href : null,
       lastPracticedLabel: conjugation.lastPracticedLabel,
-      tags: [...CONJUGATION_TENSES],
+      // The language's own tenses, never a list the hub hard-codes — spec 28
+      // forbids inventing tenses beyond what is configured.
+      tags:
+        conjugationFeature.status === "supported"
+          ? [...conjugationFeature.tenseLabels]
+          : [],
+      unlock,
     },
   ];
 }
 
 /**
  * Pure composition of the Practice hub from static configuration plus one
- * learner's aggregated activity. `now` is injected (code-standards.md) and is
- * used only to word "last practiced" labels — nothing here decides
- * eligibility or unlocks.
+ * learner's aggregated activity and Grammar Practice standing. `now` is
+ * injected (code-standards.md) and is used only to word "last practiced"
+ * labels — nothing here decides eligibility or unlocks; the unlock arrives
+ * already decided by the server.
  */
 export function buildPracticeHubView(
   activity: readonly PracticeTypeActivity[],
   now: Date,
+  conjugation: PracticeConjugationFeature,
 ): PracticeHubView {
   const activityByType = new Map(
     activity.map((entry) => [entry.practiceType, entry]),
@@ -169,6 +198,6 @@ export function buildPracticeHubView(
     today: buildToday(activityByType),
     walk: buildWalk(),
     groves,
-    features: buildFeatures(activityByType, now),
+    features: buildFeatures(activityByType, now, conjugation),
   };
 }

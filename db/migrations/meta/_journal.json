@@ -351,6 +351,13 @@
       "when": 1792269245367,
       "tag": "0049_add_analytics_consent",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797196969515,
+      "tag": "0050_add_conjugation_tables",
+      "breakpoints": true
     }
   ]
 }

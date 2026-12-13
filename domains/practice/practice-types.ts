@@ -1,3 +1,5 @@
+import type { ConjugationUnlockSummary } from "./conjugation/conjugation-types";
+
 /**
  * Every practice activity a learner can complete. Mirrors the `practice_type`
  * database enum (`db/schema/practice.ts`); a value is added in both places.
@@ -74,16 +76,46 @@ export type PracticeWalkView = {
   startHref: string | null;
 };
 
+/**
+ * How far a learner is from opening a feature that has an unlock rule (spec 28
+ * §5.1). Every number is calculated on the server from the learner's own
+ * progress; nothing here is something a browser could assert.
+ */
+export type PracticeFeatureUnlockView = {
+  isUnlocked: boolean;
+  qualifyingCount: number;
+  requiredCount: number;
+  /** Plain statement of what unlocks the feature, shown while it is locked. */
+  requirement: string;
+};
+
 export type PracticeFeatureView = {
   id: "tests" | "conjugation";
   eyebrow: string;
   title: string;
   description: string;
+  /** Null while the feature is locked or its route has not shipped. */
   href: string | null;
   lastPracticedLabel: string | null;
-  /** Static list of what a drill covers, shown as plain tags. */
+  /** What a drill covers, shown as plain tags. For conjugation these come from the language's own configuration. */
   tags: string[];
+  /** `null` for a feature with no unlock rule. */
+  unlock: PracticeFeatureUnlockView | null;
 };
+
+/**
+ * What the hub needs to know about Grammar Practice for the active language.
+ * `unsupported` is a language with no conjugation system configured, which
+ * shows the card as not yet available rather than as locked: no number of
+ * verbs would ever open it.
+ */
+export type PracticeConjugationFeature =
+  | { status: "unsupported" }
+  | {
+      status: "supported";
+      tenseLabels: readonly string[];
+      unlock: ConjugationUnlockSummary;
+    };
 
 /** One skill's count on the station train: sessions completed today. */
 export type PracticeTodaySkillView = {

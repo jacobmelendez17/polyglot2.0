@@ -17,6 +17,8 @@ export {
 export { PRACTICE_SKILLS, PRACTICE_TYPES } from "./practice-types";
 export type {
   PracticeCardView,
+  PracticeConjugationFeature,
+  PracticeFeatureUnlockView,
   PracticeFeatureView,
   PracticeGroveView,
   PracticeHubView,

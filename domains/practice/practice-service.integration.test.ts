@@ -179,6 +179,7 @@ describe("getPracticeHub", () => {
         userId,
         languageId,
         timeZone: "UTC",
+        includeNsfw: false,
       });
       const writing = view.groves.find((grove) => grove.skill === "writing");
 

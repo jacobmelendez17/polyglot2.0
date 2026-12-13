@@ -1,4 +1,5 @@
 export * from "./admin";
+export * from "./conjugation";
 export * from "./curriculum";
 export * from "./curriculum-imports";
 export * from "./decks";

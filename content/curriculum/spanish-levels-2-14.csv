@@ -1,0 +1,709 @@
+word,translation,definition,creator_notes,part_of_speech,item_type,curriculum_key,language,level,level_name,batch_id,group_name,article,pronunciation,ipa,context,synonyms,variations,register
+ser,to be,"irregular verb that identifies or classifies someone or something. It helps identify who or what someone or something is, or where they come from. It also expresses professions, relationships, time and dates, and where events take place.",,verb,vocabulary,,es-MX,2,Level 2,1,Core Verbs,N/A,sehr,/seɾ/,,N/A,soy|eres|es|somos|son,
+estar,to be,"irregular and auxiliary verb that describes something or someone or the state they are in. Use this for locations, feelings, physical conditions, results, and ongoing actions with a gerund (see gerunds).",,verb,vocabulary,,es-MX,2,Level 2,1,Core Verbs,N/A,ehs-TAHR,/esˈtaɾ/,,N/A,estoy|estás|está|estamos|están,
+tener,to have,"irregular verb expressing having or possessing something. It is also used to state age and describe experiences such as hunger, thirst, and fear. (See tener que + infinitive)",,verb,vocabulary,,es-MX,2,Level 2,1,Core Verbs,N/A,teh-NEHR,/teˈneɾ/,,N/A,tengo|tienes|tiene|tenemos|tienen,
+querer,to want / to love,irregular verb expressing desire or affection. This can mean wanting an object or wanting to do something. It can also express love or care for someone depending on context.,,verb,vocabulary,,es-MX,2,Level 2,1,Core Verbs,N/A,keh-REHR,/keˈɾeɾ/,,desear,quiero|quieres|quiere|queremos|quieren,
+poder,to be able to / can,"irregular verb expressing the ability to do something, having permission, or something being possible",,verb,vocabulary,,es-MX,2,Level 2,1,Core Verbs,N/A,poh-DEHR,/poˈdeɾ/,,N/A,puedo|puedes|puede|podemos|pueden,
+ir,to go,irregular verb meaning to go or travel somewhere. Can express intended or expected future action (see ir a + infinitive),,verb,vocabulary,,es-MX,2,Level 2,1,Core Verbs,N/A,eer,/iɾ/,,N/A,voy|vas|va|vamos|van,
+hacer,to do / to make,"irregular action verb for doing, making, preparing, or producing something. Also used in expressions about weather or elapsed time",,verb,vocabulary,,es-MX,2,Level 2,1,Core Verbs,N/A,ah-SEHR,/aˈseɾ/,,N/A,hago|haces|hace|hacemos|hacen,
+hablar,to speak / to talk,"regular action verb for communicating, talking, or speaking a language",,verb,vocabulary,,es-MX,2,Level 2,1,Core Verbs,N/A,ah-BLAHR,/aˈblaɾ/,,conversar,hablo|hablas|habla|hablamos|hablan,
+ayudar,to help,,,verb,vocabulary,,es-MX,2,Level 2,1,Core Verbs,,,,,,,Neutral
+necesitar,to need,,,verb,vocabulary,,es-MX,2,Level 2,1,Core Verbs,N/A,neh-seh-see-TAHR,/nesesiˈtaɾ/,,requerir,necesito|necesitas|necesita|necesitamos|necesitan,
+gustar,to like / to be pleasing,,,verb,vocabulary,,es-MX,2,Level 2,1,Core Verbs,N/A,goos-TAHR,/ɡusˈtaɾ/,me/te/le/nos/les + gusta + singular noun/infinitive; + gustan + plural noun,agradar,gusta|gustan|gusto|gustas|gustamos,Neutral
+saber,to know (facts / know how to),,,verb,vocabulary,,es-MX,2,Level 2,1,Core Verbs,N/A,sah-BEHR,/saˈbeɾ/,saber + fact; saber + que + clause; saber + infinitive (know how to),N/A,sé|sabes|sabe|sabemos|saben,Neutral
+comer,to eat,regular action verb for eating,,verb,vocabulary,,es-MX,2,Level 2,2,Food and Drinks,N/A,koh-MEHR,/koˈmeɾ/,,N/A,como|comes|come|comemos|comen,
+beber,to drink,regular action verb for drinking or consuming a liquid,,verb,vocabulary,,es-MX,2,Level 2,2,Food and Drinks,N/A,beh-BEHR,/beˈbeɾ/,,tomar,bebo|bebes|bebe|bebemos|beben,
+agua,water,"clear liquid for drinking, washing, and everyday life.",,noun,vocabulary,,es-MX,2,Level 2,2,Food and Drinks,el,AH-gwah,/ˈaɡwa/,,N/A,aguas,
+café,coffee,"1. A drink made from roasted coffee beans
+2. A place that serves coffee",,noun,vocabulary,,es-MX,2,Level 2,2,Food and Drinks,el,kah-FEH,/kaˈfe/,,N/A,cafés,
+leche,milk,white liquid used as a drink or ingredient.,,noun,vocabulary,,es-MX,2,Level 2,2,Food and Drinks,la,LEH-cheh,/ˈletʃe/,,N/A,leches,
+pan,bread,"baked food typically made from flour, water, and yeast.",,noun,vocabulary,,es-MX,2,Level 2,2,Food and Drinks,el,pahn,/pan/,,N/A,panes,
+arroz,rice,edible grain commonly boiled or steamed as a staple food.,,noun,vocabulary,,es-MX,2,Level 2,2,Food and Drinks,el,ah-ROHS,/aˈros/,,N/A,arroces,
+pollo,chicken,meat of a chicken used as food,,noun,vocabulary,,es-MX,2,Level 2,2,Food and Drinks,el,POH-yoh,/ˈpoʝo/,,N/A,pollos,
+carne,meat,flesh of an animal prepared or eaten as food.,,noun,vocabulary,,es-MX,2,Level 2,2,Food and Drinks,la,KAR-neh,/ˈkaɾne/,,N/A,carnes,
+fruta,fruit,category of food that is the edible part of plants usually containing seeds.,,noun,vocabulary,,es-MX,2,Level 2,2,Food and Drinks,la,FROO-tah,/ˈfɾuta/,,N/A,frutas,
+comida,food / meal,food in general or a particular meal.,,noun,vocabulary,,es-MX,2,Level 2,2,Food and Drinks,la,koh-MEE-dah,/koˈmida/,,alimento,comidas,
+bebida,drink / beverage,liquid served or prepared for someone to drink,,noun,vocabulary,,es-MX,2,Level 2,2,Food and Drinks,la,beh-BEE-dah,/beˈbida/,,N/A,bebidas,
+hambre,hunger,,,noun,vocabulary,,es-MX,2,Level 2,2,Food and Drinks,la,,,,,,Neutral
+sed,thirst,,,noun,vocabulary,,es-MX,2,Level 2,2,Food and Drinks,la,,,,,,Neutral
+abuelo,grandfather,,,noun,vocabulary,,es-MX,2,Level 2,3,People and Animals,el,ehl ah-BWEH-loh,/aˈbwelo/,,,,
+abuela,grandmother,,,noun,vocabulary,,es-MX,2,Level 2,3,People and Animals,la,lah ah-BWEH-lah,/aˈbwela/,,,,
+bebé,baby,,,noun,vocabulary,,es-MX,2,Level 2,3,People and Animals,el / la,beh-BEH,/beˈbe/,el/la + bebé; tener un bebé; bebé de + person,N/A,bebés,Neutral
+niño,boy / child,,,noun m,vocabulary,,es-MX,2,Level 2,3,People and Animals,el,NEE-nyoh,/ˈniɲo/,el + niño; niño + adjective; niños (plural),N/A,niños,Neutral
+niña,girl / child,,,noun f,vocabulary,,es-MX,2,Level 2,3,People and Animals,la,NEE-nyah,/ˈniɲa/,la + niña; niña + adjective; niñas (plural),N/A,niñas,Neutral
+hombre,man,,,noun m,vocabulary,,es-MX,2,Level 2,3,People and Animals,el,OHM-breh,/ˈombɾe/,el + hombre; hombre + adjective; hombres (plural),N/A,hombres,Neutral
+mujer,woman,,,noun f,vocabulary,,es-MX,2,Level 2,3,People and Animals,la,moo-HEHR,/muˈxeɾ/,la + mujer; mujer + adjective; mujeres (plural),N/A,mujeres,Neutral
+gente,people,,,noun,vocabulary,,es-MX,2,Level 2,3,People and Animals,la,,,,,,Neutral
+señor,Mr. / sir,,,noun,vocabulary,,es-MX,2,Level 2,3,People and Animals,el,,,,,,Neutral
+señora,Mrs. / ma'am,,,noun,vocabulary,,es-MX,2,Level 2,3,People and Animals,la,,,,,,Neutral
+perro,dog,,,noun,vocabulary,,es-MX,2,Level 2,3,People and Animals,el,,,,,,Neutral
+gato,cat,,,noun,vocabulary,,es-MX,2,Level 2,3,People and Animals,el,,,,,,Neutral
+malo,bad,"description for something unfavorable in quality, behavior, or suitability",,adjective,vocabulary,,es-MX,2,Level 2,4,Descriptions 2,N/A,MAH-loh,/ˈmalo/,,N/A,mala|malos|malas,
+bonito,pretty / nice,description for something pleasant or attractive to look at,,adjective,vocabulary,,es-MX,2,Level 2,4,Descriptions 2,N/A,boh-NEE-toh,/boˈnito/,,lindo,bonita|bonitos|bonitas,
+feo,ugly,description for something unattractive or unpleasant to look at,,adjective,vocabulary,,es-MX,2,Level 2,4,Descriptions 2,N/A,FEH-oh,/ˈfeo/,,N/A,fea|feos|feas,
+nuevo,new,"description for something recently made, acquired, or introduced",,adjective,vocabulary,,es-MX,2,Level 2,4,Descriptions 2,N/A,NWEH-boh,/ˈnwebo/,,N/A,nueva|nuevos|nuevas,
+viejo,old,description for something or someone that has existed for a long time,,adjective,vocabulary,,es-MX,2,Level 2,4,Descriptions 2,N/A,VYEH-hoh,/ˈbjeho/,,N/A,vieja|viejos|viejas,
+fácil,easy,description for something that takes little effort to do or understand,,adjective,vocabulary,,es-MX,2,Level 2,4,Descriptions 2,N/A,FAH-seel,/ˈfasil/,,sencillo,fáciles,
+difícil,difficult / hard,description for something that takes considerable effort to do or understand,,adjective,vocabulary,,es-MX,2,Level 2,4,Descriptions 2,N/A,dee-FEE-seel,/diˈfisil/,,complicado,difíciles,
+poco,little / few,"indication for a small quantity, amount, or degree",,adjective / adverb / quantifier,vocabulary,,es-MX,2,Level 2,4,Descriptions 2,N/A,POH-koh,/ˈpoko/,,N/A,poca|pocos|pocas,
+mucho,much / many / a lot,"indication for a large quantity, amount, or degree",,adjective / adverb / quantifier,vocabulary,,es-MX,2,Level 2,4,Descriptions 2,N/A,MOO-choh,/ˈmutʃo/,,N/A,mucha|muchos|muchas,
+bien,well / good,,,adverb,vocabulary,,es-MX,2,Level 2,4,Descriptions 2,N/A,byehn,/bjen/,,,,
+mal,bad / badly,,,adverb,vocabulary,,es-MX,2,Level 2,4,Descriptions 2,N/A,mahl,/mal/,,,,
+aquí,here,,,adverb,vocabulary,,es-MX,2,Level 2,4,Descriptions 2,N/A,ah-KEE,/aˈki/,,,,
+ayuda,help,,,noun,vocabulary,,es-MX,2,Level 2,4,Descriptions 2,la,ah-YOO-dah,/aˈʝuda/,,,,
+favorito,favorite,,,adjective,vocabulary,,es-MX,2,Level 2,4,Descriptions 2,N/A,fah-boh-REE-toh,/faboˈɾito/,noun + favorito; ser + el/la + favorito,preferido,favorita|favoritos|favoritas,Neutral
+amable,kind / friendly,,,adjective,vocabulary,,es-MX,2,Level 2,4,Descriptions 2,N/A,ah-MAH-bleh,/aˈmable/,ser + amable; amable con + person,cordial,amables,Neutral
+tambien,also,,,N/A,grammar,,es-MX,2,Level 2,5,Grammar,N/A,,N/A,,,,
+pero,but,,,conjunction,grammar,,es-MX,2,Level 2,5,Grammar,N/A,PEH-roh,/ˈpeɾo/,,,,
+sin,without,,,preposition,grammar,,es-MX,2,Level 2,5,Grammar,N/A,seen,/sin/,,,,
+tú,you (informal singular),,,pronoun,grammar,,es-MX,2,Level 2,5,Grammar,N/A,too,/tu/,,N/A,N/A,
+él,he,,,pronoun,grammar,,es-MX,2,Level 2,5,Grammar,N/A,ehl,/el/,,N/A,N/A,
+ella,she,,,pronoun,grammar,,es-MX,2,Level 2,5,Grammar,N/A,EH-yah,/ˈeʝa/,,N/A,N/A,
+usted,you (formal singular),,,pronoun,grammar,,es-MX,2,Level 2,5,Grammar,N/A,oos-TEHD,/usˈted/,,N/A,Ud.,
+un / una,a / an,,,indefinite article,grammar,,es-MX,2,Level 2,5,Grammar,N/A,oon / OO-nah,"/un/, /ˈuna/",,N/A,N/A,
+los / las,the (plural),,,definite article,grammar,,es-MX,2,Level 2,5,Grammar,N/A,lohs / lahs,"/los/, /las/",,N/A,N/A,
+adjective placement,adjectives usually follow the noun,,,grammar,grammar,,es-MX,2,Level 2,5,Grammar,N/A,N/A,N/A,,N/A,N/A,
+adjective agreement,adjectives agree with noun gender and number,,,grammar,grammar,,es-MX,2,Level 2,5,Grammar,N/A,N/A,N/A,,N/A,N/A,
+Yes/no question formation,forming yes/no questions,,,grammar,grammar,,es-MX,2,Level 2,5,Grammar,,,,,,,Neutral
+domingo,Sunday,"1. first day of the week
+2. last day of the weekend",,noun,vocabulary,,es-MX,3,Level 3,1,Days of the Week,el,doh-MEEN-goh,/doˈmiŋɡo/,,N/A,domingos,
+lunes,Monday,first day of the business day or weekday,,noun,vocabulary,,es-MX,3,Level 3,1,Days of the Week,el,LOO-nehs,/ˈlunes/,,N/A,N/A,
+martes,Tuesday,second day of the business day or weekday,,noun,vocabulary,,es-MX,3,Level 3,1,Days of the Week,el,MAR-tehs,/ˈmaɾtes/,,N/A,N/A,
+miércoles,Wednesday,third day of the business day or weekday,,noun,vocabulary,,es-MX,3,Level 3,1,Days of the Week,el,MYEHR-koh-lehs,/ˈmjeɾkoles/,,N/A,N/A,
+jueves,Thursday,fourth day of the business day or weekday,,noun,vocabulary,,es-MX,3,Level 3,1,Days of the Week,el,HWEH-behs,/ˈxweβes/,,N/A,N/A,
+viernes,Friday,fifth day of the business day or weekday,,noun,vocabulary,,es-MX,3,Level 3,1,Days of the Week,el,BYEHR-nehs,/ˈbjeɾnes/,,N/A,N/A,
+sábado,Saturday,"1. last day of the week
+2. first day of the weekend",,noun,vocabulary,,es-MX,3,Level 3,1,Days of the Week,el,SAH-bah-doh,/ˈsaβaðo/,,N/A,sábados,
+día,day,"1. sunlight hours between morning and evening
+2. unit of time representing 24 hours of a calendar day",,noun,vocabulary,,es-MX,3,Level 3,1,Days of the Week,el,DEE-ah,/ˈdia/,,N/A,días,
+semana,week,period of seven consecutive days starting Sunday-Saturday or Monday-Sunday depening on standards,,noun,vocabulary,,es-MX,3,Level 3,1,Days of the Week,la,seh-MAH-nah,/seˈmana/,,N/A,semanas,
+hoy,today,current or present day,,adverb,vocabulary,,es-MX,3,Level 3,1,Days of the Week,N/A,oy,/oj/,,N/A,N/A,
+ayer,yesterday,day before today,,adverb,vocabulary,,es-MX,3,Level 3,1,Days of the Week,N/A,ah-YEHR,/aˈʝeɾ/,,N/A,N/A,
+mañana,tomorrow / morning,"1.  As a noun, this means morning or the early portion of a day
+2. As an adverb, this means tomorrow or the day after today",,noun / adverb,vocabulary,,es-MX,3,Level 3,1,Days of the Week,la,mah-NYAH-nah,/maˈɲana/,,N/A,mañanas,
+mesa,table,furniture piece with flat surface for dining usually with four legs,,noun,vocabulary,,es-MX,3,Level 3,2,Home,la,MEH-sah,/ˈmesa/,,N/A,mesas,
+silla,chair,furniture piece for someone to sit on,,noun,vocabulary,,es-MX,3,Level 3,2,Home,la,SEE-yah,/ˈsiʝa/,,N/A,sillas,
+cama,bed,piece of furniture for sleepings usually with a mattress and frame,,noun,vocabulary,,es-MX,3,Level 3,2,Home,la,KAH-mah,/ˈkama/,,N/A,camas,
+puerta,door,"opening and closing barrier used as entry for enclosed spaces, rooms, or buildings",,noun,vocabulary,,es-MX,3,Level 3,2,Home,la,PWEHR-tah,/ˈpweɾta/,,N/A,puertas,
+ventana,window,opening in a wall usually fitted with glass,,noun,vocabulary,,es-MX,3,Level 3,2,Home,la,behn-TAH-nah,/benˈtana/,,N/A,ventanas,
+cocina,kitchen,room for food preparation and cooking,,noun,vocabulary,,es-MX,3,Level 3,2,Home,la,koh-SEE-nah,/koˈsina/,,N/A,cocinas,
+cuarto,room,"1. room or enclosed space in a building
+2. bedroom",,noun,vocabulary,,es-MX,3,Level 3,2,Home,el,KWAHR-toh,/ˈkwaɾto/,,habitación,cuartos,
+llave,key,"1. object to operate on locks, houses, and cars usually
+2. faucet or valve controlling the flow of water",,noun,vocabulary,,es-MX,3,Level 3,2,Home,la,YAH-beh,/ˈʝaβe/,,N/A,llaves,
+luz,light,"1. illumination that makes other objects visible
+2. electricity or electric lighting",,noun,vocabulary,,es-MX,3,Level 3,2,Home,la,loos,/lus/,,N/A,luces,
+teléfono,phone / telephone,1. electronic device to communicate over long distances with other apps and digital functions,,noun,vocabulary,,es-MX,3,Level 3,2,Home,el,teh-LEH-foh-noh,/teˈlefono/,,N/A,teléfonos,
+cosa,thing,,,noun,vocabulary,,es-MX,3,Level 3,2,Home,la,,,,,,Neutral
+casa,house / home,"1. building where someone lives.
+2. place someone calls home.",,noun,vocabulary,,es-MX,3,Level 3,3,Places,la,KAH-sah,/ˈkasa/,,hogar,casas,
+escuela,school,place where students receive organized education,,noun,vocabulary,,es-MX,3,Level 3,3,Places,la,ehs-KWEH-lah,/esˈkwela/,,colegio,escuelas,
+baño,bathroom / restroom,"1. room for cleaning with washing facilities and toilet.
+2. bath",,noun,vocabulary,,es-MX,3,Level 3,3,Places,el,BAH-nyoh,/ˈbaɲo/,,sanitario,baños,
+tienda,store / shop,shop where goods are displayed and sold,,noun,vocabulary,,es-MX,3,Level 3,3,Places,la,TYEHN-dah,/ˈtjenda/,,N/A,tiendas,
+mercado,market,place where sellers offer food and other goods,,noun,vocabulary,,es-MX,3,Level 3,3,Places,el,mehr-KAH-doh,/meɾˈkado/,,N/A,mercados,
+parque,park,outdoor place for recreation or relaxation,,noun,vocabulary,,es-MX,3,Level 3,3,Places,el,PAR-keh,/ˈpaɾke/,,N/A,parques,
+restaurante,restaurant,place where customers order prepared meals,,noun,vocabulary,,es-MX,3,Level 3,3,Places,el,rehs-tow-RAHN-teh,/restawˈɾante/,,N/A,restaurantes,
+hospital,hospital,medical facility where people receive treatment for illness or injury,,noun,vocabulary,,es-MX,3,Level 3,3,Places,el,ohs-pee-TAHL,/ospiˈtal/,,N/A,hospitales,
+lugar,place,,,noun,vocabulary,,es-MX,3,Level 3,3,Places,el,,,,,,Neutral
+hotel,hotel,place offering temporary lodging,,noun,vocabulary,,es-MX,3,Level 3,3,Places,el,oh-TEHL,/oˈtel/,,N/A,hoteles,
+banco,bank,"1. Financial institution that holds money and provides banking services
+2. Bench to sit on",,noun,vocabulary,,es-MX,3,Level 3,3,Places,el,BAHN-koh,/ˈbanko/,,N/A,bancos,
+vivir,to live,regular verb for being alive or having a home in a particular place,,verb,vocabulary,,es-MX,3,Level 3,4,Learning,N/A,bee-BEER,/biˈbiɾ/,,residir,vivo|vives|vive|vivimos|viven,
+aprender,to learn,"regular action verb for gaining knowledge or developing a skill through study, practice, or experience",,verb,vocabulary,,es-MX,3,Level 3,4,Learning,N/A,ah-prehn-DEHR,/apɾenˈdeɾ/,,N/A,aprendo|aprendes|aprende|aprendemos|aprenden,
+leer,to read,slightly irregular action verb for looking at and understanding words,,verb,vocabulary,,es-MX,3,Level 3,4,Learning,N/A,leh-EHR,/leˈeɾ/,,N/A,leo|lees|lee|leemos|leen,
+estudiar,to study,,,verb,vocabulary,,es-MX,3,Level 3,4,Learning,N/A,ehs-too-DYAHR,/estuˈðjaɾ/,,N/A,estudio|estudias|estudia|estudiamos|estudian,
+trabajar,to work,,,verb,vocabulary,,es-MX,3,Level 3,4,Learning,N/A,trah-bah-HAHR,/tɾaβaˈxaɾ/,,laborar,trabajo|trabajas|trabaja|trabajamos|trabajan,
+escuchar,to listen (to),,,verb,vocabulary,,es-MX,3,Level 3,4,Learning,N/A,ehs-koo-CHAHR,/eskuˈtʃaɾ/,escuchar + music/sound; escuchar a + person; escuchar con atención,,escucho|escuchas|escucha|escuchamos|escuchan,Neutral
+libro,book,"1. written work of pages or digital content with stories, information, or ideas.",,noun,vocabulary,,es-MX,3,Level 3,4,Learning,el,LEE-broh,/ˈliβɾo/,,N/A,libros,
+lápiz,pencil,,,noun,vocabulary,,es-MX,3,Level 3,4,Learning,el,LAH-pees,/ˈlapis/,escribir con lápiz,N/A,lápices,Neutral
+pluma,pen,,,noun,vocabulary,,es-MX,3,Level 3,4,Learning,la,PLOO-mah,/ˈpluma/,escribir con pluma,bolígrafo,plumas,Neutral
+palabra,word,,,noun,vocabulary,,es-MX,3,Level 3,4,Learning,la,pah-LAH-brah,/paˈlabɾa/,palabra en + language; significado de + palabra,vocablo,palabras,Neutral
+problema,problem,,,noun,vocabulary,,es-MX,3,Level 3,4,Learning,el,,,,,,Neutral
+idea,idea,,,noun,vocabulary,,es-MX,3,Level 3,4,Learning,la,,,,,,Neutral
+ser vs. estar,two ways to express 'to be',,,grammar,grammar,,es-MX,3,Level 3,5,Grammar,N/A,sehr vs. ehs-TAHR,/seɾ/ vs. /esˈtaɾ/,,N/A,N/A,
+nosotros / nosotras,we,,,pronoun,grammar,,es-MX,3,Level 3,5,Grammar,N/A,no-SOH-trohs / no-SOH-trahs,"/noˈsotɾos/, /noˈsotɾas/",,N/A,N/A,
+ellos / ellas,they,,,pronoun,grammar,,es-MX,3,Level 3,5,Grammar,N/A,EH-yohs / EH-yahs,"/ˈeʝos/, /ˈeʝas/",,N/A,N/A,
+ustedes,you (plural),,,pronoun,grammar,,es-MX,3,Level 3,5,Grammar,N/A,oos-TEH-dehs,/usˈtedes/,,N/A,Uds.,
+yo → -o,I ... (regular present),,,grammar,grammar,,es-MX,3,Level 3,5,Grammar,N/A,N/A,N/A,,N/A,N/A,
+tú → -es (-er/-ir),you ... (regular -er/-ir present),,,grammar,grammar,,es-MX,3,Level 3,5,Grammar,N/A,N/A,N/A,,N/A,N/A,
+tú → -as (-ar),you ... (regular -ar present),,,grammar,grammar,,es-MX,3,Level 3,5,Grammar,N/A,N/A,N/A,,N/A,N/A,
+él / ella / usted → -e (-er/-ir),he / she / you formal ... (regular -er/-ir present),,,grammar,grammar,,es-MX,3,Level 3,5,Grammar,N/A,N/A,N/A,,N/A,N/A,
+él / ella / usted → -a (-ar),he / she / you formal ... (regular -ar present),,,grammar,grammar,,es-MX,3,Level 3,5,Grammar,N/A,N/A,N/A,,N/A,N/A,
+ahora,now,,,adverb,grammar,,es-MX,3,Level 3,5,Grammar,N/A,ah-OH-rah,/aˈoɾa/,,N/A,N/A,
+muy,very / extremely,,,adverb,grammar,,es-MX,3,Level 3,5,Grammar,N/A,mooy,/mui/,muy + adjective; muy + adverb; verb + muy + adverb; muy ≠ mucho,sumamente (more emphatic / formal),N/A,Neutral
+Spanish negative constructions,negative words and double negation,,,grammar,grammar,,es-MX,3,Level 3,5,Grammar,,,,,,,Neutral
+once,eleven,,,numeral,vocabulary,,es-MX,4,Level 4,1,Numbers 11–21,N/A,OHN-seh,/ˈonse/,,N/A,N/A,
+doce,twelve,,,numeral,vocabulary,,es-MX,4,Level 4,1,Numbers 11–21,N/A,DOH-seh,/ˈdose/,,N/A,N/A,
+trece,thirteen,,,numeral,vocabulary,,es-MX,4,Level 4,1,Numbers 11–21,N/A,TREH-seh,/ˈtɾese/,,N/A,N/A,
+catorce,fourteen,,,numeral,vocabulary,,es-MX,4,Level 4,1,Numbers 11–21,N/A,kah-TOHR-seh,/kaˈtoɾse/,,N/A,N/A,
+quince,fifteen,,,numeral,vocabulary,,es-MX,4,Level 4,1,Numbers 11–21,N/A,KEEN-seh,/ˈkinse/,,N/A,N/A,
+dieciséis,sixteen,,,numeral,vocabulary,,es-MX,4,Level 4,1,Numbers 11–21,N/A,dyeh-see-SEHYS,/djesiˈseis/,,N/A,N/A,
+diecisiete,seventeen,,,numeral,vocabulary,,es-MX,4,Level 4,1,Numbers 11–21,N/A,dyeh-see-SYEH-teh,/djesiˈsjete/,,N/A,N/A,
+dieciocho,eighteen,,,numeral,vocabulary,,es-MX,4,Level 4,1,Numbers 11–21,N/A,dyeh-SYOH-choh,/djeˈsjotʃo/,,N/A,N/A,
+diecinueve,nineteen,,,numeral,vocabulary,,es-MX,4,Level 4,1,Numbers 11–21,N/A,dyeh-see-NWEH-beh,/djesiˈnwebe/,,N/A,N/A,
+veinte,twenty,,,numeral,vocabulary,,es-MX,4,Level 4,1,Numbers 11–21,N/A,BEHN-teh,/ˈbeinte/,,N/A,N/A,
+veintiuno,twenty-one,,,numeral,vocabulary,,es-MX,4,Level 4,1,Numbers 11–21,N/A,behn-tee-OO-noh,/beintiˈuno/,,N/A,veintiún|veintiuna,
+contar,to count / tell,,,verb,vocabulary,,es-MX,4,Level 4,1,Numbers 11–21,,,,,,,Neutral
+dirección,direction / address,,,noun,vocabulary,,es-MX,4,Level 4,2,Direction and Position,la,dee-rehk-SYOHN,/diɾekˈsjon/,,domicilio,direcciones,
+izquierda,left,,,noun / adverb,vocabulary,,es-MX,4,Level 4,2,Direction and Position,la,ees-KYEHR-dah,/isˈkjeɾða/,,N/A,izquierdo|izquierda|izquierdos|izquierdas,
+derecha,right,,,noun / adverb,vocabulary,,es-MX,4,Level 4,2,Direction and Position,la,deh-REH-chah,/deˈɾetʃa/,,N/A,derecho|derecha|derechos|derechas,
+cerca,nearby / close,,,adverb,vocabulary,,es-MX,4,Level 4,2,Direction and Position,N/A,SEHR-kah,/ˈseɾka/,,N/A,N/A,
+lejos,far,,,adverb,vocabulary,,es-MX,4,Level 4,2,Direction and Position,N/A,LEH-hohs,/ˈlexos/,,N/A,N/A,
+derecho,straight ahead,,,adverb,vocabulary,,es-MX,4,Level 4,2,Direction and Position,N/A,deh-REH-choh,/deˈɾetʃo/,,recto|de frente,N/A,
+adelante,ahead / forward,,,adverb,vocabulary,,es-MX,4,Level 4,2,Direction and Position,N/A,ah-deh-LAHN-teh,/aðeˈlante/,,hacia adelante,N/A,
+arriba,up / upstairs,,,adverb,vocabulary,,es-MX,4,Level 4,2,Direction and Position,,,,,,,Neutral
+abajo,down / downstairs,,,adverb,vocabulary,,es-MX,4,Level 4,2,Direction and Position,,,,,,,Neutral
+hacia,toward,,,preposition,vocabulary,,es-MX,4,Level 4,2,Direction and Position,,,,,,,Neutral
+ahí,there,,,adverb,vocabulary,,es-MX,4,Level 4,2,Direction and Position,,,,,,,Neutral
+desde,from / since,,,preposition,vocabulary,,es-MX,4,Level 4,2,Direction and Position,,,,,,,Neutral
+dentro,inside,,,adverb,vocabulary,,es-MX,4,Level 4,2,Direction and Position,,,,,,,Neutral
+fuera,outside,,,adverb,vocabulary,,es-MX,4,Level 4,2,Direction and Position,,,,,,,Neutral
+carro,car,1. motorized vehicle typically with four wheels used for transport.,,noun,vocabulary,,es-MX,4,Level 4,3,Transportation,el,KAH-rroh,/ˈkaro/,,automóvil,carros,
+autobús,bus,1. large motorized vehicle designed to transport multiple passengers,,noun,vocabulary,,es-MX,4,Level 4,3,Transportation,el,ow-toh-BOOS,/awtoˈβus/,,N/A,autobuses,
+tren,train,1. transportation of connected cards travelling on railway tracks carrying passengers or goods,,noun,vocabulary,,es-MX,4,Level 4,3,Transportation,el,trehn,/tɾen/,,N/A,trenes,
+taxi,taxi,1. vehicle driven by hired driver to transport passengers,,noun,vocabulary,,es-MX,4,Level 4,3,Transportation,el,TAK-see,/ˈtaksi/,,N/A,taxis,
+bicicleta,bicycle,"1. two-wheeled vehicle powered by peddling used for transportation, exercise, or recreation.",,noun,vocabulary,,es-MX,4,Level 4,3,Transportation,la,bee-see-KLEH-tah,/bisiˈkleta/,,N/A,bicicletas,
+moto,motorcycle,1. motorized two-wheeled behicle used for transport.,,noun,vocabulary,,es-MX,4,Level 4,3,Transportation,la,MOH-toh,/ˈmoto/,,motocicleta,motos,
+boleto,ticket,"1. physical or digital ticket granting permission to enter an event, access a service, or board a transportation.",,noun,vocabulary,,es-MX,4,Level 4,3,Transportation,el,boh-LEH-toh,/boˈleto/,,N/A,boletos,
+estación,station,1. place where passengers board or exit public transportation,,noun,vocabulary,,es-MX,4,Level 4,3,Transportation,la,ehs-tah-SYOHN,/estaˈsjon/,,N/A,estaciones,
+caminar,to walk,,,verb,vocabulary,,es-MX,4,Level 4,3,Transportation,N/A,kah-mee-NAHR,/kamiˈnaɾ/,,andar,camino|caminas|camina|caminamos|caminan,
+viaje,trip / journey,1. act or experience of traveling from one place to another,,noun,vocabulary,,es-MX,4,Level 4,3,Transportation,el,BYAH-heh,/ˈbjaxe/,,N/A,viajes,
+comprar,to buy,,,verb,vocabulary,,es-MX,4,Level 4,4,Everyday Actions,N/A,kohm-PRAHR,/komˈpɾaɾ/,,adquirir,compro|compras|compra|compramos|compran,
+pagar,to pay,,,verb,vocabulary,,es-MX,4,Level 4,4,Everyday Actions,N/A,pah-GAHR,/paˈɣaɾ/,,N/A,pago|pagas|paga|pagamos|pagan,
+tomar,to take / drink,,,verb,vocabulary,,es-MX,4,Level 4,4,Everyday Actions,N/A,toh-MAHR,/toˈmaɾ/,,beber,tomo|tomas|toma|tomamos|toman,
+dar,to give,,,verb,vocabulary,,es-MX,4,Level 4,4,Everyday Actions,N/A,dahr,/daɾ/,,N/A,doy|das|da|damos|dan,
+ver,to see,,,verb,vocabulary,,es-MX,4,Level 4,4,Everyday Actions,N/A,behr,/beɾ/,,N/A,veo|ves|ve|vemos|ven,
+decir,to say / to tell,,,verb,vocabulary,,es-MX,4,Level 4,4,Everyday Actions,N/A,deh-SEER,/deˈsiɾ/,decir + message/words; decir que + clause; decirle a + person + message,contar,digo|dices|dice|decimos|dicen,Neutral
+buscar,to look for / search,,,verb,vocabulary,,es-MX,4,Level 4,4,Everyday Actions,N/A,boos-KAHR,/busˈkaɾ/,,N/A,busco|buscas|busca|buscamos|buscan,
+esperar,to wait / hope,,,verb,vocabulary,,es-MX,4,Level 4,4,Everyday Actions,N/A,ehs-peh-RAHR,/espeˈɾaɾ/,,aguardar,espero|esperas|espera|esperamos|esperan,
+traer,to bring,,,verb,vocabulary,,es-MX,4,Level 4,4,Everyday Actions,,,,,,,Neutral
+dejar,to leave / let / allow,,,verb,vocabulary,,es-MX,4,Level 4,4,Everyday Actions,,,,,,,Neutral
+así,like this / this way,,,adverb,vocabulary,,es-MX,4,Level 4,4,Everyday Actions,,,,,,,Neutral
+entonces,then / so,,,adverb,vocabulary,,es-MX,4,Level 4,4,Everyday Actions,,,,,,,Neutral
+creer,to believe / think,,,verb,vocabulary,,es-MX,4,Level 4,4,Everyday Actions,,,,,,,Neutral
+nosotros → -amos (-ar),we ... (regular -ar present),,,grammar,grammar,,es-MX,4,Level 4,5,Grammar,N/A,N/A,N/A,,N/A,N/A,
+nosotros → -emos (-er),we ... (regular -er present),,,grammar,grammar,,es-MX,4,Level 4,5,Grammar,N/A,N/A,N/A,,N/A,N/A,
+nosotros → -imos (-ir),we ... (regular -ir present),,,grammar,grammar,,es-MX,4,Level 4,5,Grammar,N/A,N/A,N/A,,N/A,N/A,
+ellos / ellas / ustedes → -an (-ar),they / you plural ... (regular -ar present),,,grammar,grammar,,es-MX,4,Level 4,5,Grammar,N/A,N/A,N/A,,N/A,N/A,
+ellos / ellas / ustedes → -en (-er/-ir),they / you plural ... (regular -er/-ir present),,,grammar,grammar,,es-MX,4,Level 4,5,Grammar,N/A,N/A,N/A,,N/A,N/A,
+qué,what,,,grammar,grammar,,es-MX,4,Level 4,5,Grammar,N/A,keh,/ke/,,N/A,N/A,
+dónde,where,,,grammar,grammar,,es-MX,4,Level 4,5,Grammar,N/A,DOHN-deh,/ˈdonde/,,N/A,N/A,
+cómo,how,,,grammar,grammar,,es-MX,4,Level 4,5,Grammar,N/A,KOH-moh,/ˈkomo/,,N/A,N/A,
+cuándo,when,,,grammar,grammar,,es-MX,4,Level 4,5,Grammar,N/A,KWAHN-doh,/ˈkwando/,,N/A,N/A,
+quién / quiénes,who / whom (singular / plural),,,interrogative pronoun,grammar,,es-MX,4,Level 4,5,Grammar,N/A,KYEHN / KYEH-nehs,/kjen/ /ˈkjenes/,¿quién + singular verb...?; ¿quiénes + plural verb...?; ¿a quién...? (person as object),N/A,N/A,Neutral
+que,that / which / who (clause connector or relative),,,conjunction / relative pronoun,grammar,,es-MX,4,Level 4,5,Grammar,N/A,keh,/ke/,verb + que + clause; noun + que + relative clause; que (no accent) vs. qué (question),N/A,N/A,Neutral
+cuánto / cuánta / cuántos / cuántas,how much / how many,,,interrogative quantifier,grammar,,es-MX,4,Level 4,5,Grammar,N/A,KWAHN-toh / KWAHN-tah,/ˈkwanto/ /ˈkwanta/,cuánto/a/os/as + noun; ¿cuánto cuesta?,N/A,N/A,Neutral
+enero,January,,,noun,vocabulary,,es-MX,5,Level 5,1,Months,el,eh-NEH-roh,/eˈneɾo/,,N/A,N/A,
+febrero,February,,,noun,vocabulary,,es-MX,5,Level 5,1,Months,el,feh-BREH-roh,/feˈβɾeɾo/,,N/A,N/A,
+marzo,March,,,noun,vocabulary,,es-MX,5,Level 5,1,Months,el,MAR-soh,/ˈmaɾso/,,N/A,N/A,
+abril,April,,,noun,vocabulary,,es-MX,5,Level 5,1,Months,el,ah-BREEL,/aˈβɾil/,,N/A,N/A,
+mayo,May,,,noun,vocabulary,,es-MX,5,Level 5,1,Months,el,MAH-yoh,/ˈmaʝo/,,N/A,N/A,
+junio,June,,,noun,vocabulary,,es-MX,5,Level 5,1,Months,el,HOO-nyoh,/ˈxunjo/,,N/A,N/A,
+julio,July,,,noun,vocabulary,,es-MX,5,Level 5,1,Months,el,HOO-lyoh,/ˈxuljo/,,N/A,N/A,
+agosto,August,,,noun,vocabulary,,es-MX,5,Level 5,1,Months,el,ah-GOHS-toh,/aˈɣosto/,,N/A,N/A,
+septiembre,September,,,noun,vocabulary,,es-MX,5,Level 5,1,Months,el,sehp-TYEHM-breh,/sepˈtjembɾe/,,N/A,N/A,
+octubre,October,,,noun,vocabulary,,es-MX,5,Level 5,1,Months,el,ohk-TOO-breh,/okˈtuβɾe/,,N/A,N/A,
+noviembre,November,,,noun,vocabulary,,es-MX,5,Level 5,1,Months,el,noh-BYEHM-breh,/noˈβjembɾe/,,N/A,N/A,
+diciembre,December,,,noun,vocabulary,,es-MX,5,Level 5,1,Months,el,dee-SYEHM-breh,/diˈsjembɾe/,,N/A,N/A,
+mes,month,,,noun,vocabulary,,es-MX,5,Level 5,1,Months,el,mehs,/mes/,,N/A,meses,
+año,year,,,noun,vocabulary,,es-MX,5,Level 5,1,Months,el,AH-nyoh,/ˈaɲo/,number + años; este año; el próximo año; tener + number + años,N/A,años,Neutral
+fecha,date,,,noun,vocabulary,,es-MX,5,Level 5,1,Months,la,FEH-chah,/ˈfetʃa/,,día,fechas,
+tiempo,time / weather,,,noun,vocabulary,,es-MX,5,Level 5,2,Time,el,TYEHM-poh,/ˈtjempo/,,clima,tiempos,
+hora,hour / time,,,noun,vocabulary,,es-MX,5,Level 5,2,Time,la,OH-rah,/ˈoɾa/,,N/A,horas,
+minuto,minute,,,noun,vocabulary,,es-MX,5,Level 5,2,Time,el,mee-NOO-toh,/miˈnuto/,,N/A,minutos,
+segundo,second (unit of time),,,noun,vocabulary,,es-MX,5,Level 5,2,Time,el,seh-GOON-doh,/seˈɡundo/,,N/A,segundos,
+tarde,afternoon / late,,,noun / adverb,vocabulary,,es-MX,5,Level 5,2,Time,la,TAHR-deh,/ˈtaɾde/,,N/A,tardes,
+noche,night,,,noun,vocabulary,,es-MX,5,Level 5,2,Time,la,NOH-cheh,/ˈnotʃe/,,N/A,noches,
+reloj,clock / watch,,,noun,vocabulary,,es-MX,5,Level 5,2,Time,el,reh-LOH,/reˈlox/,,N/A,relojes,
+momento,moment,,,noun,vocabulary,,es-MX,5,Level 5,2,Time,el,moh-MEHN-toh,/moˈmento/,,instante,momentos,
+vez,time / occasion,,,noun,vocabulary,,es-MX,5,Level 5,2,Time,la,,,,,,Neutral
+durante,during,,,preposition,vocabulary,,es-MX,5,Level 5,2,Time,,,,,,,Neutral
+cumpleaños,birthday,,,noun,vocabulary,,es-MX,5,Level 5,2,Time,el,koom-pleh-AH-nyohs,/kumpleˈaɲos/,,N/A,cumpleaños,
+mediodía,noon / midday,,,noun,vocabulary,,es-MX,5,Level 5,2,Time,el,meh-dyoh-DEE-ah,/meðjoˈdia/,,N/A,mediodías,
+medianoche,midnight,,,noun,vocabulary,,es-MX,5,Level 5,2,Time,la,meh-dyah-NOH-cheh,/meðjaˈnotʃe/,,N/A,medianoches,
+feliz,happy,,,adjective,vocabulary,,es-MX,5,Level 5,3,Emotions and Feelings,N/A,feh-LEES,/feˈlis/,,contento,felices,
+contento,happy / pleased,,,adjective,vocabulary,,es-MX,5,Level 5,3,Emotions and Feelings,N/A,kohn-TEHN-toh,/konˈtento/,estar + contento; contento con + noun; contento de + infinitive,feliz,contenta|contentos|contentas,Neutral
+triste,sad,,,adjective,vocabulary,,es-MX,5,Level 5,3,Emotions and Feelings,N/A,TREES-teh,/ˈtɾiste/,,N/A,tristes,
+enojado,angry,,,adjective,vocabulary,,es-MX,5,Level 5,3,Emotions and Feelings,N/A,eh-noh-HAH-doh,/enoˈxado/,,molesto,enojada|enojados|enojadas,
+cansado,tired,,,adjective,vocabulary,,es-MX,5,Level 5,3,Emotions and Feelings,N/A,kahn-SAH-doh,/kanˈsado/,,fatigado,cansada|cansados|cansadas,
+emocionado,excited,,,adjective,vocabulary,,es-MX,5,Level 5,3,Emotions and Feelings,N/A,eh-moh-syoh-NAH-doh,/emosjoˈnado/,,entusiasmado,emocionada|emocionados|emocionadas,
+nervioso,nervous,,,adjective,vocabulary,,es-MX,5,Level 5,3,Emotions and Feelings,N/A,nehr-BYOH-soh,/neɾˈbjoso/,,N/A,nerviosa|nerviosos|nerviosas,
+preocupado,worried,,,adjective,vocabulary,,es-MX,5,Level 5,3,Emotions and Feelings,N/A,preh-oh-koo-PAH-doh,/pɾeokuˈpado/,,N/A,preocupada|preocupados|preocupadas,
+tranquilo,calm / relaxed,,,adjective,vocabulary,,es-MX,5,Level 5,3,Emotions and Feelings,N/A,trahn-KEE-loh,/tɾanˈkilo/,,calmado,tranquila|tranquilos|tranquilas,
+joven,young,,,adjective,vocabulary,,es-MX,5,Level 5,3,Emotions and Feelings,N/A,HOH-behn,/ˈxoben/,,N/A,jóvenes,
+menú,menu,,,noun,vocabulary,,es-MX,5,Level 5,4,Dining Out,el,meh-NOO,/meˈnu/,,N/A,menús,
+cuenta,bill / check,,,noun,vocabulary,,es-MX,5,Level 5,4,Dining Out,la,KWEHN-tah,/ˈkwenta/,,N/A,cuentas,
+orden,order,,,noun,vocabulary,,es-MX,5,Level 5,4,Dining Out,la,OHR-dehn,/ˈoɾðen/,,pedido,órdenes,
+plato,plate / dish,,,noun,vocabulary,,es-MX,5,Level 5,4,Dining Out,el,PLAH-toh,/ˈplato/,,N/A,platos,
+vaso,glass,,,noun,vocabulary,,es-MX,5,Level 5,4,Dining Out,el,BAH-soh,/ˈbaso/,,N/A,vasos,
+taza,cup / mug,,,noun,vocabulary,,es-MX,5,Level 5,4,Dining Out,la,TAH-sah,/ˈtasa/,,N/A,tazas,
+cuchara,spoon,,,noun,vocabulary,,es-MX,5,Level 5,4,Dining Out,la,koo-CHAH-rah,/kuˈtʃaɾa/,,N/A,cucharas,
+mesero,waiter / server,,,noun,vocabulary,,es-MX,5,Level 5,4,Dining Out,el,meh-SEH-roh,/meˈseɾo/,,camarero,mesera|meseros|meseras,
+propina,tip / gratuity,,,noun,vocabulary,,es-MX,5,Level 5,4,Dining Out,la,proh-PEE-nah,/pɾoˈpina/,,N/A,propinas,
+probar,to try / taste,,,verb,vocabulary,,es-MX,5,Level 5,4,Dining Out,,,,,,,Neutral
+huevo,egg,,,noun,vocabulary,,es-MX,5,Level 5,4,Dining Out,el,,,,,,Neutral
+queso,cheese,,,noun,vocabulary,,es-MX,5,Level 5,4,Dining Out,el,,,,,,Neutral
+cuál,which / what,,,grammar,grammar,,es-MX,5,Level 5,5,Grammar,N/A,kwahl,/kwal/,,N/A,cuáles,
+por qué,why,,,grammar,grammar,,es-MX,5,Level 5,5,Grammar,N/A,pohr KEH,/poɾ ˈke/,,N/A,N/A,
+porque,because,,,grammar,grammar,,es-MX,5,Level 5,5,Grammar,N/A,POHR-keh,/ˈpoɾke/,,ya que,N/A,
+siempre,always,,,adverb,grammar,,es-MX,5,Level 5,5,Grammar,N/A,SYEHM-preh,/ˈsjempɾe/,,N/A,N/A,
+nunca,never,,,adverb,grammar,,es-MX,5,Level 5,5,Grammar,N/A,NOON-kah,/ˈnuŋka/,,N/A,N/A,
+ya,already / now,,,adverb,grammar,,es-MX,5,Level 5,5,Grammar,N/A,yah,/ʝa/,,N/A,N/A,
+por,for / through / by / because of,,,preposition,grammar,,es-MX,5,Level 5,5,Grammar,N/A,pohr,/poɾ/,por + reason/cause; por + place (through/along); por + means/method; por + duration,N/A,N/A,Neutral
+para,for / in order to / toward / by (deadline),,,preposition,grammar,,es-MX,5,Level 5,5,Grammar,N/A,PAH-rah,/ˈpaɾa/,para + recipient; para + infinitive (purpose); para + destination; para + deadline,N/A,N/A,Neutral
+Telling time,expressing clock time,,,grammar,grammar,,es-MX,5,Level 5,5,Grammar,,,,,,,Neutral
+dinero,money,,,noun,vocabulary,,es-MX,6,Level 6,1,Shopping,el,dee-NEH-roh,/diˈneɾo/,tener + dinero; pagar con + dinero,N/A,N/A,Neutral
+peso,peso (currency unit),,,noun,vocabulary,,es-MX,6,Level 6,1,Shopping,el,PEH-soh,/ˈpeso/,número + pesos,N/A,pesos,Neutral
+dólar,dollar,,,noun,vocabulary,,es-MX,6,Level 6,1,Shopping,el,DOH-lahr,/ˈdolaɾ/,número + dólares,N/A,dólares,Neutral
+moneda,coin,,,noun,vocabulary,,es-MX,6,Level 6,1,Shopping,la,moh-NEH-dah,/moˈneda/,moneda de + amount,N/A,monedas,Neutral
+billete,banknote / bill,,,noun,vocabulary,,es-MX,6,Level 6,1,Shopping,el,bee-YEH-teh,/biˈʝete/,billete de + amount,N/A,billetes,Neutral
+efectivo,cash,,,noun,vocabulary,,es-MX,6,Level 6,1,Shopping,el,eh-fehk-TEE-boh,/efekˈtibo/,pagar en efectivo,dinero en efectivo,N/A,Neutral
+tarjeta,card (payment card),,,noun,vocabulary,,es-MX,6,Level 6,1,Shopping,la,tahr-HEH-tah,/taɾˈxeta/,pagar con tarjeta,N/A,tarjetas,Neutral
+precio,price,,,noun,vocabulary,,es-MX,6,Level 6,1,Shopping,el,PREH-syoh,/ˈpɾesjo/,el precio de + noun,N/A,precios,Neutral
+descuento,discount,,,noun,vocabulary,,es-MX,6,Level 6,1,Shopping,el,dehs-KWEHN-toh,/desˈkwento/,descuento en + noun,rebaja,descuentos,Neutral
+barato,cheap / inexpensive,,,adjective,vocabulary,,es-MX,6,Level 6,1,Shopping,N/A,bah-RAH-toh,/baˈɾato/,ser + barato/a,económico,barata|baratos|baratas,Neutral
+caro,expensive,,,adjective,vocabulary,,es-MX,6,Level 6,1,Shopping,N/A,KAH-roh,/ˈkaɾo/,ser + caro/a,costoso,cara|caros|caras,Neutral
+vender,to sell,,,verb,vocabulary,,es-MX,6,Level 6,1,Shopping,N/A,behn-DEHR,/benˈdeɾ/,,N/A,vendo|vendes|vende|vendemos|venden,
+cambiar,to change,,,verb,vocabulary,,es-MX,6,Level 6,1,Shopping,,,,,,,Neutral
+trabajo,job / work,,,noun,vocabulary,,es-MX,6,Level 6,2,Work and School,el,trah-BAH-hoh,/tɾaˈbaxo/,tener trabajo; ir al trabajo,empleo,trabajos,Neutral
+compañero,coworker / classmate,,,noun,vocabulary,,es-MX,6,Level 6,2,Work and School,el,kohm-pah-NYEH-roh,/kompaˈɲeɾo/,compañero de trabajo; compañero de clase,colega,compañera|compañeros|compañeras,Neutral
+reunión,meeting,,,noun,vocabulary,,es-MX,6,Level 6,2,Work and School,la,reh-oo-NYOHN,/reuˈnjon/,tener una reunión; reunión de + group,junta,reuniones,Neutral
+estudiante,student,,,noun,vocabulary,,es-MX,6,Level 6,2,Work and School,el / la,ehs-too-DYAHN-teh,/estuˈdjante/,estudiante de + subject,alumno/a,estudiantes,Neutral
+clase,class / lesson,,,noun,vocabulary,,es-MX,6,Level 6,2,Work and School,la,KLAH-seh,/ˈklase/,tener clase; clase de + subject,N/A,clases,Neutral
+maestro,teacher,,,noun,vocabulary,,es-MX,6,Level 6,2,Work and School,el,mah-EHS-troh,/maˈestɾo/,maestro de + subject,profesor,maestra|maestros|maestras,Neutral
+examen,exam / test,,,noun,vocabulary,,es-MX,6,Level 6,2,Work and School,el,ehk-SAH-mehn,/ekˈsamen/,tener un examen; examen de + subject,prueba,exámenes,Neutral
+tarea,homework / task,,,noun,vocabulary,,es-MX,6,Level 6,2,Work and School,la,tah-REH-ah,/taˈɾea/,hacer la tarea,deberes,tareas,Neutral
+idioma,language,,,noun,vocabulary,,es-MX,6,Level 6,2,Work and School,el,,,,,,Neutral
+español,Spanish,,,noun,vocabulary,,es-MX,6,Level 6,2,Work and School,el,,,,,,Neutral
+inglés,English,,,noun,vocabulary,,es-MX,6,Level 6,2,Work and School,el,,,,,,Neutral
+a veces,sometimes,,,adverbial phrase,vocabulary,,es-MX,6,Level 6,3,Frequency and Sequence,N/A,ah BEH-sehs,/a ˈbeses/,a veces + verb; verb + a veces,de vez en cuando,N/A,Neutral
+seguido,frequently / often,,,adverb,vocabulary,,es-MX,6,Level 6,3,Frequency and Sequence,N/A,seh-GEE-doh,/seˈɡido/,verb + seguido (Mexican usage),a menudo,N/A,Neutral
+normalmente,normally / usually,,,adverb,vocabulary,,es-MX,6,Level 6,3,Frequency and Sequence,N/A,nohr-mahl-MEHN-teh,/noɾmalˈmente/,normalmente + verb,por lo general,N/A,Neutral
+todavía,still / yet,,,adverb,vocabulary,,es-MX,6,Level 6,3,Frequency and Sequence,N/A,toh-dah-BEE-ah,/todaˈbia/,todavía + verb; todavía no + verb,aún,N/A,Neutral
+antes,before / earlier,,,adverb,vocabulary,,es-MX,6,Level 6,3,Frequency and Sequence,N/A,AHN-tehs,/ˈantes/,antes de + noun/infinitive; antes + verb,N/A,N/A,Neutral
+después,after / later,,,adverb,vocabulary,,es-MX,6,Level 6,3,Frequency and Sequence,N/A,dehs-PWEHS,/desˈpwes/,después de + noun/infinitive; después + verb,luego,N/A,Neutral
+luego,then / later,,,adverb,vocabulary,,es-MX,6,Level 6,3,Frequency and Sequence,N/A,LWEH-goh,/ˈlweɡo/,luego + verb,después,N/A,Neutral
+pronto,soon,,,adverb,vocabulary,,es-MX,6,Level 6,3,Frequency and Sequence,N/A,PROHN-toh,/ˈpɾonto/,verb + pronto,N/A,N/A,Neutral
+otra vez,again / one more time,,,adverbial phrase,vocabulary,,es-MX,6,Level 6,3,Frequency and Sequence,N/A,OH-trah BEHS,/ˈotɾa ˈbes/,verb + otra vez,de nuevo,N/A,Neutral
+primero,first / firstly,,,adverb,vocabulary,,es-MX,6,Level 6,3,Frequency and Sequence,N/A,pree-MEH-roh,/pɾiˈmeɾo/,primero + verb (sequence),antes que nada,N/A,Neutral
+temprano,early,,,adverb,vocabulary,,es-MX,6,Level 6,3,Frequency and Sequence,N/A,tehm-PRAH-noh,/temˈpɾano/,verb + temprano,N/A,N/A,Neutral
+casi,almost,,,adverb,vocabulary,,es-MX,6,Level 6,3,Frequency and Sequence,,,,,,,Neutral
+solo / solamente,only,,,adverb,vocabulary,,es-MX,6,Level 6,3,Frequency and Sequence,,,,,,,Neutral
+camisa,shirt,,,noun,vocabulary,,es-MX,6,Level 6,4,Clothing,la,kah-MEE-sah,/kaˈmisa/,llevar una camisa,N/A,camisas,Neutral
+camiseta,T-shirt,,,noun,vocabulary,,es-MX,6,Level 6,4,Clothing,la,kah-mee-SEH-tah,/kamiˈseta/,llevar una camiseta,playera,camisetas,Neutral
+pantalón,pants / trousers,,,noun,vocabulary,,es-MX,6,Level 6,4,Clothing,el,pahn-tah-LOHN,/pantaˈlon/,un pantalón; unos pantalones,N/A,pantalones,Neutral
+zapatos,shoes,,,noun,vocabulary,,es-MX,6,Level 6,4,Clothing,los,sah-PAH-tohs,/saˈpatos/,llevar zapatos; un par de zapatos,N/A,zapato,Neutral
+calcetines,socks,,,noun,vocabulary,,es-MX,6,Level 6,4,Clothing,los,kahl-seh-TEE-nehs,/kalseˈtines/,llevar calcetines; un par de calcetines,N/A,calcetín,Neutral
+vestido,dress,,,noun,vocabulary,,es-MX,6,Level 6,4,Clothing,el,behs-TEE-doh,/besˈtido/,llevar un vestido,N/A,vestidos,Neutral
+falda,skirt,,,noun,vocabulary,,es-MX,6,Level 6,4,Clothing,la,FAHL-dah,/ˈfalda/,llevar una falda,N/A,faldas,Neutral
+chamarra,jacket,,,noun,vocabulary,,es-MX,6,Level 6,4,Clothing,la,chah-MAH-rah,/tʃaˈmara/,llevar una chamarra (Mexico),chaqueta,chamarras,Neutral
+ropa,clothes / clothing,clothes or garments to be worn on the body,,noun,vocabulary,,es-MX,6,Level 6,4,Clothing,la,ROH-pah,/ˈropa/,,vestimenta,N/A,
+bolsa,bag / purse,,,noun,vocabulary,,es-MX,6,Level 6,4,Clothing,la,BOHL-sah,/ˈbolsa/,llevar una bolsa,bolso,bolsas,Neutral
+debajo de,under / below,,,prepositional phrase,grammar,,es-MX,6,Level 6,5,Grammar,N/A,deh-BAH-hoh deh,/deˈbaxo de/,,bajo,N/A,
+mientras,while,,,conjunction,grammar,,es-MX,6,Level 6,5,Grammar,N/A,MYEHN-trahs,/ˈmjentɾas/,,N/A,N/A,
+al lado de,next to / beside,,,prepositional phrase,grammar,,es-MX,6,Level 6,5,Grammar,N/A,ahl LAH-doh deh,/al ˈlado de/,,junto a,N/A,
+tener (expressions),"expressions with tener: age, hunger, thirst, and other conditions",,,grammar,grammar,,es-MX,6,Level 6,5,Grammar,N/A,N/A,N/A,,N/A,N/A,
+al (a + el),to the / at the (contraction),,,grammar,grammar,,es-MX,6,Level 6,5,Grammar,N/A,ahl,/al/,,N/A,N/A,
+del (de + el),of the / from the (contraction),,,grammar,grammar,,es-MX,6,Level 6,5,Grammar,N/A,dehl,/del/,,N/A,N/A,
+hay,there is / there are,,,verb,grammar,,es-MX,6,Level 6,5,Grammar,N/A,eye,/ai/,,N/A,N/A,
+adónde,where to / to where,,,interrogative adverb,grammar,,es-MX,6,Level 6,5,Grammar,N/A,ah-DOHN-deh,/aˈdonde/,¿adónde + verb of movement...?; adónde ≠ dónde (destination vs. location),N/A,N/A,Neutral
+tampoco,neither / not either,,,negative adverb,grammar,,es-MX,6,Level 6,5,Grammar,N/A,tahm-POH-koh,/tamˈpoko/,tampoco + verb; no + verb + tampoco,N/A,N/A,Neutral
+Hay vs. estar,existence versus location,,,grammar,grammar,,es-MX,6,Level 6,5,Grammar,,,,,,,Neutral
+Por vs. para,contrasting uses of por and para,,,grammar,grammar,,es-MX,6,Level 6,5,Grammar,,,,,,,Neutral
+salir,to leave / go out,,,verb,vocabulary,,es-MX,7,Level 7,1,Getting Around,N/A,sah-LEER,/saˈliɾ/,salir de + place; salir a + destination,N/A,salgo|sales|sale|salimos|salen,Neutral
+venir,to come,,,verb,vocabulary,,es-MX,7,Level 7,1,Getting Around,N/A,beh-NEER,/beˈniɾ/,venir a + place; venir de + place,N/A,vengo|vienes|viene|venimos|vienen,Neutral
+volver,to return / come back,,,verb,vocabulary,,es-MX,7,Level 7,1,Getting Around,N/A,bohl-BEHR,/bolˈbeɾ/,volver a + place; volver a + infinitive,regresar,vuelvo|vuelves|vuelve|volvemos|vuelven,Neutral
+bajar,to go down / get off,,,verb,vocabulary,,es-MX,7,Level 7,1,Getting Around,N/A,bah-HAHR,/baˈxaɾ/,bajar de + vehicle; bajar a + place,descender,bajo|bajas|baja|bajamos|bajan,Neutral
+pasar,to pass / go by / happen,,,verb,vocabulary,,es-MX,7,Level 7,1,Getting Around,N/A,pah-SAHR,/paˈsaɾ/,pasar por + place; pasar a + place,N/A,paso|pasas|pasa|pasamos|pasan,Neutral
+manejar,to drive,,,verb,vocabulary,,es-MX,7,Level 7,1,Getting Around,N/A,mah-neh-HAHR,/maneˈxaɾ/,manejar + vehicle; manejar a + destination,conducir,manejo|manejas|maneja|manejamos|manejan,Neutral
+seguir,to follow / continue,,,verb,vocabulary,,es-MX,7,Level 7,1,Getting Around,N/A,seh-GEER,/seˈɡiɾ/,seguir + noun; seguir + gerund,continuar,sigo|sigues|sigue|seguimos|siguen,Neutral
+llevar,to carry / take / wear,,,verb,vocabulary,,es-MX,7,Level 7,1,Getting Around,N/A,yeh-BAHR,/ʝeˈbaɾ/,llevar + object; llevar + object + a + place; llevar + clothing,transportar,llevo|llevas|lleva|llevamos|llevan,Neutral
+llegar,to arrive / reach,,,verb,vocabulary,,es-MX,7,Level 7,1,Getting Around,N/A,yeh-GAHR,/ʝeˈɡaɾ/,llegar a + place; llegar temprano/tarde,arribar,llego|llegas|llega|llegamos|llegan,Neutral
+entrar,to enter / go in,,,verb,vocabulary,,es-MX,7,Level 7,1,Getting Around,N/A,ehn-TRAHR,/enˈtɾaɾ/,entrar a/en + place; entrar por + entrance,ingresar,entro|entras|entra|entramos|entran,Neutral
+jugar,to play (game / sport),,,verb,vocabulary,,es-MX,7,Level 7,1,Getting Around,N/A,hoo-GAHR,/xuˈɡaɾ/,jugar a + game or sport; jugar con + person/object,N/A,juego|juegas|juega|jugamos|juegan,Neutral
+quizás,maybe / perhaps,,,adverb,vocabulary,,es-MX,7,Level 7,2,Conversation,N/A,kee-SAHS,/kiˈsas/,quizás + clause; quizás + verb,tal vez,quizá,Neutral
+lo siento,I'm sorry,,,expression,vocabulary,,es-MX,7,Level 7,2,Conversation,N/A,loh SYEHN-toh,/lo ˈsjento/,lo siento (apology); lo siento por + noun/clause,perdón,N/A,Neutral
+mucho gusto,nice to meet you,,,expression,vocabulary,,es-MX,7,Level 7,2,Conversation,N/A,MOO-choh GOOS-toh,/ˈmutʃo ˈɡusto/,mucho gusto (when meeting someone),encantado/a,N/A,Neutral
+con permiso,excuse me / with your permission,,,expression,vocabulary,,es-MX,7,Level 7,2,Conversation,N/A,kohn pehr-MEE-soh,/kon peɾˈmiso/,con permiso (passing by / entering),disculpe,N/A,Neutral
+no hay problema,no problem,,,expression,vocabulary,,es-MX,7,Level 7,2,Conversation,N/A,noh eye proh-BLEH-mah,/no ai pɾoˈblema/,no hay problema (reassurance / response),no pasa nada,N/A,Neutral
+pregunta,question,,,noun,vocabulary,,es-MX,7,Level 7,2,Conversation,la,preh-GOON-tah,/pɾeˈɡunta/,una pregunta; hacer una pregunta,N/A,preguntas,Neutral
+respuesta,answer / response,,,noun,vocabulary,,es-MX,7,Level 7,2,Conversation,la,rehs-PWEHS-tah,/resˈpwesta/,respuesta a + pregunta,contestación,respuestas,Neutral
+razón,reason,,,noun,vocabulary,,es-MX,7,Level 7,2,Conversation,la,,,,,,Neutral
+verdad,truth,,,noun,vocabulary,,es-MX,7,Level 7,2,Conversation,la,,,,,,Neutral
+ciudad,city,,,noun,vocabulary,,es-MX,7,Level 7,3,City,la,syoo-DAHD,/sjuˈdad/,vivir en + ciudad; ciudad de + name,urbe,ciudades,Neutral
+calle,street,,,noun,vocabulary,,es-MX,7,Level 7,3,City,la,KAH-yeh,/ˈkaʝe/,en la calle; calle + name,N/A,calles,Neutral
+barrio,neighborhood,,,noun,vocabulary,,es-MX,7,Level 7,3,City,el,BAH-ryoh,/ˈbarjo/,barrio de + place; vivir en + barrio,colonia,barrios,Neutral
+esquina,corner (of a street),,,noun,vocabulary,,es-MX,7,Level 7,3,City,la,ehs-KEE-nah,/esˈkina/,en la esquina de + street/place,N/A,esquinas,Neutral
+farmacia,pharmacy,,,noun,vocabulary,,es-MX,7,Level 7,3,City,la,fahr-MAH-syah,/faɾˈmasja/,ir a la farmacia,N/A,farmacias,Neutral
+museo,museum,,,noun,vocabulary,,es-MX,7,Level 7,3,City,el,moo-SEH-oh,/muˈseo/,ir al museo; museo de + subject,N/A,museos,Neutral
+cine,movie theater / cinema,,,noun,vocabulary,,es-MX,7,Level 7,3,City,el,SEE-neh,/ˈsine/,ir al cine; película en el cine,sala de cine,cines,Neutral
+universidad,university,,,noun,vocabulary,,es-MX,7,Level 7,3,City,la,oo-nee-behr-see-DAHD,/unibeɾsiˈdad/,ir a la universidad; estudiar en + universidad,N/A,universidades,Neutral
+parada,stop (bus / transit),,,noun,vocabulary,,es-MX,7,Level 7,3,City,la,pah-RAH-dah,/paˈɾada/,parada de autobús; esperar en la parada,paradero,paradas,Neutral
+listo,ready,,,adjective,vocabulary,,es-MX,7,Level 7,4,Everyday States,N/A,LEES-toh,/ˈlisto/,estar listo/a para + infinitive,preparado,lista|listos|listas,Neutral
+ocupado,busy / occupied,,,adjective,vocabulary,,es-MX,7,Level 7,4,Everyday States,N/A,oh-koo-PAH-doh,/okuˈpado/,estar ocupado/a; estar ocupado/a con + noun,N/A,ocupada|ocupados|ocupadas,Neutral
+libre,free / available,,,adjective,vocabulary,,es-MX,7,Level 7,4,Everyday States,N/A,LEE-breh,/ˈlibɾe/,estar libre; tener tiempo libre,disponible,libres,Neutral
+lleno,full,,,adjective,vocabulary,,es-MX,7,Level 7,4,Everyday States,N/A,YEH-noh,/ˈʝeno/,estar lleno/a; lleno/a de + noun,N/A,llena|llenos|llenas,Neutral
+vacío,empty,,,adjective,vocabulary,,es-MX,7,Level 7,4,Everyday States,N/A,bah-SEE-oh,/baˈsio/,estar vacío/a,N/A,vacía|vacíos|vacías,Neutral
+seguro,safe / certain,,,adjective,vocabulary,,es-MX,7,Level 7,4,Everyday States,N/A,seh-GOO-roh,/seˈɡuɾo/,estar seguro/a de + clause; ser seguro/a (safe),a salvo|cierto,segura|seguros|seguras,Neutral
+peligroso,dangerous,,,adjective,vocabulary,,es-MX,7,Level 7,4,Everyday States,N/A,peh-lee-GROH-soh,/peliˈɡɾoso/,ser peligroso/a; situación peligrosa,arriesgado,peligrosa|peligrosos|peligrosas,Neutral
+claro,of course / sure / clear,,,adjective / interjection,vocabulary,,es-MX,7,Level 7,4,Everyday States,N/A,KLAH-roh,/ˈklaɾo/,claro (standalone response); estar claro/a,por supuesto,clara|claros|claras,Neutral
+mi / mis,my (singular/plural possessed item),,,possessive adjective,grammar,,es-MX,7,Level 7,5,Grammar,N/A,mee / mees,/mi/ /mis/,mi + singular noun; mis + plural noun,N/A,N/A,Neutral
+tu / tus,your (informal; singular/plural possessed item),,,possessive adjective,grammar,,es-MX,7,Level 7,5,Grammar,N/A,too / toos,/tu/ /tus/,tu + singular noun; tus + plural noun,N/A,N/A,Neutral
+su / sus,his / her / your / their,,,possessive adjective,grammar,,es-MX,7,Level 7,5,Grammar,N/A,soo / soos,/su/ /sus/,su + singular noun; sus + plural noun,N/A,N/A,Neutral
+nuestro / nuestra / nuestros / nuestras,our (gender/number agreement),,,possessive adjective,grammar,,es-MX,7,Level 7,5,Grammar,N/A,NWEHS-troh / NWEHS-trah,/ˈnwestɾo/ /ˈnwestɾa/,nuestro/a + singular noun; nuestros/as + plural noun,N/A,N/A,Neutral
+esto,this (neuter pronoun),,,demonstrative pronoun,grammar,,es-MX,7,Level 7,5,Grammar,N/A,EHS-toh,/ˈesto/,esto + verb; ¿qué es esto?,N/A,N/A,Neutral
+eso,that (neuter pronoun),,,demonstrative pronoun,grammar,,es-MX,7,Level 7,5,Grammar,N/A,EH-soh,/ˈeso/,eso + verb; ¿qué es eso?,N/A,N/A,Neutral
+este / esta,this (masculine / feminine),,,demonstrative,grammar,,es-MX,7,Level 7,5,Grammar,N/A,EHS-teh / EHS-tah,/ˈeste/ /ˈesta/,,N/A,"estos, estas",
+ese / esa,that (masculine / feminine),,,demonstrative,grammar,,es-MX,7,Level 7,5,Grammar,N/A,EH-seh / EH-sah,/ˈese/ /ˈesa/,,N/A,"esos, esas",
+aquel / aquella,that over there (masculine / feminine),,,demonstrative,grammar,,es-MX,7,Level 7,5,Grammar,N/A,ah-KEHL / ah-KEH-yah,/aˈkel/ /aˈkeʝa/,,N/A,"aquellos, aquellas",
+ir a + infinitive,going to + verb (near future),,,grammar,grammar,,es-MX,7,Level 7,5,Grammar,N/A,N/A,N/A,conjugated ir + a + infinitive,N/A,N/A,Neutral
+encima de,on top of / above,,,prepositional phrase,grammar,,es-MX,7,Level 7,5,Grammar,N/A,ehn-SEE-mah deh,/enˈsima de/,,sobre,N/A,
+Plural demonstratives,"estos, estas, esos, esas, aquellos, aquellas",,,grammar,grammar,,es-MX,7,Level 7,5,Grammar,,,,,,,Neutral
+abrir,to open,,,verb,vocabulary,,es-MX,8,Level 8,1,Routine Verbs,N/A,ah-BREER,/aˈbɾiɾ/,,N/A,abro|abres|abre|abrimos|abren,
+escribir,to write,,,verb,vocabulary,,es-MX,8,Level 8,1,Routine Verbs,N/A,ehs-kree-BEER,/eskɾiˈbiɾ/,,N/A,escribo|escribes|escribe|escribimos|escriben,
+subir,to go up / upload,,,verb,vocabulary,,es-MX,8,Level 8,1,Routine Verbs,N/A,soo-BEER,/suˈbiɾ/,,ascender,subo|subes|sube|subimos|suben,
+compartir,to share,,,verb,vocabulary,,es-MX,8,Level 8,1,Routine Verbs,N/A,kohm-pahr-TEER,/kompaɾˈtiɾ/,,N/A,comparto|compartes|comparte|compartimos|comparten,
+cumplir,to fulfill / turn an age,,,verb,vocabulary,,es-MX,8,Level 8,1,Routine Verbs,N/A,koom-PLEER,/kumˈpliɾ/,,N/A,cumplo|cumples|cumple|cumplimos|cumplen,
+usar,to use / wear,,,verb,vocabulary,,es-MX,8,Level 8,1,Routine Verbs,N/A,oo-SAHR,/uˈsaɾ/,usar + object/tool; usar + clothes; usar para + infinitive,utilizar,uso|usas|usa|usamos|usan,Neutral
+terminar,to finish / end,,,verb,vocabulary,,es-MX,8,Level 8,1,Routine Verbs,N/A,tehr-mee-NAHR,/teɾmiˈnaɾ/,terminar + task/activity; terminar de + infinitive; terminar con + thing,acabar,termino|terminas|termina|terminamos|terminan,Neutral
+enviar,to send,,,verb,vocabulary,,es-MX,8,Level 8,1,Routine Verbs,,,,,,,Neutral
+repetir,to repeat,,,verb,vocabulary,,es-MX,8,Level 8,1,Routine Verbs,,,,,,,Neutral
+cuerpo,body,1. complete structure of a person or animal,,noun,vocabulary,,es-MX,8,Level 8,2,Body Parts and Health,el,KWEHR-poh,/ˈkweɾpo/,,N/A,cuerpos,
+cabeza,head,"1, upper part of the body above the shoulders including the brain, skill, eyes, ears, nose, and mouth",,noun,vocabulary,,es-MX,8,Level 8,2,Body Parts and Health,la,kah-BEH-sah,/kaˈβesa/,,N/A,cabezas,
+cara,face,1. fron part of the head used for facial expressionsa nd communications,,noun,vocabulary,,es-MX,8,Level 8,2,Body Parts and Health,la,KAH-rah,/ˈkaɾa/,,rostro,caras,
+ojo,eye,1. organ of sight detecting light and allowing people and animals to see,,noun,vocabulary,,es-MX,8,Level 8,2,Body Parts and Health,el,OH-hoh,/ˈoxo/,,N/A,ojos,
+nariz,nose,1. facisal structure for smelling and breathing located above the mouth,,noun,vocabulary,,es-MX,8,Level 8,2,Body Parts and Health,la,nah-REES,/naˈɾis/,,N/A,narices,
+boca,mouth,"1. opening in the face with lips for eating, drinking, speaking, and breathing",,noun,vocabulary,,es-MX,8,Level 8,2,Body Parts and Health,la,BOH-kah,/ˈboka/,,N/A,bocas,
+oreja,ear,1. visible outer part of the ear for hearing,,noun,vocabulary,,es-MX,8,Level 8,2,Body Parts and Health,la,oh-REH-hah,/oˈɾexa/,,N/A,orejas,
+pelo,hair,1. thin strand growing on skin partiuclarly covering the head,,noun,vocabulary,,es-MX,8,Level 8,2,Body Parts and Health,el,PEH-loh,/ˈpelo/,,cabello,pelos,
+mano,hand,"1. end of the arm with the palm, fingers, and thumb used for holding, touching, and manipulating objects",,noun,vocabulary,,es-MX,8,Level 8,2,Body Parts and Health,la,MAH-noh,/ˈmano/,,N/A,manos,
+brazo,arm,"1. upper limb extending from the shoulder to the hand used for reaching, lifting, and carrying objects",,noun,vocabulary,,es-MX,8,Level 8,2,Body Parts and Health,el,BRAH-soh,/ˈbɾaso/,,N/A,brazos,
+pierna,leg,"1. lower limb extending from pelvis to feet that helps support the body and is used for standing, walking, and running",,noun,vocabulary,,es-MX,8,Level 8,2,Body Parts and Health,la,PYEHR-nah,/ˈpjeɾna/,,N/A,piernas,
+pie,foot,1. end of the leg that supports body weight and helps maintain balance,,noun,vocabulary,,es-MX,8,Level 8,2,Body Parts and Health,el,pyeh,/pje/,,N/A,pies,
+vida,life,,,noun,vocabulary,,es-MX,8,Level 8,2,Body Parts and Health,la,,,,,,Neutral
+verdura,vegetable / vegetables,,,noun,vocabulary,,es-MX,8,Level 8,3,Produce and Ingredients,la,behr-DOO-rah,/beɾˈduɾa/,comer verduras; verdura fresca,vegetal,verduras,Neutral
+papa,potato,,,noun,vocabulary,,es-MX,8,Level 8,3,Produce and Ingredients,la,PAH-pah,/ˈpapa/,papa + adjective; papas + preparation,patata,papas,Neutral
+tomate,tomato,,,noun,vocabulary,,es-MX,8,Level 8,3,Produce and Ingredients,el,toh-MAH-teh,/toˈmate/,tomate + adjective; salsa de tomate,jitomate,tomates,Neutral
+cebolla,onion,,,noun,vocabulary,,es-MX,8,Level 8,3,Produce and Ingredients,la,seh-BOH-yah,/seˈboʝa/,cebolla + adjective; cebolla en + dish,N/A,cebollas,Neutral
+maíz,corn / maize,,,noun,vocabulary,,es-MX,8,Level 8,3,Produce and Ingredients,el,mah-EES,/maˈis/,maíz + adjective; tortilla de maíz,elote,N/A,Neutral
+lechuga,lettuce,,,noun,vocabulary,,es-MX,8,Level 8,3,Produce and Ingredients,la,leh-CHOO-gah,/leˈtʃuɡa/,lechuga + adjective; ensalada de lechuga,N/A,lechugas,Neutral
+ajo,garlic,,,noun,vocabulary,,es-MX,8,Level 8,3,Produce and Ingredients,el,AH-hoh,/ˈaxo/,ajo + preparation; diente de ajo,N/A,ajos,Neutral
+frijol,bean,,,noun,vocabulary,,es-MX,8,Level 8,3,Produce and Ingredients,el,free-HOHL,/fɾiˈxol/,frijoles + preparation; frijol + adjective,judía|alubia,frijoles,Neutral
+aguacate,avocado,,,noun,vocabulary,,es-MX,8,Level 8,3,Produce and Ingredients,el,ah-gwah-KAH-teh,/aɡwaˈkate/,aguacate + adjective; guacamole de aguacate,palta,aguacates,Neutral
+manzana,apple,,,noun,vocabulary,,es-MX,8,Level 8,3,Produce and Ingredients,la,mahn-SAH-nah,/manˈsana/,manzana + adjective; jugo de manzana,N/A,manzanas,Neutral
+plátano,banana,,,noun,vocabulary,,es-MX,8,Level 8,3,Produce and Ingredients,el,PLAH-tah-noh,/ˈplatano/,plátano + adjective; comer un plátano,banana,plátanos,Neutral
+fresa,strawberry,,,noun,vocabulary,,es-MX,8,Level 8,3,Produce and Ingredients,la,FREH-sah,/ˈfɾesa/,fresa + adjective; fresas con + ingredient,frutilla,fresas,Neutral
+piña,pineapple,,,noun,vocabulary,,es-MX,8,Level 8,3,Produce and Ingredients,la,PEE-nyah,/ˈpiɲa/,piña + adjective; jugo de piña,ananá,piñas,Neutral
+sal,salt,,,noun,vocabulary,,es-MX,8,Level 8,4,Food and Flavor,la,,,,,,Neutral
+azúcar,sugar,,,noun,vocabulary,,es-MX,8,Level 8,4,Food and Flavor,,,,,,,Neutral
+aceite,oil,,,noun,vocabulary,,es-MX,8,Level 8,4,Food and Flavor,el,,,,,,Neutral
+sopa,soup,,,noun,vocabulary,,es-MX,8,Level 8,4,Food and Flavor,la,,,,,,Neutral
+pescado,fish (as food),,,noun,vocabulary,,es-MX,8,Level 8,4,Food and Flavor,el,,,,,,Neutral
+ensalada,salad,,,noun,vocabulary,,es-MX,8,Level 8,4,Food and Flavor,la,,,,,,Neutral
+caliente,hot,,,adjective,vocabulary,,es-MX,8,Level 8,4,Food and Flavor,,,,,,,Neutral
+dulce,sweet,,,adjective,vocabulary,,es-MX,8,Level 8,4,Food and Flavor,,,,,,,Neutral
+picante,spicy,,,adjective,vocabulary,,es-MX,8,Level 8,4,Food and Flavor,,,,,,,Neutral
+rico,tasty / delicious,,,adjective,vocabulary,,es-MX,8,Level 8,4,Food and Flavor,,,,,,,Neutral
+tenedor,fork,,,noun,vocabulary,,es-MX,8,Level 8,4,Food and Flavor,el,teh-neh-DOHR,/teneˈðoɾ/,,N/A,tenedores,
+cuchillo,knife,,,noun,vocabulary,,es-MX,8,Level 8,4,Food and Flavor,el,koo-CHEE-yoh,/kuˈtʃiʝo/,,N/A,cuchillos,
+Verb + adverb,Adverb placement relative to verbs and what they modify,,,grammar,grammar,,es-MX,8,Level 8,5,Grammar,N/A,N/A,N/A,conjugated verb + adverb; adverb + conjugated verb (depending on meaning),N/A,N/A,Neutral
+-mente adverbs,Forming manner adverbs with -mente,,,grammar,grammar,,es-MX,8,Level 8,5,Grammar,N/A,N/A,N/A,feminine singular adjective + -mente (when gendered); invariable adjective + -mente,N/A,N/A,Neutral
+Stem-changing verbs e → ie,Present-tense stem change e → ie,,,grammar,grammar,,es-MX,8,Level 8,5,Grammar,N/A,N/A,N/A,"e → ie in stressed stem (yo, tú, él/ella/usted, ellos/ellas/ustedes); nosotros unchanged",N/A,"querer → quiero, quieres, quiere, queremos, quieren",Neutral
+Stem-changing verbs e → i,Present-tense stem change e → i,,,grammar,grammar,,es-MX,8,Level 8,5,Grammar,N/A,N/A,N/A,"e → i in stressed stem (yo, tú, él/ella/usted, ellos/ellas/ustedes); nosotros unchanged",N/A,"seguir → sigo, sigues, sigue, seguimos, siguen",Neutral
+Stem-changing verbs o → ue,Present-tense stem change o → ue,,,grammar,grammar,,es-MX,8,Level 8,5,Grammar,N/A,N/A,N/A,"o → ue in stressed stem (yo, tú, él/ella/usted, ellos/ellas/ustedes); nosotros unchanged",N/A,"volver → vuelvo, vuelves, vuelve, volvemos, vuelven",Neutral
+Stem-changing verbs u → ue,Present-tense stem change u → ue (notably jugar),,,grammar,grammar,,es-MX,8,Level 8,5,Grammar,N/A,N/A,N/A,"u → ue in stressed stem (yo, tú, él/ella/usted, ellos/ellas/ustedes); nosotros unchanged",N/A,"jugar → juego, juegas, juega, jugamos, juegan",Neutral
+Irregular yo verbs: -go,Present-tense first-person singular -go irregular forms,,,grammar,grammar,,es-MX,8,Level 8,5,Grammar,N/A,N/A,N/A,yo + irregular -go form (other persons may be regular or stem-changing),N/A,salir → salgo; venir → vengo,Neutral
+Irregular yo verbs: -zco,Present-tense first-person singular -zco irregular forms,,,grammar,grammar,,es-MX,8,Level 8,5,Grammar,N/A,N/A,N/A,yo + -zco form (for applicable -cer / -cir verbs),N/A,conocer → conozco; parecer → parezco,Neutral
+como,as / like (without accent); also 'I eat' from comer,,,conjunction / adverb,grammar,,es-MX,8,Level 8,5,Grammar,N/A,KOH-moh,/ˈkomo/,como + noun (role); como + noun/pronoun (similarity); yo como + food (comer),N/A,N/A,Neutral
+hasta,until / up to / as far as / even,,,preposition,grammar,,es-MX,8,Level 8,5,Grammar,N/A,AHS-tah,/ˈasta/,hasta + time; hasta + place; hasta + number; hasta que + clause,N/A,N/A,Neutral
+Common irregular present-tense verbs,high-frequency present tense irregulars,,,grammar,grammar,,es-MX,8,Level 8,5,Grammar,,,,,,,Neutral
+dedo,finger / toe,,,noun,vocabulary,,es-MX,9,Level 9,1,Health 2,el,DEH-doh,/ˈdedo/,dedo de la mano; dedo del pie,N/A,dedos,Neutral
+cuello,neck,,,noun,vocabulary,,es-MX,9,Level 9,1,Health 2,el,KWEH-yoh,/ˈkweʝo/,dolor de cuello; tener + noun + en el cuello,N/A,cuellos,Neutral
+espalda,back (body),,,noun,vocabulary,,es-MX,9,Level 9,1,Health 2,la,ehs-PAHL-dah,/esˈpalda/,dolor de espalda; tener dolor en la espalda,N/A,espaldas,Neutral
+estómago,stomach,,,noun,vocabulary,,es-MX,9,Level 9,1,Health 2,el,ehs-TOH-mah-goh,/esˈtomaɡo/,dolor de estómago; tener el estómago + adjective,vientre,estómagos,Neutral
+corazón,heart,,,noun,vocabulary,,es-MX,9,Level 9,1,Health 2,el,koh-rah-SOHN,/koɾaˈson/,dolor de corazón; corazón + adjective,N/A,corazones,Neutral
+cabello,hair (on the head),,,noun,vocabulary,,es-MX,9,Level 9,1,Health 2,el,kah-BEH-yoh,/kaˈbeʝo/,tener el cabello + adjective; cabello + adjective,pelo,cabellos,Neutral
+diente,tooth,,,noun,vocabulary,,es-MX,9,Level 9,1,Health 2,el,DYEHN-teh,/ˈdjente/,dolor de dientes; lavarse los dientes,N/A,dientes,Neutral
+dolor,pain / ache,,,noun,vocabulary,,es-MX,9,Level 9,1,Health 2,el,doh-LOHR,/doˈloɾ/,tener dolor de + body part; doler + body part,molestia,dolores,Neutral
+salud,health,,,noun,vocabulary,,es-MX,9,Level 9,1,Health 2,la,sah-LOOD,/saˈlud/,tener buena salud; cuidar la salud,N/A,N/A,Neutral
+medicina,medicine / medication,,,noun,vocabulary,,es-MX,9,Level 9,1,Health 2,la,meh-dee-SEE-nah,/mediˈsina/,tomar medicina; medicina para + condition,medicamento,medicinas,Neutral
+enfermo,sick / ill,,,adjective,vocabulary,,es-MX,9,Level 9,1,Health 2,N/A,ehn-FEHR-moh,/enˈfeɾmo/,estar enfermo/a; enfermo/a de + illness,N/A,enferma|enfermos|enfermas,Neutral
+sano,healthy,,,adjective,vocabulary,,es-MX,9,Level 9,1,Health 2,N/A,SAH-noh,/ˈsano/,estar sano/a; comida sana,saludable,sana|sanos|sanas,Neutral
+doctor / doctora,doctor,,,noun,vocabulary,,es-MX,9,Level 9,1,Health 2,,,,,,,Neutral
+enfermero / enfermera,nurse,,,noun,vocabulary,,es-MX,9,Level 9,1,Health 2,,,,,,,Neutral
+clima,weather / climate,,,noun,vocabulary,,es-MX,9,Level 9,2,Weather,el,KLEE-mah,/ˈklima/,¿cómo está el clima?; clima de + place,tiempo,climas,Neutral
+sol,sun / sunshine,,,noun,vocabulary,,es-MX,9,Level 9,2,Weather,el,sohl,/sol/,hace sol; salir el sol,N/A,soles,Neutral
+lluvia,rain,,,noun,vocabulary,,es-MX,9,Level 9,2,Weather,la,YOO-byah,/ˈʝuβja/,hay lluvia; lluvia fuerte,N/A,lluvias,Neutral
+viento,wind,,,noun,vocabulary,,es-MX,9,Level 9,2,Weather,el,BYEHN-toh,/ˈbjento/,hace viento; viento fuerte,N/A,vientos,Neutral
+nube,cloud,,,noun,vocabulary,,es-MX,9,Level 9,2,Weather,la,NOO-beh,/ˈnube/,hay nubes; nube de + type,N/A,nubes,Neutral
+tormenta,storm,,,noun,vocabulary,,es-MX,9,Level 9,2,Weather,la,tohr-MEHN-tah,/toɾˈmenta/,hay tormenta; tormenta de + type,tempestad,tormentas,Neutral
+calor,heat / hot weather,,,noun,vocabulary,,es-MX,9,Level 9,2,Weather,el,kah-LOHR,/kaˈloɾ/,hace calor; tener calor,N/A,N/A,Neutral
+frío,cold / cold weather,,,noun / adjective,vocabulary,,es-MX,9,Level 9,2,Weather,el,FREE-oh,/ˈfɾi.o/,hace frío; tener frío; estar frío/a,N/A,fría|fríos|frías,Neutral
+soleado,sunny,,,adjective,vocabulary,,es-MX,9,Level 9,2,Weather,N/A,soh-leh-AH-doh,/soleˈado/,estar soleado/a; día soleado,N/A,soleada|soleados|soleadas,Neutral
+nublado,cloudy / overcast,,,adjective,vocabulary,,es-MX,9,Level 9,2,Weather,N/A,noo-BLAH-doh,/nuˈblado/,estar nublado/a; cielo nublado,cubierto,nublada|nublados|nubladas,Neutral
+fresco,cool / fresh,,,adjective,vocabulary,,es-MX,9,Level 9,2,Weather,N/A,FREHS-koh,/ˈfɾesko/,estar fresco/a; aire fresco,templado,fresca|frescos|frescas,Neutral
+nieve,snow,,,noun,vocabulary,,es-MX,9,Level 9,2,Weather,la,NYEH-beh,/ˈnjebe/,hay nieve; caer nieve; nieve en + place,N/A,nieves,Neutral
+temperatura,temperature,,,noun,vocabulary,,es-MX,9,Level 9,2,Weather,la,tehm-peh-rah-TOO-rah,/tempeɾaˈtuɾa/,temperatura de + number + grados; subir/bajar la temperatura,N/A,temperaturas,Neutral
+animal,animal,,,noun,vocabulary,,es-MX,9,Level 9,3,Nature,el,,,,,,Neutral
+mascota,pet,,,noun,vocabulary,,es-MX,9,Level 9,3,Nature,la,,,,,,Neutral
+pájaro,bird,,,noun,vocabulary,,es-MX,9,Level 9,3,Nature,el,,,,,,Neutral
+pez,fish (animal),,,noun,vocabulary,,es-MX,9,Level 9,3,Nature,el,,,,,,Neutral
+árbol,tree,,,noun,vocabulary,,es-MX,9,Level 9,3,Nature,el,AHR-bohl,/ˈaɾbol/,árbol + adjective; debajo del árbol,N/A,árboles,Neutral
+planta,plant,,,noun,vocabulary,,es-MX,9,Level 9,3,Nature,la,PLAHN-tah,/ˈplanta/,planta + adjective; cuidar una planta,N/A,plantas,Neutral
+flor,flower,,,noun,vocabulary,,es-MX,9,Level 9,3,Nature,la,flohr,/floɾ/,flor + adjective; ramo de flores,N/A,flores,Neutral
+tierra,earth / land / soil,,,noun,vocabulary,,es-MX,9,Level 9,3,Nature,la,TYEH-rrah,/ˈtjera/,en la tierra; tierra + adjective; Tierra (planet),suelo,tierras,Neutral
+selva,jungle / tropical rainforest,,,noun,vocabulary,,es-MX,9,Level 9,3,Nature,la,SEHL-bah,/ˈselba/,en la selva; selva tropical,jungla,selvas,Neutral
+isla,island,,,noun,vocabulary,,es-MX,9,Level 9,3,Nature,la,EES-lah,/ˈisla/,en una isla; isla de + name,N/A,islas,Neutral
+duda,doubt,,,noun,vocabulary,,es-MX,9,Level 9,4,Ideas,la,,,,,,Neutral
+ejemplo,example,,,noun,vocabulary,,es-MX,9,Level 9,4,Ideas,el,,,,,,Neutral
+mundo,world,,,noun,vocabulary,,es-MX,9,Level 9,4,Ideas,el,,,,,,Neutral
+parte,part,,,noun,vocabulary,,es-MX,9,Level 9,4,Ideas,la,,,,,,Neutral
+forma,form / way,,,noun,vocabulary,,es-MX,9,Level 9,4,Ideas,la,,,,,,Neutral
+manera,manner / way,,,noun,vocabulary,,es-MX,9,Level 9,4,Ideas,la,,,,,,Neutral
+sentir,to feel / to regret,,,verb,vocabulary,,es-MX,9,Level 9,4,Ideas,N/A,sehn-TEER,/senˈtiɾ/,sentir + emotion/sensation; sentir que + clause; sentirse + adjective,N/A,siento|sientes|siente|sentimos|sienten,Neutral
+aunque,although / even though / even if,,,conjunction,grammar,,es-MX,9,Level 9,5,Grammar,N/A,OWN-keh,/ˈauŋke/,"aunque + indicative clause (known fact); aunque + subjunctive clause (hypothetical, later study)",N/A,N/A,Neutral
+lo / la,him / her / it (singular direct object pronouns),,,pronoun,grammar,,es-MX,9,Level 9,5,Grammar,N/A,loh / lah,/lo/ /la/,lo/la + conjugated verb; infinitive + lo/la,N/A,N/A,Neutral
+te,you (informal singular object pronoun),,,pronoun,grammar,,es-MX,9,Level 9,5,Grammar,N/A,teh,/te/,te + conjugated verb; infinitive + te,N/A,N/A,Neutral
+me,me (object pronoun),,,pronoun,grammar,,es-MX,9,Level 9,5,Grammar,N/A,meh,/me/,me + conjugated verb; infinitive + me,N/A,N/A,Neutral
+nos,us (object pronoun),,,pronoun,grammar,,es-MX,9,Level 9,5,Grammar,N/A,nohs,/nos/,nos + conjugated verb; infinitive + nos,N/A,N/A,Neutral
+los / las,them (plural direct object pronouns),,,pronoun,grammar,__NEW_HOMONYM__,es-MX,9,Level 9,5,Grammar,N/A,lohs / lahs,/los/ /las/,los/las + conjugated verb; infinitive + los/las,N/A,N/A,Neutral
+le,"to/for him, her, you (formal; indirect object)",,,pronoun,grammar,,es-MX,9,Level 9,5,Grammar,N/A,leh,/le/,le + conjugated verb + noun; le + verb + a + person,N/A,N/A,Neutral
+les,"to/for them, you (plural; indirect object)",,,pronoun,grammar,,es-MX,9,Level 9,5,Grammar,N/A,lehs,/les/,les + conjugated verb + noun; les + verb + a + people,N/A,N/A,Neutral
+si,if (conditional conjunction),,,conjunction,grammar,,es-MX,9,Level 9,5,Grammar,N/A,see,/si/,"si + present indicative, present indicative; si + present indicative, near future (ir a + infinitive); si ≠ sí",N/A,N/A,Neutral
+Direct vs. indirect object pronouns,choosing lo/la/los/las versus le/les,,,grammar,grammar,,es-MX,9,Level 9,5,Grammar,,,,,,,Neutral
+primo / prima,cousin (male / female),,,noun,vocabulary,,es-MX,10,Level 10,1,Family 2,el / la,PREE-moh / PREE-mah,/ˈpɾimo/; /ˈpɾima/,mi + primo/prima; el/la primo/a de + person,N/A,primos|primas,Neutral
+esposo,husband,,,noun m,vocabulary,,es-MX,10,Level 10,1,Family 2,el,ehs-POH-soh,/esˈposo/,mi + esposo; esposo de + person,marido,esposos,Neutral
+esposa,wife,,,noun f,vocabulary,,es-MX,10,Level 10,1,Family 2,la,ehs-POH-sah,/esˈposa/,mi + esposa; esposa de + person,N/A,esposas,Neutral
+novio,boyfriend,,,noun m,vocabulary,,es-MX,10,Level 10,1,Family 2,el,NOH-byoh,/ˈnobjo/,mi + novio; novio de + person,N/A,novios,Neutral
+novia,girlfriend,,,noun f,vocabulary,,es-MX,10,Level 10,1,Family 2,la,NOH-byah,/ˈnobja/,mi + novia; novia de + person,N/A,novias,Neutral
+pareja,partner / couple,,,noun f,vocabulary,,es-MX,10,Level 10,1,Family 2,la,pah-REH-hah,/paˈɾexa/,mi + pareja (romantic partner); una pareja de + people; pareja de + person,N/A,parejas,Neutral
+tío,uncle,,,noun m,vocabulary,,es-MX,10,Level 10,1,Family 2,el,TEE-oh,/ˈti.o/,mi + tío; el tío de + person; tío + name,N/A,tíos,Neutral
+tía,aunt,,,noun f,vocabulary,,es-MX,10,Level 10,1,Family 2,la,TEE-ah,/ˈti.a/,mi + tía; la tía de + person; tía + name,N/A,tías,Neutral
+dormir,to sleep,,,verb,vocabulary,,es-MX,10,Level 10,2,Core Verbs 2,N/A,dohr-MEER,/doɾˈmiɾ/,dormir + number of hours; dormir en + place; dormir bien/mal,N/A,duermo|duermes|duerme|dormimos|duermen,Neutral
+encontrar,to find,,,verb,vocabulary,,es-MX,10,Level 10,2,Core Verbs 2,N/A,ehn-kohn-TRAHR,/enkonˈtɾaɾ/,encontrar + thing; encontrar a + person; encontrar + place,hallar,encuentro|encuentras|encuentra|encontramos|encuentran,Neutral
+perder,to lose,,,verb,vocabulary,,es-MX,10,Level 10,2,Core Verbs 2,N/A,pehr-DEHR,/peɾˈdeɾ/,perder + object; perder + opportunity/time; perderse (get lost),N/A,pierdo|pierdes|pierde|perdemos|pierden,Neutral
+llamar,to call,,,verb,vocabulary,,es-MX,10,Level 10,2,Core Verbs 2,N/A,yah-MAHR,/ʝaˈmaɾ/,llamar a + person; llamar por teléfono; llamarse (to be called),N/A,llamo|llamas|llama|llamamos|llaman,Neutral
+empezar,to start / begin,,,verb,vocabulary,,es-MX,10,Level 10,2,Core Verbs 2,N/A,ehm-peh-SAHR,/empeˈsaɾ/,empezar a + infinitive; empezar + activity; empezar en/a las + time,comenzar,empiezo|empiezas|empieza|empezamos|empiezan,Neutral
+poner,to put / place,,,verb,vocabulary,,es-MX,10,Level 10,2,Core Verbs 2,N/A,poh-NEHR,/poˈneɾ/,poner + object + en/sobre + place; poner + adjective; ponerse + clothing,colocar,pongo|pones|pone|ponemos|ponen,Neutral
+pedir,to ask for / request / order,,,verb,vocabulary,,es-MX,10,Level 10,2,Core Verbs 2,N/A,peh-DEER,/peˈdiɾ/,pedir + item; pedirle a + person + item; pedir que + clause,solicitar,pido|pides|pide|pedimos|piden,Neutral
+mirar,to look at / watch,,,verb,vocabulary,,es-MX,10,Level 10,2,Core Verbs 2,N/A,mee-RAHR,/miˈɾaɾ/,mirar + thing/screen; mirar a + person; mirar hacia + direction,,miro|miras|mira|miramos|miran,Neutral
+jabón,soap,,,noun m,vocabulary,,es-MX,10,Level 10,3,Home 2,el,hah-BOHN,/xaˈbon/,lavarse con + jabón; jabón para + purpose,N/A,jabones,Neutral
+toalla,towel,,,noun f,vocabulary,,es-MX,10,Level 10,3,Home 2,la,toh-AH-yah,/toˈaʝa/,secarse con + toalla; toalla de + use,N/A,toallas,Neutral
+espejo,mirror,,,noun m,vocabulary,,es-MX,10,Level 10,3,Home 2,el,ehs-PEH-hoh,/esˈpexo/,mirarse en + espejo; espejo de + room,N/A,espejos,Neutral
+papel,paper,,,noun m,vocabulary,,es-MX,10,Level 10,3,Home 2,el,pah-PEHL,/paˈpel/,hoja de + papel; escribir en + papel; papel para + purpose,N/A,papeles,Neutral
+basura,trash / garbage,,,noun f,vocabulary,,es-MX,10,Level 10,3,Home 2,la,bah-SOO-rah,/baˈsuɾa/,tirar + thing + a la basura; sacar la basura,N/A,basuras,Neutral
+botella,bottle,,,noun f,vocabulary,,es-MX,10,Level 10,3,Home 2,la,boh-TEH-yah,/boˈteʝa/,botella de + beverage; una botella de + quantity,N/A,botellas,Neutral
+pared,wall,,,noun f,vocabulary,,es-MX,10,Level 10,3,Home 2,la,pah-REHD,/paˈɾed/,en la + pared; pared de + material,N/A,paredes,Neutral
+piso,floor / flooring,,,noun m,vocabulary,,es-MX,10,Level 10,3,Home 2,el,PEE-soh,/ˈpiso/,en el + piso; piso de + material; pisos (plural),N/A,pisos,Neutral
+correcto,correct / right,,,adjective,vocabulary,,es-MX,10,Level 10,4,Descriptions 3,N/A,koh-REHK-toh,/koˈrekto/,ser/estar + correcto (context dependent); respuesta correcta,N/A,correcta|correctos|correctas,Neutral
+verdadero,true / genuine,,,adjective,vocabulary,,es-MX,10,Level 10,4,Descriptions 3,N/A,behr-dah-DEH-roh,/beɾdaˈdeɾo/,ser + verdadero; verdadero + noun (authentic); verdadero o falso,N/A,verdadera|verdaderos|verdaderas,Neutral
+mejor,better / best,,,adjective / adverb,vocabulary,,es-MX,10,Level 10,4,Descriptions 3,N/A,meh-HOHR,/meˈxoɾ/,mejor que + target; el/la mejor + noun; estar mejor (improvement),superior,mejores,Neutral
+peor,worse / worst,,,adjective / adverb,vocabulary,,es-MX,10,Level 10,4,Descriptions 3,N/A,peh-OHR,/peˈoɾ/,peor que + target; el/la peor + noun; estar peor (deterioration),inferior,peores,Neutral
+inteligente,intelligent,,,adjective,vocabulary,,es-MX,10,Level 10,4,Descriptions 3,N/A,een-teh-lee-HEHN-teh,/inteliˈxente/,,listo,inteligentes,
+fuerte,strong,,,adjective,vocabulary,,es-MX,10,Level 10,4,Descriptions 3,N/A,FWEHR-teh,/ˈfweɾte/,,N/A,fuertes,
+débil,weak,,,adjective,vocabulary,,es-MX,10,Level 10,4,Descriptions 3,N/A,DEH-beel,/ˈdebil/,,N/A,débiles,
+alto,tall,,,adjective,vocabulary,,es-MX,10,Level 10,4,Descriptions 3,N/A,AHL-toh,/ˈalto/,,N/A,alta|altos|altas,
+corto,short (in length),,,adjective,vocabulary,,es-MX,10,Level 10,4,Descriptions 3,N/A,KOHR-toh,/ˈkoɾto/,,breve,corta|cortos|cortas,
+largo,long,,,adjective,vocabulary,,es-MX,10,Level 10,4,Descriptions 3,N/A,LAHR-goh,/ˈlaɾɡo/,noun + largo; ser + largo; a lo largo de + noun,N/A,larga|largos|largas,Neutral
+bajo,short (in height) / low,,,adjective,vocabulary,,es-MX,10,Level 10,4,Descriptions 3,N/A,BAH-hoh,/ˈbaxo/,,N/A,baja|bajos|bajas,
+rápido,fast,,,adjective,vocabulary,,es-MX,10,Level 10,4,Descriptions 3,,,,,,,Neutral
+lento,slow,,,adjective,vocabulary,,es-MX,10,Level 10,4,Descriptions 3,,,,,,,Neutral
+interesante,interesting,,,adjective,vocabulary,,es-MX,10,Level 10,4,Descriptions 3,,,,,,,Neutral
+aburrido,boring / bored,,,adjective,vocabulary,,es-MX,10,Level 10,4,Descriptions 3,,,,,,,Neutral
+ni,nor / neither / not even,,,conjunction,grammar,,es-MX,10,Level 10,5,Grammar,N/A,nee,/ni/,ni + noun; ni ... ni ...; no + verb + ni + noun; ni siquiera + clause,N/A,N/A,Neutral
+estar + gerund,be + -ing (ongoing action),,,grammar,grammar,,es-MX,10,Level 10,5,Grammar,N/A,N/A,N/A,estar (conjugated) + gerund (-ando / -iendo); subject + estar + gerund; object pronoun + estar + gerund,N/A,N/A,Neutral
+-ando / -iendo,regular gerund endings (-ing form),,,grammar,grammar,,es-MX,10,Level 10,5,Grammar,N/A,N/A,N/A,-ar verb stem + -ando; -er / -ir verb stem + -iendo; irregular gerunds taught separately,N/A,N/A,Neutral
+Reflexive verbs (-se),reflexive verb structure (me / te / se / nos),,,grammar,grammar,,es-MX,10,Level 10,5,Grammar,N/A,N/A,N/A,reflexive pronoun + conjugated verb; infinitive ending in -se; conjugated verb + infinitive with attached reflexive pronoun,N/A,"me, te, se, nos",Neutral
+Reflexive verbs with body parts,reflexive pronoun + definite article + body part,,,grammar,grammar,,es-MX,10,Level 10,5,Grammar,N/A,N/A,N/A,reflexive pronoun + verb + el/la/los/las + body part; me lavo las manos; me duele differs from reflexive,N/A,N/A,Neutral
+tan ... como,as ... as (equal comparison),,,grammar,grammar,,es-MX,10,Level 10,5,Grammar,N/A,N/A,N/A,tan + adjective + como + comparison target; tan + adverb + como + comparison target; tan ≠ tanto,N/A,N/A,Neutral
+gustar,to like; gustar-type verbs (pleasing / affecting someone),,,grammar,grammar,,es-MX,10,Level 10,5,Grammar,N/A,goos-TAHR,/ɡusˈtaɾ/,"indirect object pronoun + gusta + singular noun or infinitive; indirect object pronoun + gustan + plural noun; gustar-type verbs such as encantar, interesar, doler; a + person + indirect object pronoun (emphasis/clarification)",N/A,"gusta, gustan",Neutral
+Weather expressions,expressing weather conditions,,,grammar,grammar,,es-MX,10,Level 10,5,Grammar,,,,,,,Neutral
+Two object pronouns together,direct and indirect object combinations,,,grammar,grammar,,es-MX,10,Level 10,5,Grammar,,,,,,,Neutral
+treinta,thirty (30),,,numeral,vocabulary,,es-MX,11,Level 11,1,Numbers 30+,N/A,TRAYN-tah,/ˈtɾeinta/,treinta + plural noun; treinta y + 1–9,N/A,N/A,Neutral
+treinta y uno,thirty-one (31),,,numeral,vocabulary,,es-MX,11,Level 11,1,Numbers 30+,N/A,TRAYN-tah ee OO-noh,/ˈtɾeinta i ˈuno/,treinta y un + masculine noun; treinta y una + feminine noun,N/A,treinta y un|treinta y una,Neutral
+cuarenta,forty (40),,,numeral,vocabulary,,es-MX,11,Level 11,1,Numbers 30+,N/A,kwah-REHN-tah,/kwaˈɾenta/,cuarenta + plural noun; cuarenta y + 1–9,N/A,N/A,Neutral
+cincuenta,fifty (50),,,numeral,vocabulary,,es-MX,11,Level 11,1,Numbers 30+,N/A,seen-KWEHN-tah,/siŋˈkwenta/,cincuenta + plural noun; cincuenta y + 1–9,N/A,N/A,Neutral
+sesenta,sixty (60),,,numeral,vocabulary,,es-MX,11,Level 11,1,Numbers 30+,N/A,seh-SEHN-tah,/seˈsenta/,sesenta + plural noun; sesenta y + 1–9,N/A,N/A,Neutral
+setenta,seventy (70),,,numeral,vocabulary,,es-MX,11,Level 11,1,Numbers 30+,N/A,seh-TEHN-tah,/seˈtenta/,setenta + plural noun; setenta y + 1–9,N/A,N/A,Neutral
+ochenta,eighty (80),,,numeral,vocabulary,,es-MX,11,Level 11,1,Numbers 30+,N/A,oh-CHEHN-tah,/oˈtʃenta/,ochenta + plural noun; ochenta y + 1–9,N/A,N/A,Neutral
+noventa,ninety (90),,,numeral,vocabulary,,es-MX,11,Level 11,1,Numbers 30+,N/A,noh-BEHN-tah,/noˈbenta/,noventa + plural noun; noventa y + 1–9,N/A,N/A,Neutral
+cien,one hundred (100),,,numeral,vocabulary,,es-MX,11,Level 11,1,Numbers 30+,N/A,syehn,/sjen/,cien + noun; cien (exactly 100); ciento + 1–99,N/A,ciento,Neutral
+mil,"one thousand (1,000)",,,numeral,vocabulary,,es-MX,11,Level 11,1,Numbers 30+,N/A,meel,/mil/,mil + noun; dos/tres + mil + noun,N/A,miles,Neutral
+millón,"one million (1,000,000)",,,numeral / noun,vocabulary,,es-MX,11,Level 11,1,Numbers 30+,el,mee-YOHN,/miˈʝon/,un millón de + noun; dos millones de + noun,N/A,millones,Neutral
+ciento uno,one hundred one (101),,,numeral,vocabulary,,es-MX,11,Level 11,1,Numbers 30+,N/A,SYEHN-toh OO-noh,/ˈsjento ˈuno/,ciento uno (standalone); ciento un + masculine noun; ciento una + feminine noun,N/A,ciento un|ciento una,Neutral
+avión,airplane,1. aircraft with fixed wings to transport passengers or cargo over large distances,,noun,vocabulary,,es-MX,11,Level 11,2,Travel,el,ah-BYOHN,/aˈβjon/,,N/A,aviones,
+aeropuerto,airport,1. place where aircrafts transport passengers and baggages.,,noun,vocabulary,,es-MX,11,Level 11,2,Travel,el,ah-eh-roh-PWEHR-toh,/aeɾoˈpweɾto/,,N/A,aeropuertos,
+metro,subway / metro,1. urban rail transportation system used to transport large numbers of passengers through a city.,,noun,vocabulary,,es-MX,11,Level 11,2,Travel,el,MEH-troh,/ˈmetɾo/,,N/A,metros,
+pasaporte,passport,1. official document used for identity of owner and eligibility for international travel.,,noun,vocabulary,,es-MX,11,Level 11,2,Travel,el,pah-sah-POHR-teh,/pasaˈpoɾte/,,N/A,pasaportes,
+maleta,suitcase,,,noun,vocabulary,,es-MX,11,Level 11,2,Travel,la,mah-LEH-tah,/maˈleta/,hacer la maleta; maleta de + person,valija,maletas,Neutral
+vuelo,flight,,,noun,vocabulary,,es-MX,11,Level 11,2,Travel,el,BWEH-loh,/ˈbwelo/,vuelo a + destination; vuelo de + origin,N/A,vuelos,Neutral
+llegada,arrival,,,noun,vocabulary,,es-MX,11,Level 11,2,Travel,la,yeh-GAH-dah,/ʝeˈɡada/,hora de llegada; llegada a + place,arribo,llegadas,Neutral
+salida,departure / exit,,,noun,vocabulary,,es-MX,11,Level 11,2,Travel,la,sah-LEE-dah,/saˈlida/,hora de salida; salida de + place; salida hacia + destination,partida,salidas,Neutral
+asiento,seat,,,noun,vocabulary,,es-MX,11,Level 11,2,Travel,el,ah-SYEHN-toh,/aˈsjento/,número de asiento; asiento de ventana/pasillo,N/A,asientos,Neutral
+montaña,mountain,,,noun,vocabulary,,es-MX,11,Level 11,2,Travel,la,mohn-TAH-nyah,/monˈtaɲa/,subir una montaña; montaña + adjective,N/A,montañas,Neutral
+playa,beach,,,noun,vocabulary,,es-MX,11,Level 11,2,Travel,la,PLAH-yah,/ˈplaʝa/,ir a la playa; estar en la playa,N/A,playas,Neutral
+sacar,to take out,,,verb,vocabulary,,es-MX,11,Level 11,3,Everyday Actions 2,,,,,,,Neutral
+quitar,to remove / take off,,,verb,vocabulary,,es-MX,11,Level 11,3,Everyday Actions 2,,,,,,,Neutral
+apagar,to turn off,,,verb,vocabulary,,es-MX,11,Level 11,3,Everyday Actions 2,,,,,,,Neutral
+prender / encender,to turn on,,,verb,vocabulary,,es-MX,11,Level 11,3,Everyday Actions 2,,,,,,,Neutral
+desayuno,breakfast,,,noun,vocabulary,,es-MX,11,Level 11,3,Everyday Actions 2,el,deh-sah-YOO-noh,/desaˈʝuno/,,N/A,desayunos,
+cena,dinner,,,noun,vocabulary,,es-MX,11,Level 11,3,Everyday Actions 2,la,SEH-nah,/ˈsena/,,N/A,cenas,
+cocinar,to cook,,,verb,vocabulary,,es-MX,11,Level 11,3,Everyday Actions 2,N/A,koh-see-NAHR,/kosiˈnaɾ/,cocinar + food; cocinar para + person; cocinar con + ingredient,preparar,cocino|cocinas|cocina|cocinamos|cocinan,Neutral
+recibir,to receive,,,verb,vocabulary,,es-MX,11,Level 11,3,Everyday Actions 2,N/A,reh-see-BEER,/resiˈbiɾ/,,N/A,recibo|recibes|recibe|recibimos|reciben,
+pesado,heavy,,,adjective,vocabulary,,es-MX,11,Level 11,4,Conditions and Descriptions,,,,,,,Neutral
+oscuro,dark,,,adjective,vocabulary,,es-MX,11,Level 11,4,Conditions and Descriptions,,,,,,,Neutral
+roto,broken / torn,,,adjective,vocabulary,,es-MX,11,Level 11,4,Conditions and Descriptions,N/A,ROH-toh,/ˈroto/,estar roto/a,dañado,rota|rotos|rotas,Neutral
+mojado,wet,,,adjective,vocabulary,,es-MX,11,Level 11,4,Conditions and Descriptions,N/A,moh-HAH-doh,/moˈxado/,estar mojado/a,húmedo,mojada|mojados|mojadas,Neutral
+seco,dry,,,adjective,vocabulary,,es-MX,11,Level 11,4,Conditions and Descriptions,N/A,SEH-koh,/ˈseko/,estar seco/a,N/A,seca|secos|secas,Neutral
+abierto,open,,,adjective,vocabulary,,es-MX,11,Level 11,4,Conditions and Descriptions,N/A,ah-BYEHR-toh,/aˈbjeɾto/,estar abierto/a,N/A,abierta|abiertos|abiertas,Neutral
+cerrado,closed,,,adjective,vocabulary,,es-MX,11,Level 11,4,Conditions and Descriptions,N/A,seh-RAH-doh,/seˈrado/,estar cerrado/a,N/A,cerrada|cerrados|cerradas,Neutral
+limpio,clean,,,adjective,vocabulary,,es-MX,11,Level 11,4,Conditions and Descriptions,N/A,LEEM-pyoh,/ˈlimpjo/,estar limpio/a; mantener limpio/a,aseado,limpia|limpios|limpias,Neutral
+sucio,dirty,,,adjective,vocabulary,,es-MX,11,Level 11,4,Conditions and Descriptions,N/A,SOO-syoh,/ˈsusjo/,estar sucio/a,N/A,sucia|sucios|sucias,Neutral
+perdido,lost / missing,,,adjective,vocabulary,,es-MX,11,Level 11,4,Conditions and Descriptions,N/A,pehr-DEE-doh,/peɾˈdido/,estar perdido/a; objeto perdido,extraviado,perdida|perdidos|perdidas,Neutral
+común,common / ordinary,,,adjective,vocabulary,,es-MX,11,Level 11,4,Conditions and Descriptions,N/A,koh-MOON,/koˈmun/,ser + común; común en + place/group; es común + infinitive,N/A,comunes,Neutral
+especial,special,,,adjective,vocabulary,,es-MX,11,Level 11,4,Conditions and Descriptions,N/A,ehs-peh-SYAHL,/espeˈsjal/,ser + especial; especial para + person; ocasión especial,N/A,especiales,Neutral
+duro,hard / tough,,,adjective,vocabulary,,es-MX,11,Level 11,4,Conditions and Descriptions,N/A,DOO-roh,/ˈduɾo/,noun + duro; ser + duro; estar + duro,N/A,dura|duros|duras,Neutral
+suave,soft / gentle / smooth,,,adjective,vocabulary,,es-MX,11,Level 11,4,Conditions and Descriptions,N/A,SWAH-beh,/ˈswabe/,noun + suave; ser + suave; estar + suave,N/A,suaves,Neutral
+tener que + infinitive,have to / must (personal obligation),,,grammar,grammar,,es-MX,11,Level 11,5,Grammar,N/A,teh-NEHR keh,/teˈneɾ ke/,tener (conjugated) + que + infinitive; negative: no + tener + que + infinitive,N/A,N/A,Neutral
+hay que + infinitive,one must / it is necessary to (general obligation),,,grammar,grammar,,es-MX,11,Level 11,5,Grammar,N/A,eye keh,/ai ke/,"hay que + infinitive; no hay que + infinitive; general, non-person-specific requirement",N/A,N/A,Neutral
+más / menos ... que,more / less ... than (comparisons),,,grammar,grammar,,es-MX,11,Level 11,5,Grammar,N/A,MAHS / MEH-nohs ... keh,/mas/; /ˈmenos/; /ke/,más/menos + adjective/adverb + que + comparison target; verb + más/menos + que + comparison target,N/A,N/A,Neutral
+mejor / peor,better / worse (irregular comparison),,,grammar,grammar,,es-MX,11,Level 11,5,Grammar,N/A,meh-HOHR / peh-OHR,/meˈxoɾ/; /peˈoɾ/,mejor/peor + que + comparison target; el/la mejor/peor + noun; estar mejor/peor (condition),N/A,"mejores, peores",Neutral
+Object pronouns with infinitives and gerunds,position and attachment of object pronouns,,,grammar,grammar,,es-MX,11,Level 11,5,Grammar,N/A,N/A,N/A,object pronoun + conjugated verb + infinitive/gerund; verb + infinitive with pronoun attached; estar + gerund with pronoun attached; accent often required on gerund attachment,N/A,N/A,Neutral
+allí,there / over there,,,adverb,grammar,,es-MX,11,Level 11,5,Grammar,N/A,ah-YEE,/aˈʝi/,estar allí; ir allí; allí + location contrast (aquí vs. allí),ahí; allá (regional/nuance differences),N/A,Neutral
+mí,me (after a preposition),,,pronoun,grammar,,es-MX,11,Level 11,5,Grammar,N/A,mee,/mi/,para mí; a mí; de mí,N/A,N/A,Neutral
+ti,"you (informal, after a preposition)",,,pronoun,grammar,,es-MX,11,Level 11,5,Grammar,N/A,tee,/ti/,para ti; a ti; de ti,N/A,N/A,Neutral
+sí,himself / herself / themselves (reflexive after preposition),,,pronoun,grammar,,es-MX,11,Level 11,5,Grammar,N/A,see,/si/,para sí; para sí mismo/a; en sí,N/A,N/A,Neutral
+Saber vs. conocer,knowing facts versus familiarity,,,grammar,grammar,,es-MX,11,Level 11,5,Grammar,,,,,,,Neutral
+algo,something / anything,,,indefinite pronoun,vocabulary,,es-MX,12,Level 12,1,Quantities,N/A,AHL-goh,/ˈalɡo/,algo + adjective; algo de + uncountable noun; querer + algo,N/A,N/A,Neutral
+nada,nothing / anything (negative contexts),,,indefinite pronoun,vocabulary,,es-MX,12,Level 12,1,Quantities,N/A,NAH-dah,/ˈnada/,nada + verb (before verb); no + verb + nada,N/A,N/A,Neutral
+alguien,someone / somebody,,,indefinite pronoun,vocabulary,,es-MX,12,Level 12,1,Quantities,N/A,AHL-gyehn,/ˈalɡjen/,alguien + verb; conocer a alguien,alguna persona,N/A,Neutral
+nadie,nobody / no one,,,indefinite pronoun,vocabulary,,es-MX,12,Level 12,1,Quantities,N/A,NAH-dyeh,/ˈnadje/,nadie + verb; no + verb + nadie,ninguna persona,N/A,Neutral
+todo,all / every / everything,,,determiner / pronoun,vocabulary,,es-MX,12,Level 12,1,Quantities,N/A,TOH-doh,/ˈtodo/,todo/a + singular noun; todos/as + los/las + plural noun; todo + clause,N/A,toda|todos|todas,Neutral
+cada,each / every,,,determiner,vocabulary,,es-MX,12,Level 12,1,Quantities,N/A,KAH-dah,/ˈkada/,cada + singular noun; cada + number + plural noun,N/A,N/A,Neutral
+alguno,some / any / one of several,,,determiner / pronoun,vocabulary,,es-MX,12,Level 12,1,Quantities,N/A,ahl-GOO-noh,/alˈɡuno/,algún + masculine singular noun; alguna + feminine noun; alguno de + plural group,N/A,algún|alguna|algunos|algunas,Neutral
+ninguno,none / not any,,,determiner / pronoun,vocabulary,,es-MX,12,Level 12,1,Quantities,N/A,neen-GOO-noh,/niŋˈɡuno/,ningún + masculine singular noun; ninguna + feminine noun; ninguno de + plural group,N/A,ningún|ninguna|ningunos|ningunas,Neutral
+otro,other / another,,,determiner / pronoun,vocabulary,,es-MX,12,Level 12,1,Quantities,N/A,OH-troh,/ˈotɾo/,otro/a + noun; otro de + group,diferente,otra|otros|otras,Neutral
+mismo,same / self,,,adjective / determiner,vocabulary,,es-MX,12,Level 12,1,Quantities,N/A,MEES-moh,/ˈmismo/,el/la mismo/a + noun; yo mismo/a; lo mismo,igual,misma|mismos|mismas,Neutral
+varios,several / various,,,determiner / pronoun,vocabulary,,es-MX,12,Level 12,1,Quantities,N/A,BAH-ryohs,/ˈbaɾjos/,varios/as + plural noun; varios/as de + group,algunos,varias,Neutral
+suficiente,enough / sufficient,,,adjective / adverb,vocabulary,,es-MX,12,Level 12,1,Quantities,N/A,soo-fee-SYEHN-teh,/sufiˈsjente/,suficiente + singular/mass noun; suficientes + plural noun; ser suficiente,bastante,suficientes,Neutral
+conversación,conversation,,,noun,vocabulary,,es-MX,12,Level 12,2,Conversation 2,la,kohn-behr-sah-SYOHN,/konbeɾsaˈsjon/,tener una conversación con + person,plática,conversaciones,Neutral
+frase,phrase / sentence,,,noun,vocabulary,,es-MX,12,Level 12,2,Conversation 2,la,FRAH-seh,/ˈfɾase/,frase en + language; frase con + word,expresión,frases,Neutral
+significado,meaning,,,noun,vocabulary,,es-MX,12,Level 12,2,Conversation 2,el,seeg-nee-fee-KAH-doh,/siɡnifiˈkado/,significado de + word / expression,sentido,significados,Neutral
+pues,well / so,,,adverb,vocabulary,,es-MX,12,Level 12,2,Conversation 2,,,,,,,Informal
+además,besides / furthermore,,,adverb,vocabulary,,es-MX,12,Level 12,2,Conversation 2,,,,,,,Neutral
+según,according to / depending on,,,preposition,vocabulary,,es-MX,12,Level 12,2,Conversation 2,,,,,,,Neutral
+explicar,to explain,,,verb,vocabulary,,es-MX,12,Level 12,2,Conversation 2,,,,,,,Neutral
+de acuerdo,agreed / okay / in agreement,,,expression,vocabulary,,es-MX,12,Level 12,2,Conversation 2,N/A,deh ah-KWEHR-doh,/de aˈkweɾdo/,de acuerdo (response); estar de acuerdo con + person/idea,está bien,N/A,Neutral
+por supuesto,of course / certainly,,,expression,vocabulary,,es-MX,12,Level 12,2,Conversation 2,N/A,pohr soo-PWEHS-toh,/poɾ suˈpwesto/,por supuesto (affirmative response),claro,N/A,Neutral
+¿en serio?,really? / seriously?,,,expression,vocabulary,,es-MX,12,Level 12,2,Conversation 2,N/A,ehn SEH-ryoh,/en ˈseɾjo/,¿en serio? (expressing surprise / seeking confirmation),¿de verdad?,N/A,Neutral
+recordar,to remember,,,verb,vocabulary,,es-MX,12,Level 12,3,Learning 2,,,,,,,Neutral
+olvidar,to forget,,,verb,vocabulary,,es-MX,12,Level 12,3,Learning 2,,,,,,,Neutral
+enseñar,to teach / show,,,verb,vocabulary,,es-MX,12,Level 12,3,Learning 2,,,,,,,Neutral
+mover,to move,,,verb,vocabulary,,es-MX,12,Level 12,3,Learning 2,,,,,,,Neutral
+pensar,to think,,,verb,vocabulary,,es-MX,12,Level 12,3,Learning 2,N/A,pehn-SAHR,/penˈsaɾ/,pensar en + person/thing; pensar que + clause; pensar + infinitive (intend to),N/A,pienso|piensas|piensa|pensamos|piensan,Neutral
+entender,to understand,,,verb,vocabulary,,es-MX,12,Level 12,3,Learning 2,N/A,ehn-tehn-DEHR,/entenˈdeɾ/,entender + noun/idea; entender a + person; entender que + clause,comprender,entiendo|entiendes|entiende|entendemos|entienden,Neutral
+conocer,to know / be familiar with,,,verb,vocabulary,,es-MX,12,Level 12,3,Learning 2,N/A,koh-noh-SEHR,/konoˈseɾ/,conocer a + person; conocer + place; conocer + thing/topic,N/A,conozco|conoces|conoce|conocemos|conocen,Neutral
+afuera,outside / outdoors,,,adverb,vocabulary,,es-MX,12,Level 12,4,Location,,,,,,,Neutral
+allá,over there,,,adverb,vocabulary,,es-MX,12,Level 12,4,Location,,,,,,,Neutral
+acá,over here,,,adverb,vocabulary,,es-MX,12,Level 12,4,Location,,,,,,,Neutral
+nos vemos,see you,,,expression,vocabulary,,es-MX,12,Level 12,4,Location,,,,,,,Informal
+hasta luego,see you later,,,expression,vocabulary,,es-MX,12,Level 12,4,Location,,,,,,,Neutral
+disculpa,excuse me (informal),,,expression,vocabulary,,es-MX,12,Level 12,4,Location,,,,,,,Informal
+detrás de,behind,,,preposition,vocabulary,,es-MX,12,Level 12,4,Location,,,,,,,Neutral
+enfrente de,in front of / across from,,,preposition,vocabulary,,es-MX,12,Level 12,4,Location,,,,,,,Neutral
+Regular preterite (-ar),completed past actions: regular -ar verbs,,,grammar,grammar,,es-MX,12,Level 12,5,Grammar,N/A,N/A,N/A,-ar verb stem + -é/-aste/-ó/-amos/-aron; completed action in the past; ayer + preterite; spelling changes taught separately,N/A,N/A,Neutral
+Regular preterite (-er / -ir),completed past actions: regular -er/-ir verbs,,,grammar,grammar,,es-MX,12,Level 12,5,Grammar,N/A,N/A,N/A,-er/-ir verb stem + -í/-iste/-ió/-imos/-ieron; completed action in the past; past time expression + preterite; irregular stems separately,N/A,N/A,Neutral
+Irregular preterite (ser / ir),was/were; went (same irregular preterite forms),,,grammar,grammar,,es-MX,12,Level 12,5,Grammar,N/A,N/A,N/A,"ser/ir past: fui, fuiste, fue, fuimos, fueron; ser vs ir identified by context; preterite + completed past event",N/A,N/A,Neutral
+Affirmative tú commands,positive informal singular instructions,,,grammar,grammar,,es-MX,12,Level 12,5,Grammar,N/A,N/A,N/A,regular affirmative tú command = él/ella present indicative form; irregular affirmative tú commands introduced separately; attach object pronouns to affirmative command,N/A,N/A,Neutral
+mío / tuyo / suyo,"mine / yours / his, hers, theirs (stressed possessives)",,,grammar,grammar,,es-MX,12,Level 12,5,Grammar,N/A,MEE-oh / TOO-yoh / SOO-yoh,/ˈmi.o/; /ˈtuʝo/; /ˈsuʝo/,"ser + mío/tuyo/suyo; el/la/los/las + mío/tuyo/suyo; agree with possessed noun, not owner",N/A,"mía(s), míos; tuya(s), tuyos; suya(s), suyos",Neutral
+Irregular preterite verbs,irregular past tense forms,,,grammar,grammar,,es-MX,12,Level 12,5,Grammar,,,,,,,Neutral
+Irregular affirmative tú commands,affirmative tú command irregulars,,,grammar,grammar,,es-MX,12,Level 12,5,Grammar,,,,,,,Neutral
+Acabar de + infinitive,to have just done something,,,grammar,grammar,,es-MX,12,Level 12,5,Grammar,,,,,,,Neutral
+centro,center / downtown,,,noun,vocabulary,,es-MX,13,Level 13,1,Geography,el,SEHN-troh,/ˈsentɾo/,,N/A,centros,
+norte,north,,,noun,vocabulary,,es-MX,13,Level 13,1,Geography,el,NOHR-teh,/ˈnoɾte/,,N/A,N/A,
+sur,south,,,noun,vocabulary,,es-MX,13,Level 13,1,Geography,el,soor,/suɾ/,,N/A,N/A,
+este,east,,,noun,vocabulary,,es-MX,13,Level 13,1,Geography,el,EHS-teh,/ˈeste/,,N/A,N/A,
+oeste,west,,,noun,vocabulary,,es-MX,13,Level 13,1,Geography,el,oh-EHS-teh,/oˈeste/,,N/A,N/A,
+pueblo,town / village,,,noun,vocabulary,,es-MX,13,Level 13,1,Geography,el,PWEH-bloh,/ˈpweblo/,vivir en un pueblo; pueblo de + region,localidad,pueblos,Neutral
+edificio,building,,,noun,vocabulary,,es-MX,13,Level 13,1,Geography,el,eh-dee-FEE-syoh,/ediˈfisjo/,edificio de + purpose; entrar al edificio,inmueble,edificios,Neutral
+puente,bridge,,,noun,vocabulary,,es-MX,13,Level 13,1,Geography,el,PWEHN-teh,/ˈpwente/,cruzar el puente; puente sobre + noun,N/A,puentes,Neutral
+sobre,on / about,,,preposition,vocabulary,,es-MX,13,Level 13,1,Geography,,,,,,,Neutral
+atrás,behind / back,,,adverb,vocabulary,,es-MX,13,Level 13,1,Geography,,,,,,,Neutral
+primavera,spring,,,noun,vocabulary,,es-MX,13,Level 13,2,Outdoors,la,,,,,,Neutral
+verano,summer,,,noun,vocabulary,,es-MX,13,Level 13,2,Outdoors,el,,,,,,Neutral
+otoño,autumn,,,noun,vocabulary,,es-MX,13,Level 13,2,Outdoors,el,,,,,,Neutral
+invierno,winter,,,noun,vocabulary,,es-MX,13,Level 13,2,Outdoors,el,,,,,,Neutral
+lago,lake,,,noun,vocabulary,,es-MX,13,Level 13,2,Outdoors,el,LAH-goh,/ˈlaɡo/,en el lago; lago de + place,N/A,lagos,Neutral
+mar,sea,,,noun,vocabulary,,es-MX,13,Level 13,2,Outdoors,el,mahr,/maɾ/,en el mar; cerca del mar,N/A,mares,Neutral
+río,river,,,noun,vocabulary,,es-MX,13,Level 13,2,Outdoors,el,REE-oh,/ˈri.o/,río + name; cruzar el río,N/A,ríos,Neutral
+naturaleza,nature,,,noun,vocabulary,,es-MX,13,Level 13,2,Outdoors,la,nah-too-rah-LEH-sah,/natuɾaˈlesa/,en la naturaleza; cuidar la naturaleza,N/A,N/A,Neutral
+cielo,sky / heaven,,,noun,vocabulary,,es-MX,13,Level 13,2,Outdoors,el,SYEH-loh,/ˈsjelo/,cielo + adjective; en el cielo,firmamento,cielos,Neutral
+saltar,to jump,,,verb,vocabulary,,es-MX,13,Level 13,2,Outdoors,N/A,sahl-TAHR,/salˈtaɾ/,saltar + obstacle; saltar de + place,brincar,salto|saltas|salta|saltamos|saltan,Neutral
+correr,to run,,,verb,vocabulary,,es-MX,13,Level 13,2,Outdoors,N/A,koh-REHR,/koˈreɾ/,,N/A,corro|corres|corre|corremos|corren,
+juego,game,,,noun,vocabulary,,es-MX,13,Level 13,3,Leisure,el,HWEH-goh,/ˈxweɡo/,juego de + type; jugar a + game,N/A,juegos,Neutral
+fiesta,party / celebration,,,noun,vocabulary,,es-MX,13,Level 13,3,Leisure,la,FYEHS-tah,/ˈfjesta/,ir a una fiesta; fiesta de + occasion,celebración,fiestas,Neutral
+evento,event,,,noun,vocabulary,,es-MX,13,Level 13,3,Leisure,el,eh-BEHN-toh,/eˈbento/,evento de + type; asistir a un evento,acontecimiento,eventos,Neutral
+música,music,,,noun,vocabulary,,es-MX,13,Level 13,3,Leisure,la,MOO-see-kah,/ˈmusika/,escuchar música; música de + genre,N/A,N/A,Neutral
+película,movie / film,,,noun,vocabulary,,es-MX,13,Level 13,3,Leisure,la,peh-LEE-koo-lah,/peˈlikula/,ver una película; película de + genre,filme,películas,Neutral
+canción,song,,,noun,vocabulary,,es-MX,13,Level 13,3,Leisure,la,kahn-SYOHN,/kanˈsjon/,escuchar una canción; canción de + artist,N/A,canciones,Neutral
+deporte,sport,,,noun,vocabulary,,es-MX,13,Level 13,3,Leisure,el,deh-POHR-teh,/deˈpoɾte/,practicar un deporte; deporte favorito,N/A,deportes,Neutral
+suerte,luck,,,noun,vocabulary,,es-MX,13,Level 13,3,Leisure,la,,,,,,Neutral
+felicidades,congratulations,,,expression,vocabulary,,es-MX,13,Level 13,3,Leisure,,,,,,,Neutral
+bosque,forest / woods,,,noun,vocabulary,,es-MX,13,Level 13,3,Leisure,el,BOHS-keh,/ˈboske/,en el bosque; bosque de + trees,N/A,bosques,Neutral
+campo,field / countryside,,,noun,vocabulary,,es-MX,13,Level 13,3,Leisure,el,KAHM-poh,/ˈkampo/,en el campo; vivir en el campo,N/A,campos,Neutral
+demasiado,too much / too many / excessively,,,adjective / adverb,vocabulary,,es-MX,13,Level 13,4,Quantities 2,N/A,deh-mah-SYAH-doh,/demaˈsjado/,demasiado/a(s) + noun; demasiado + adjective; verb + demasiado,en exceso,demasiada|demasiados|demasiadas,Neutral
+bastante,enough / quite / a lot,,,adjective / adverb,vocabulary,,es-MX,13,Level 13,4,Quantities 2,N/A,bahs-TAHN-teh,/basˈtante/,bastante + adjective; bastante + singular/mass noun; bastantes + plural noun,suficiente,bastantes,Neutral
+más,more,,,adverb / quantifier,vocabulary,,es-MX,13,Level 13,4,Quantities 2,N/A,mahs,/mas/,más + noun/adjective; verb + más,N/A,N/A,Neutral
+menos,less / fewer,,,adverb / quantifier,vocabulary,,es-MX,13,Level 13,4,Quantities 2,N/A,MEH-nohs,/ˈmenos/,menos + noun/adjective; verb + menos,N/A,N/A,Neutral
+entre,between / among,,,preposition,vocabulary,,es-MX,13,Level 13,4,Quantities 2,N/A,EHN-treh,/ˈentɾe/,entre + A + y + B; entre + dates/times; entre + people/places,N/A,N/A,Neutral
+último,last,,,adjective,vocabulary,,es-MX,13,Level 13,4,Quantities 2,,,,,,,Neutral
+siguiente,next,,,adjective,vocabulary,,es-MX,13,Level 13,4,Quantities 2,,,,,,,Neutral
+Negative tú commands,negative informal singular commands,,,grammar,grammar,,es-MX,13,Level 13,5,Grammar,,,,,,,Neutral
+Usted / ustedes commands,formal singular and plural commands,,,grammar,grammar,,es-MX,13,Level 13,5,Grammar,,,,,,,Neutral
+Hace + time expression,expressing time elapsed or how long ago,,,grammar,grammar,,es-MX,13,Level 13,5,Grammar,,,,,,,Neutral
+Superlatives,expressing the most and -ísimo,,,grammar,grammar,,es-MX,13,Level 13,5,Grammar,,,,,,,Neutral
+Irregular gerunds,irregular -ando/-iendo forms,,,grammar,grammar,,es-MX,13,Level 13,5,Grammar,,,,,,,Neutral
+nieto,grandson,,,noun m,vocabulary,,es-MX,14,Level 14,1,Professions,el,NYEH-toh,/ˈnjeto/,mi + nieto; nieto de + person,N/A,nietos,Neutral
+nieta,granddaughter,,,noun f,vocabulary,,es-MX,14,Level 14,1,Professions,la,NYEH-tah,/ˈnjeta/,mi + nieta; nieta de + person,N/A,nietas,Neutral
+sobrino,nephew,,,noun m,vocabulary,,es-MX,14,Level 14,1,Professions,el,soh-BREE-noh,/soˈbɾino/,mi + sobrino; sobrino de + person,N/A,sobrinos,Neutral
+sobrina,niece,,,noun f,vocabulary,,es-MX,14,Level 14,1,Professions,la,soh-BREE-nah,/soˈbɾina/,mi + sobrina; sobrina de + person,N/A,sobrinas,Neutral
+morir,to die,,,verb,vocabulary,,es-MX,14,Level 14,1,Professions,N/A,moh-REER,/moˈɾiɾ/,morir de + cause; morir en + place/time; morirse (pronominal),N/A,muero|mueres|muere|morimos|mueren,Neutral
+jefe,boss / supervisor,,,noun,vocabulary,,es-MX,14,Level 14,1,Professions,el,HEH-feh,/ˈxefe/,jefe de + workplace/group,N/A,jefa|jefes|jefas,Neutral
+empleado,employee,,,noun,vocabulary,,es-MX,14,Level 14,1,Professions,el,ehm-pleh-AH-doh,/empleˈado/,empleado de + organization,trabajador,empleada|empleados|empleadas,Neutral
+sombrero,hat,,,noun,vocabulary,,es-MX,14,Level 14,2,Home 3,el,sohm-BREH-roh,/somˈbɾeɾo/,llevar un sombrero,N/A,sombreros,Neutral
+lentes,eyeglasses / glasses,,,noun,vocabulary,,es-MX,14,Level 14,2,Home 3,los,LEHN-tehs,/ˈlentes/,usar lentes,anteojos,lente,Neutral
+mochila,backpack,,,noun,vocabulary,,es-MX,14,Level 14,2,Home 3,la,moh-CHEE-lah,/moˈtʃila/,llevar una mochila,N/A,mochilas,Neutral
+almohada,pillow,,,noun f,vocabulary,,es-MX,14,Level 14,2,Home 3,la,ahl-moh-AH-dah,/almoˈada/,dormir con + almohada; almohada de + material,N/A,almohadas,Neutral
+cobija,blanket,,,noun f,vocabulary,,es-MX,14,Level 14,2,Home 3,la,koh-BEE-hah,/koˈbixa/,taparse con + cobija; cobija para + use,manta,cobijas,Neutral
+refrigerador,refrigerator / fridge,,,noun m,vocabulary,,es-MX,14,Level 14,2,Home 3,el,reh-free-heh-rah-DOHR,/refɾixeɾaˈdoɾ/,guardar + food + en el refrigerador; sacar + food + del refrigerador,refri,refrigeradores,Neutral
+estufa,stove,,,noun f,vocabulary,,es-MX,14,Level 14,2,Home 3,la,ehs-TOO-fah,/esˈtufa/,cocinar en la estufa; prender/apagar la estufa,N/A,estufas,Neutral
+cepillo,brush,,,noun m,vocabulary,,es-MX,14,Level 14,2,Home 3,el,seh-PEE-yoh,/seˈpiʝo/,cepillo de + use; cepillarse con + cepillo,N/A,cepillos,Neutral
+limpiar,to clean,,,verb,vocabulary,,es-MX,14,Level 14,2,Home 3,N/A,leem-PYAHR,/limˈpjaɾ/,,asear,limpio|limpias|limpia|limpiamos|limpian,
+recoger,to pick up / collect,,,verb,vocabulary,,es-MX,14,Level 14,2,Home 3,,,,,,,Neutral
+posible,possible,,,adjective,vocabulary,,es-MX,14,Level 14,3,Possibilities,N/A,poh-SEE-bleh,/poˈsible/,ser + posible; es posible + infinitive; es posible que + subjunctive (later),N/A,posibles,Neutral
+imposible,impossible,,,adjective,vocabulary,,es-MX,14,Level 14,3,Possibilities,N/A,eem-poh-SEE-bleh,/impoˈsible/,ser + imposible; imposible de + infinitive (where natural),N/A,imposibles,Neutral
+incorrecto,incorrect / wrong,,,adjective,vocabulary,,es-MX,14,Level 14,3,Possibilities,N/A,een-koh-REHK-toh,/inkoˈrekto/,ser + incorrecto; respuesta incorrecta,N/A,incorrecta|incorrectos|incorrectas,Neutral
+falso,false / fake,,,adjective,vocabulary,,es-MX,14,Level 14,3,Possibilities,N/A,FAHL-soh,/ˈfalso/,ser + falso; falso + noun; verdadero o falso,N/A,falsa|falsos|falsas,Neutral
+importante,important,,,adjective,vocabulary,,es-MX,14,Level 14,3,Possibilities,N/A,eem-pohr-TAHN-teh,/impoɾˈtante/,ser + importante; importante para + person; es importante + infinitive,N/A,importantes,Neutral
+diferente,different,,,adjective,vocabulary,,es-MX,14,Level 14,3,Possibilities,N/A,dee-feh-REHN-teh,/difeˈɾente/,ser + diferente; diferente de/a + comparison target,N/A,diferentes,Neutral
+igual,same / equal,,,adjective / adverb,vocabulary,,es-MX,14,Level 14,3,Possibilities,N/A,ee-GWAHL,/iˈɡwal/,ser + igual; igual que/a + target; igual de + adjective + que,idéntico,iguales,Neutral
+necesario,necessary,,,adjective,vocabulary,,es-MX,14,Level 14,3,Possibilities,N/A,neh-seh-SAH-ryoh,/neseˈsaɾjo/,ser + necesario; necesario para + purpose; es necesario + infinitive,N/A,necesaria|necesarios|necesarias,Neutral
+útil,useful,,,adjective,vocabulary,,es-MX,14,Level 14,3,Possibilities,N/A,OO-teel,/ˈutil/,ser + útil; útil para + infinitive/purpose,N/A,útiles,Neutral
+decidir,to decide,,,verb,vocabulary,,es-MX,14,Level 14,3,Possibilities,N/A,deh-see-DEER,/desiˈdiɾ/,,N/A,decido|decides|decide|decidimos|deciden,
+continente,continent,,,noun,vocabulary,,es-MX,14,Level 14,4,Travel 2,el,kohn-tee-NEHN-teh,/kontiˈnente/,continente de + name; vivir en + continente,N/A,continentes,Neutral
+estado,state (political subdivision),,,noun,vocabulary,,es-MX,14,Level 14,4,Travel 2,el,ehs-TAH-doh,/esˈtado/,estado de + name; estado en + country,N/A,estados,Neutral
+país,country,,,noun,vocabulary,,es-MX,14,Level 14,4,Travel 2,el,pah-EES,/paˈis/,país de origen; viajar a + país,nación,países,Neutral
+reservación,reservation / booking,,,noun,vocabulary,,es-MX,14,Level 14,4,Travel 2,la,reh-sehr-bah-SYOHN,/reseɾbaˈsjon/,hacer una reservación; reservación para + date/room,reserva,reservaciones,Neutral
+equipaje,luggage / baggage,,,noun,vocabulary,,es-MX,14,Level 14,4,Travel 2,el,eh-kee-PAH-heh,/ekiˈpaxe/,equipaje de mano; recoger el equipaje,N/A,equipajes,Neutral
+turista,tourist,,,noun,vocabulary,,es-MX,14,Level 14,4,Travel 2,el / la,too-REES-tah,/tuˈɾista/,turista en + place; turista de + country,visitante,turistas,Neutral
+destino,destination,,,noun,vocabulary,,es-MX,14,Level 14,4,Travel 2,el,dehs-TEE-noh,/desˈtino/,destino de + journey; viajar a + destino,N/A,destinos,Neutral
+avanzar,to move forward / advance,,,verb,vocabulary,,es-MX,14,Level 14,4,Travel 2,N/A,ah-bahn-SAHR,/abanˈsaɾ/,avanzar hacia + destination; avanzar por + route,progresar,avanzo|avanzas|avanza|avanzamos|avanzan,Neutral
+oficina,office,room or workplace for professional or work tasks,,noun,vocabulary,,es-MX,14,Level 14,4,Travel 2,la,oh-fee-SEE-nah,/ofiˈsina/,,despacho,oficinas,
+biblioteca,library,place where books and similar material are available to read and borrow,,noun,vocabulary,,es-MX,14,Level 14,4,Travel 2,la,bee-blyoh-TEH-kah,/bibljoˈteka/,,N/A,bibliotecas,
+Regular imperfect tense,regular imperfect past tense endings,,,grammar,grammar,,es-MX,14,Level 14,5,Grammar,,,,,,,Neutral
+Irregular imperfect tense,"ser, ir, ver imperfect",,,grammar,grammar,,es-MX,14,Level 14,5,Grammar,,,,,,,Neutral
+Preterite vs. imperfect,completed versus background past actions,,,grammar,grammar,,es-MX,14,Level 14,5,Grammar,,,,,,,Neutral
+Seguir + gerund,to keep doing something,,,grammar,grammar,,es-MX,14,Level 14,5,Grammar,,,,,,,Neutral
+Volver a + infinitive,to do something again,,,grammar,grammar,,es-MX,14,Level 14,5,Grammar,,,,,,,Neutral
+Dejar de + infinitive,to stop doing something,,,grammar,grammar,,es-MX,14,Level 14,5,Grammar,,,,,,,Neutral

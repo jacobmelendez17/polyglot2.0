@@ -1,3 +1,4 @@
+import { CONJUGATION_SETUP_HREF } from "./conjugation/conjugation-config";
 import type { PracticeSkill, PracticeType } from "./practice-types";
 
 /**
@@ -67,7 +68,10 @@ export const PRACTICE_DEFINITIONS = {
     title: "Grammar conjugations",
     description:
       "Drill verb forms by tense and person, tracked separately from the base verb.",
-    href: null,
+    // The setup page. The hub still only *offers* it once Grammar Practice is
+    // unlocked (`buildFeatures`); the route itself shows the locked state to
+    // anyone who opens it early.
+    href: CONJUGATION_SETUP_HREF,
   },
 } as const satisfies Record<PracticeType, PracticeDefinition>;
 
@@ -115,11 +119,3 @@ export const PRACTICE_WALK_HREF: string | null = null;
 
 /** Route of the tests area. Null until spec-level test flows exist. */
 export const PRACTICE_TESTS_HREF: string | null = null;
-
-/** Tenses the conjugation drill covers, shown as plain tags on the hub. */
-export const CONJUGATION_TENSES = [
-  "Present",
-  "Preterite",
-  "Imperfect",
-  "Future",
-] as const;

@@ -999,6 +999,19 @@ Incorrect feedback should educate, not merely flash red.
 
 ---
 
+## Grammar Practice Setup (spec 28, 2026-12-13)
+
+`/practice/conjugation` is the setup page for Grammar conjugations, reached from the Practice hub's Grammar conjugations card. All of its state is in the address (`?mode=`, `?tense=`, `?type=`, and one `?verb=` for each ticked verb), so every choice is a plain link or a GET form — shareable, working with the Back button, and working without JavaScript — and the page never writes anything.
+
+- **Locked.** While Grammar Practice is locked the page shows the requirement, an "n / 7 verbs" meter and three actions ("Start lessons", "Do reviews", "Back to Practice") — and nothing about the learner's verbs. The hub card says the same in the same words: a "Locked" badge beside the title, the requirement and meter in the body, and a disabled "Locked" button where "Set up" will be. "Start lessons" is the secondary button variant on purpose: the default variant's text is 3.7:1 on its fill in the light theme, a token issue that predates this page and is listed in the progress tracker.
+- **Open.** In order: "Where you stand" (vocabulary eligibility beside conjugation progress — two different systems, kept visibly apart — with a count per state and the percentage mastered), "Choose what to practice" (mode pills, verb-type filters, the verb list), and a session preview whose sentence is the server's answer for the current choices. The preview is sticky beside the list on a wide screen and sits below it on a phone.
+- **A state is never color alone.** Every verb and tense carries a badge with an icon and words: Locked, No content yet, New, Review due, Scheduled, Mastered. They use existing tokens only (tints and outlines of `--muted`, `--primary`, `--state-warning`, `--secondary` and `--srs-master`), with primary text on each, and a locked verb says what unlocks it.
+- **Text contrast.** Every sentence on the page is primary text, never `--text-muted`, because the words are the content (see Accessibility). The page's E2E measures every text region at 4.5:1 or better, in both themes.
+- **Specific items** is a GET form: a native checkbox for each verb that can be practiced (none for locked or content-less ones), an "Update selection" button, and the ticked ids in the address. The boxes are re-created whenever the address changes (their `key` follows the server's answer), because a checkbox the browser has touched ignores a later `defaultChecked`, which left Back and Forward showing boxes that disagreed with the preview.
+- **Start session is disabled**, with the reason beside it, until the practice sessions of later spec 28 units exist. The stage names ("Stage 1", "Stage 2", "Stage 3", "Mastered") are provisional until the owner decides the wording (spec 28 §23, "Stage labels"), and they live in one constant.
+
+---
+
 ## Settings Save Controls
 
 Every Settings field that stages a change (`SettingSaveControls`) keeps its Save and Cancel buttons on screen at all times and disables them until there is something to save (2026-10-04). Controls must not mount or unmount as state changes, because that moves everything below them. The button label stays constant ("Save"); progress and result text ("Saving…", "Saved", an error) appears beside the buttons without changing the row's height.

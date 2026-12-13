@@ -42,7 +42,10 @@ export function SiteHeader() {
               ))}
               <Show when="signed-out">
                 <SignInButton forceRedirectUrl="/dashboard">
-                  <button className={NAV_LINK_CLASS}>Log in</button>
+                  {/* A <button>, unlike the <Link>s beside it, gets Tailwind's `cursor: default` from preflight, so the hand has to be asked for. */}
+                  <button className={`${NAV_LINK_CLASS} cursor-pointer`}>
+                    Log in
+                  </button>
                 </SignInButton>
               </Show>
             </nav>
@@ -50,7 +53,7 @@ export function SiteHeader() {
             <Show when="signed-out">
               <SignUpButton forceRedirectUrl="/dashboard">
                 {/* Inverted (header-foreground fill, header-accent text): the default primary green is too close to the header's own green to read as a button. */}
-                <Button className="rounded-full bg-header-foreground text-header-accent hover:bg-header-foreground/90">
+                <Button className="cursor-pointer rounded-full bg-header-foreground text-header-accent hover:bg-header-foreground/90">
                   Sign up
                 </Button>
               </SignUpButton>

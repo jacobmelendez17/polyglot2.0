@@ -1,14 +1,42 @@
 import { describe, expect, it } from "vitest";
 
+import type { ConjugationUnlockSummary } from "./conjugation/conjugation-types";
 import {
-  buildPracticeHubView,
+  buildPracticeHubView as buildHubViewWith,
   countLitActivityDots,
   filterGroves,
   parsePracticeSkillFilter,
 } from "./practice-hub-view";
-import type { PracticeTypeActivity } from "./practice-types";
+import type {
+  PracticeConjugationFeature,
+  PracticeTypeActivity,
+} from "./practice-types";
 
 const NOW = new Date("2026-09-23T12:00:00.000Z");
+
+function conjugationFeature(
+  unlock: Partial<ConjugationUnlockSummary> = {},
+): PracticeConjugationFeature {
+  return {
+    status: "supported",
+    tenseLabels: ["Present indicative"],
+    unlock: {
+      qualifyingVerbCount: 0,
+      requiredVerbCount: 7,
+      isUnlocked: false,
+      ...unlock,
+    },
+  };
+}
+
+/** Most hub tests are about activity, so they default to a learner who has not unlocked Grammar Practice. */
+function buildPracticeHubView(
+  activity: readonly PracticeTypeActivity[],
+  now: Date,
+  conjugation: PracticeConjugationFeature = conjugationFeature(),
+) {
+  return buildHubViewWith(activity, now, conjugation);
+}
 
 function activity(
   overrides: Partial<PracticeTypeActivity> &
@@ -98,7 +126,6 @@ describe("buildPracticeHubView", () => {
     );
     const conjugation = view.features.find((f) => f.id === "conjugation");
     expect(conjugation?.lastPracticedLabel).not.toBeNull();
-    expect(conjugation?.tags).toContain("Preterite");
   });
 
   it("tallies today's sessions per skill, with conjugation in the total only", () => {
@@ -184,5 +211,97 @@ describe("countLitActivityDots", () => {
     [-3, 0],
   ])("%i sessions light %i dots, capped at five", (sessions, lit) => {
     expect(countLitActivityDots(sessions)).toBe(lit);
+  });
+});
+
+describe("buildPracticeHubView — Grammar conjugations card (spec 28 §5.1)", () => {
+  const conjugationOf = (view: ReturnType<typeof buildPracticeHubView>) =>
+    view.features.find((feature) => feature.id === "conjugation")!;
+
+  it("is locked, with the requirement and progress, below seven verbs", () => {
+    const card = conjugationOf(
+      buildPracticeHubView(
+        [],
+        NOW,
+        conjugationFeature({ qualifyingVerbCount: 4, isUnlocked: false }),
+      ),
+    );
+
+    expect(card.unlock).toEqual({
+      isUnlocked: false,
+      qualifyingCount: 4,
+      requiredCount: 7,
+      requirement:
+        "Reach Familiar 1 with seven verbs to unlock conjugation practice.",
+    });
+    // Locked means no way in from the hub.
+    expect(card.href).toBeNull();
+  });
+
+  it("links to the setup page once unlocked", () => {
+    const card = conjugationOf(
+      buildPracticeHubView(
+        [],
+        NOW,
+        conjugationFeature({ qualifyingVerbCount: 7, isUnlocked: true }),
+      ),
+    );
+
+    expect(card.unlock?.isUnlocked).toBe(true);
+    expect(card.href).toBe("/practice/conjugation");
+  });
+
+  it("takes its tags from the language's own tenses, not a hard-coded list", () => {
+    const view = buildHubViewWith([], NOW, {
+      status: "supported",
+      tenseLabels: ["Present indicative", "Some later tense"],
+      unlock: {
+        qualifyingVerbCount: 0,
+        requiredVerbCount: 7,
+        isUnlocked: false,
+      },
+    });
+
+    expect(conjugationOf(view).tags).toEqual([
+      "Present indicative",
+      "Some later tense",
+    ]);
+    expect(conjugationOf(view).tags).not.toContain("Preterite");
+  });
+
+  it("has no unlock rule, link or tags for a language without conjugation", () => {
+    const card = conjugationOf(
+      buildHubViewWith([], NOW, { status: "unsupported" }),
+    );
+
+    expect(card.unlock).toBeNull();
+    expect(card.href).toBeNull();
+    expect(card.tags).toEqual([]);
+  });
+
+  it("leaves Tests without an unlock rule", () => {
+    const tests = buildPracticeHubView([], NOW).features.find(
+      (feature) => feature.id === "tests",
+    );
+
+    expect(tests?.unlock).toBeNull();
+  });
+
+  it("words the requirement from the configured count, so it cannot disagree with the rule", () => {
+    const card = conjugationOf(
+      buildHubViewWith([], NOW, {
+        status: "supported",
+        tenseLabels: [],
+        unlock: {
+          qualifyingVerbCount: 0,
+          requiredVerbCount: 3,
+          isUnlocked: false,
+        },
+      }),
+    );
+
+    expect(card.unlock?.requirement).toBe(
+      "Reach Familiar 1 with three verbs to unlock conjugation practice.",
+    );
   });
 });

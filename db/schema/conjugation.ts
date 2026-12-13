@@ -1,0 +1,201 @@
+import { sql } from "drizzle-orm";
+import {
+  check,
+  foreignKey,
+  index,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+import { timestamps } from "./columns";
+import { curriculumStatusEnum, learningItems } from "./curriculum";
+import { users } from "./users";
+
+/**
+ * Spec 28 §6, §8 — Grammar Practice's conjugation model.
+ *
+ * Three tables, split the way spec 28 §21 asks ("separate official conjugation
+ * content from learner progress"): `verb_conjugations` and
+ * `verb_conjugation_forms` are official content an administrator owns;
+ * `user_conjugation_progress` is one learner's state. None of them is a
+ * learning item. A conjugated form is never its own vocabulary item (§6) —
+ * everything here points at the existing canonical verb.
+ *
+ * The tense and the grammatical subject are `text` codes defined by language
+ * configuration in code (`domains/curriculum/conjugation`), not Postgres enums:
+ * spec 28 §5.3 says tenses are driven by language-specific configuration, and
+ * which later tenses exist is explicitly undecided (§23). Adding one is a
+ * configuration change, not a migration.
+ */
+
+/**
+ * Whether a verb follows the language's regular pattern *for one tense*
+ * (spec 28 §8.2: "irregularity must be classified per tense, not solely per
+ * infinitive" — a verb may be regular in one tense and irregular in another).
+ */
+export const conjugationClassificationEnum = pgEnum(
+  "conjugation_classification",
+  ["regular", "irregular"],
+);
+export type ConjugationClassification =
+  (typeof conjugationClassificationEnum.enumValues)[number];
+
+/**
+ * Where one conjugated form came from (spec 28 §16.1): `generated` by the
+ * deterministic regular rules, or `authored` by an administrator (an override
+ * of a generated form, or an irregular form). Stored so the Admin interface
+ * can tell the two apart and so a regeneration never silently replaces
+ * authored work.
+ */
+export const conjugationFormOriginEnum = pgEnum("conjugation_form_origin", [
+  "generated",
+  "authored",
+]);
+export type ConjugationFormOrigin =
+  (typeof conjugationFormOriginEnum.enumValues)[number];
+
+/**
+ * The three active progression stages and Mastered (spec 28 §9). "New" is not
+ * a value: like `user_item_progress`, a progress row exists only once the
+ * learner has entered the progression, so no row means New. Mastered is the
+ * end state of the three stages, not a fourth stage (§9). These are stable
+ * identifiers, not learner-facing labels — the labels are an open decision
+ * (§23, "Stage labels"), so nothing here may be shown to a learner as-is.
+ */
+export const conjugationStageEnum = pgEnum("conjugation_stage", [
+  "stage_1",
+  "stage_2",
+  "stage_3",
+  "mastered",
+]);
+export type ConjugationStage = (typeof conjugationStageEnum.enumValues)[number];
+
+/**
+ * One verb's conjugation content for one tense (spec 28 §16): "hablar,
+ * present indicative, regular". At most one per verb and tense. It carries no
+ * learner state.
+ *
+ * `(learning_item_id, language_id)` is a composite foreign key onto
+ * `learning_items`, the same way `user_item_progress` does it, so a row whose
+ * language disagrees with its verb's is unrepresentable.
+ *
+ * `status` reuses the curriculum publication enum and defaults to `pending`,
+ * like a new learning item: nothing is learner-visible until it is published,
+ * and no guessed irregular conjugation can be (spec 28 §16.2). The publish
+ * workflow itself belongs to spec 28's Admin unit.
+ */
+export const verbConjugations = pgTable(
+  "verb_conjugations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    learningItemId: uuid("learning_item_id").notNull(),
+    languageId: uuid("language_id").notNull(),
+    tenseCode: text("tense_code").notNull(),
+    classification: conjugationClassificationEnum("classification").notNull(),
+    status: curriculumStatusEnum("status").notNull().default("pending"),
+    ...timestamps(),
+  },
+  (t) => [
+    // One conjugation per verb and tense; also serves lookups by verb through its leftmost prefix.
+    unique("verb_conjugations_item_tense_key").on(
+      t.learningItemId,
+      t.tenseCode,
+    ),
+    foreignKey({
+      name: "verb_conjugations_learning_item_language_fk",
+      columns: [t.learningItemId, t.languageId],
+      foreignColumns: [learningItems.id, learningItems.languageId],
+    }).onDelete("restrict"),
+    check(
+      "verb_conjugations_tense_code_not_blank",
+      sql`length(btrim(${t.tenseCode})) > 0`,
+    ),
+  ],
+);
+
+/**
+ * The answer for one grammatical subject of a conjugation (spec 28 §10: six
+ * subjects for Mexican Spanish, no `vosotros`). A conjugation is practiceable
+ * only when every subject the language requires has a form — the reader
+ * checks that, rather than this table forcing six rows to exist at once, so
+ * an administrator can build a table up one form at a time while it is still
+ * `pending`.
+ *
+ * Owned by its conjugation: deleting a conjugation deletes its forms.
+ */
+export const verbConjugationForms = pgTable(
+  "verb_conjugation_forms",
+  {
+    conjugationId: uuid("conjugation_id")
+      .notNull()
+      .references(() => verbConjugations.id, { onDelete: "cascade" }),
+    subjectCode: text("subject_code").notNull(),
+    form: text("form").notNull(),
+    origin: conjugationFormOriginEnum("origin").notNull(),
+    ...timestamps(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.conjugationId, t.subjectCode] }),
+    check(
+      "verb_conjugation_forms_form_not_blank",
+      sql`length(btrim(${t.form})) > 0`,
+    ),
+  ],
+);
+
+/**
+ * One learner's Grammar Practice progress for one verb in one tense (spec 28
+ * §6), entirely separate from the core vocabulary SRS: nothing here is read
+ * by, or written to, `user_item_progress`. A row exists only once the learner
+ * has entered the progression, so "New" is the absence of a row.
+ *
+ * `next_review_at` is nullable and has no default: how long a learner waits
+ * between stages is an unresolved product decision (spec 28 §23, "SRS
+ * intervals"), so no schedule is invented here. It is the writer's job —
+ * a later unit, once the intervals are approved — to set it.
+ *
+ * `language_id` is denormalized exactly as on `user_item_progress`, purely so
+ * the due-review query can be indexed by user, language and time, and is kept
+ * honest by the same composite foreign key. The reference is to the canonical
+ * verb, not to a `verb_conjugations` row, so a learner's progress survives an
+ * administrator re-authoring or unpublishing the content (spec 28 §21).
+ */
+export const userConjugationProgress = pgTable(
+  "user_conjugation_progress",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    learningItemId: uuid("learning_item_id").notNull(),
+    languageId: uuid("language_id").notNull(),
+    tenseCode: text("tense_code").notNull(),
+    stage: conjugationStageEnum("stage").notNull(),
+    nextReviewAt: timestamp("next_review_at", { withTimezone: true }),
+    ...timestamps(),
+  },
+  (t) => [
+    // Named explicitly: drizzle's generated name for this three-column key is
+    // 64 characters, one past Postgres's 63-byte identifier limit, which would
+    // be silently truncated in the database but not in the migration file.
+    primaryKey({
+      name: "user_conjugation_progress_pkey",
+      columns: [t.userId, t.learningItemId, t.tenseCode],
+    }),
+    foreignKey({
+      name: "user_conjugation_progress_learning_item_language_fk",
+      columns: [t.learningItemId, t.languageId],
+      foreignColumns: [learningItems.id, learningItems.languageId],
+    }).onDelete("restrict"),
+    // The due-review path, mirroring `user_item_progress_due_review_idx`.
+    index("user_conjugation_progress_due_review_idx").on(
+      t.userId,
+      t.languageId,
+      t.nextReviewAt,
+    ),
+  ],
+);
