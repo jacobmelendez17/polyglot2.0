@@ -45,6 +45,13 @@ const NAV: NavEntry[] = [
   // Spec 12 — dictionary mapping review. A writer authors mappings; a developer
   // without the admin role must not see it.
   { label: "Dictionary", href: "/admin/dictionary", resource: "dictionary" },
+  // Spec 28 Unit 2 — Grammar Practice conjugation content. A writer authors forms
+  // (as drafts); an Admin publishes them.
+  {
+    label: "Conjugations",
+    href: "/admin/conjugations",
+    resource: "conjugations",
+  },
   // Spec 14 — official Polyglot decks. A writer may see them (the owner's
   // decision of 2026-10-14); an Admin creates and manages them.
   { label: "Decks", href: "/admin/decks", resource: "decks" },

@@ -3,6 +3,8 @@ import {
   check,
   foreignKey,
   index,
+  integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -86,8 +88,9 @@ export type ConjugationStage = (typeof conjugationStageEnum.enumValues)[number];
  *
  * `status` reuses the curriculum publication enum and defaults to `pending`,
  * like a new learning item: nothing is learner-visible until it is published,
- * and no guessed irregular conjugation can be (spec 28 §16.2). The publish
- * workflow itself belongs to spec 28's Admin unit.
+ * and no guessed irregular conjugation can be (spec 28 §16.2). The Admin
+ * workflow that authors, publishes and withdraws it is
+ * `domains/admin/conjugation-content-service.ts`.
  */
 export const verbConjugations = pgTable(
   "verb_conjugations",
@@ -98,6 +101,15 @@ export const verbConjugations = pgTable(
     tenseCode: text("tense_code").notNull(),
     classification: conjugationClassificationEnum("classification").notNull(),
     status: curriculumStatusEnum("status").notNull().default("pending"),
+    /**
+     * Optimistic-concurrency token for the Admin editor (spec 28 Unit 2): it
+     * moves on every change to this conjugation — its content, its draft, its
+     * status — so a save or a publish made from a stale screen is refused
+     * instead of overwriting someone else's work. Learners never read it.
+     */
+    version: integer("version").notNull().default(1),
+    /** An administrator's supporting explanation, mainly for an irregular tense (spec 28 §16.2). Null when there is none. */
+    explanation: text("explanation"),
     ...timestamps(),
   },
   (t) => [
@@ -115,6 +127,11 @@ export const verbConjugations = pgTable(
       "verb_conjugations_tense_code_not_blank",
       sql`length(btrim(${t.tenseCode})) > 0`,
     ),
+    check(
+      "verb_conjugations_explanation_not_blank",
+      sql`${t.explanation} is null or length(btrim(${t.explanation})) > 0`,
+    ),
+    check("verb_conjugations_version_positive", sql`${t.version} > 0`),
   ],
 );
 
@@ -137,6 +154,17 @@ export const verbConjugationForms = pgTable(
     subjectCode: text("subject_code").notNull(),
     form: text("form").notNull(),
     origin: conjugationFormOriginEnum("origin").notNull(),
+    /**
+     * Other answers an administrator has approved for this subject (spec 28
+     * §16.2, "Accepted answer variations"). Plain approved strings, in the
+     * order they were entered: how strictly an answer is compared with them —
+     * accents, spelling — is an open decision (§23, "Answer tolerance") and
+     * belongs to grading, not to this column.
+     */
+    acceptedVariations: text("accepted_variations")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     ...timestamps(),
   },
   (t) => [
@@ -144,6 +172,43 @@ export const verbConjugationForms = pgTable(
     check(
       "verb_conjugation_forms_form_not_blank",
       sql`length(btrim(${t.form})) > 0`,
+    ),
+  ],
+);
+
+/**
+ * An unpublished edit to a conjugation that is already live (spec 28 Unit 2),
+ * mirroring `curriculum_item_drafts`: the live `verb_conjugations` and
+ * `verb_conjugation_forms` rows stay exactly as learners see them while a
+ * draft exists, and the Admin editor reads and writes this row instead.
+ * Publishing applies it to the live rows and deletes it.
+ *
+ * `data` is a full snapshot of the editable content (classification,
+ * explanation, and each subject's form and accepted variations) — disposable
+ * staging state, not a second permanent copy of the model. A conjugation that
+ * has never been published has no draft: it is edited in place at `pending`,
+ * because there is no live version to protect.
+ *
+ * At most one open draft per conjugation, by the primary key, not a convention.
+ */
+export const verbConjugationDrafts = pgTable(
+  "verb_conjugation_drafts",
+  {
+    conjugationId: uuid("conjugation_id")
+      .primaryKey()
+      .references(() => verbConjugations.id, { onDelete: "cascade" }),
+    data: jsonb("data").notNull(),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    ...timestamps(),
+  },
+  (t) => [
+    // Serves the `ON DELETE RESTRICT` lookup from `users`, as on `curriculum_item_drafts`.
+    index("verb_conjugation_drafts_created_by_idx").on(t.createdBy),
+    check(
+      "verb_conjugation_drafts_data_is_object",
+      sql`jsonb_typeof(${t.data}) = 'object'`,
     ),
   ],
 );

@@ -90,6 +90,16 @@ export const ADMIN_AUDIT_ACTIONS = [
   // without a trace nor leave a trace of a change that did not happen. The
   // target is the Polyglot `users.id`, never a Clerk id or an email.
   "USER_ROLE_CHANGED",
+  // Spec 28 Unit 2 — Grammar Practice conjugation content (a verb's forms for
+  // one tense). Official, learner-facing content, so every change is
+  // attributable: saving a chart (or an unpublished edit to a live one),
+  // publishing it, withdrawing it, restoring it, and discarding an unpublished
+  // edit. Recorded in the same transaction as the change they describe.
+  "CONJUGATION_SAVED",
+  "CONJUGATION_PUBLISHED",
+  "CONJUGATION_ARCHIVED",
+  "CONJUGATION_RESTORED",
+  "CONJUGATION_DRAFT_DISCARDED",
 ] as const;
 
 export type AdminAuditAction = (typeof ADMIN_AUDIT_ACTIONS)[number];

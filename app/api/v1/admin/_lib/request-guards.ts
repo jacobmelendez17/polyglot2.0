@@ -28,6 +28,16 @@ export const MAX_COMMAND_BODY_BYTES = 4096;
  */
 export const MAX_BULK_COMMAND_BODY_BYTES = 8192;
 
+/**
+ * The cap for saving a conjugation (spec 28 Unit 2). Its honest maximum is a
+ * chart of six forms, each with up to six other accepted answers, and an
+ * explanation of up to a thousand characters — a few KiB of ordinary Spanish,
+ * and more in the worst case of accented text, which the default cap does not
+ * hold with room to spare. Still small, and still enforced while the body
+ * streams in.
+ */
+export const MAX_CONJUGATION_SAVE_BODY_BYTES = 16384;
+
 export type OriginVerdict =
   | { ok: true }
   | { ok: false; reason: "cross-site" | "origin-mismatch" | "missing" };

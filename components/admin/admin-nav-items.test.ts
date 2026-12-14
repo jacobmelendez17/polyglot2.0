@@ -26,6 +26,7 @@ describe("getAdminNavItems — one menu per role", () => {
       "Groups",
       "Imports",
       "Dictionary",
+      "Conjugations",
       "Decks",
       "Logs",
       "Sandbox",
@@ -44,6 +45,7 @@ describe("getAdminNavItems — one menu per role", () => {
       "Levels",
       "Groups",
       "Dictionary",
+      "Conjugations",
       "Decks",
     ]);
   });
@@ -80,6 +82,7 @@ describe("getAdminNavItems — the menu and the screens agree", () => {
     Groups: "groups",
     Imports: "imports",
     Dictionary: "dictionary",
+    Conjugations: "conjugations",
     Decks: "decks",
     Logs: "logs",
     Sandbox: null,

@@ -563,6 +563,57 @@ not from a second palette:
   takes the page links' look (no underline), sits **after** them, and is offered
   only to someone who may use developer tools and only when its address setting
   passed validation — today, "Analytics".
+- **The Conjugations screens** (spec 28 Unit 2, forms only, 2026-12-13). "Conjugations"
+  sits in the sidebar and the phone menu between Dictionary and Decks, for anyone
+  who may author curriculum (a developer without that role sees neither the link
+  nor the page).
+  - **The list** (`/admin/conjugations`) shows where every verb in one language and
+    tense stands, and changes nothing. Above the table, a row of counts — Not
+    started, Pending, Changes waiting, Published, Archived, in that order because
+    what needs a person comes first — that ignore the filters. The filters (level,
+    status, search; the language is always one, the tense is the language's first
+    unless the address says otherwise) live in the address, as on the other lists.
+    Columns: Verb (the link, "Edit hablar"), Classification, **Forms saved** (not
+    "Live forms": a saved form is not necessarily live) and Status; 25 a page with
+    a real total.
+  - **The editor** (`/admin/conjugations/<verb id>`) reads top to bottom: a status
+    panel (where it stands; "what learners see now", only while an unpublished edit
+    makes that differ from the form; and either "Ready to publish." with a check
+    icon or what is missing); the form (classification, then one row per subject in
+    the language's order — the form, its other accepted answers, and an
+    **Origin** badge, Generated or Authored — and an optional explanation); Save and
+    Revert edits, with "You have unsaved changes." beside them; and a "Publishing"
+    section holding Publish (Publish changes when a draft waits), Discard
+    unpublished changes, Restore and Archive. "Fill empty forms from the regular
+    rules" is a **suggestion**: it fills rows that have no form, never touches
+    anything typed, and is offered only while it would fill something.
+  - **Commands act on what is saved**, so every Publishing button is disabled while
+    there is unsaved text, and Publish is disabled until the status panel says
+    ready. Publish, Discard, Archive and Restore each confirm in a dialog that says
+    what will happen (Archive also takes an optional reason). A record someone else changed shows the
+    server's message and **Reload latest**, which says that reloading replaces what
+    was typed; the editor then remounts from what the server holds. A role that
+    cannot publish is not offered Publish, Archive or Restore, and one that cannot
+    edit sees the facts and "You can view this conjugation but not change it."
+  - **Status is a badge, an icon and words** (`conjugation-coverage-badge.tsx`):
+    Not started is a dashed outline; Pending and Changes waiting share a warning
+    tint; Published a success tint; Archived a muted fill. The origin badge is an
+    outline (Generated) or a primary tint (Authored). Every label is
+    `text-foreground`, never the state color, because the state colors fall short
+    as text in the light theme.
+  - **Words are primary text.** The form is a hand-rolled controlled MUI form
+    (react-admin 5.15 does not re-export react-hook-form's hooks). MUI's default
+    label and helper text are `text.secondary`, which the theme builds from
+    `--text-muted` — 2.7:1 on the light page — so `readable-text.ts` gives every
+    label, helper and note `text.primary`. Archive is an outline in `error.main`
+    with primary text, not error-colored text (3.24:1). The page's E2E measures
+    every text region at 4.5:1 in both themes and checks 390 px for sideways scroll.
+  - **Known theme gap, not fixed here.** The contained primary buttons (Save,
+    Publish) are 3.72:1 in the light theme and about 1.92:1 in the dark one,
+    because `--accent-foreground` is cream on the light teal fill. It is the shared
+    theme, so every contained button in the console has it; the E2E leaves Publish
+    out of its measurement with the reason written beside it, and the progress
+    tracker records the numbers.
 
 ---
 

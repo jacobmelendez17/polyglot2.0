@@ -164,6 +164,7 @@ describe("GET /api/v1/admin/me — payload", () => {
           // (the owner's decision of 2026-10-14) — but has no imports, no logs and
           // no users at all: those are absent, not empty.
           dictionary: ["list", "edit"],
+          conjugations: ["list", "edit"],
           decks: ["list"],
         },
       },

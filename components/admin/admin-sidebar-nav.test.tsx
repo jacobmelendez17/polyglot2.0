@@ -26,6 +26,7 @@ describe("AdminSidebarNav", () => {
       ["Groups", "/admin/curriculum/groups"],
       ["Imports", "/admin/curriculum/imports"],
       ["Dictionary", "/admin/dictionary"],
+      ["Conjugations", "/admin/conjugations"],
       ["Decks", "/admin/decks"],
       ["Logs", "/admin/logs"],
       ["Sandbox", "/admin/sandbox"],
@@ -40,7 +41,13 @@ describe("AdminSidebarNav", () => {
     mockPathname = "/admin";
     render(<AdminSidebarNav permissions={as("developer")} />);
 
-    for (const name of ["Curriculum", "Levels", "Groups", "Dictionary"]) {
+    for (const name of [
+      "Curriculum",
+      "Levels",
+      "Groups",
+      "Dictionary",
+      "Conjugations",
+    ]) {
       expect(screen.queryByRole("link", { name })).not.toBeInTheDocument();
     }
     expect(screen.getByRole("link", { name: "Logs" })).toBeInTheDocument();
@@ -53,7 +60,13 @@ describe("AdminSidebarNav", () => {
     for (const name of ["Imports", "Users", "Logs", "Sandbox"]) {
       expect(screen.queryByRole("link", { name })).not.toBeInTheDocument();
     }
-    for (const name of ["Curriculum", "Review", "Dictionary", "Decks"]) {
+    for (const name of [
+      "Curriculum",
+      "Review",
+      "Dictionary",
+      "Conjugations",
+      "Decks",
+    ]) {
       expect(screen.getByRole("link", { name })).toBeInTheDocument();
     }
   });
@@ -73,6 +86,7 @@ describe("AdminSidebarNav", () => {
       "Groups",
       "Imports",
       "Dictionary",
+      "Conjugations",
       "Decks",
       "Logs",
       "Sandbox",
@@ -108,6 +122,10 @@ describe("AdminSidebarNav", () => {
 
   it.each([
     ["Dictionary", "/admin/dictionary"],
+    [
+      "Conjugations",
+      "/admin/conjugations/00000000-0000-4000-8000-000000000001",
+    ],
     ["Decks", "/admin/decks/00000000-0000-4000-8000-000000000001"],
     ["Users", "/admin/users"],
   ])("marks %s current on its page", (name, path) => {

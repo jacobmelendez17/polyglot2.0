@@ -12,6 +12,9 @@ import type {
 
 import {
   ADMIN_OVERVIEW_RECORD_ID,
+  adminConjugationCommandResultSchema,
+  adminConjugationEditorSchema,
+  adminConjugationPageSchema,
   adminCurriculumBulkArchiveResultSchema,
   adminCurriculumBulkMoveResultSchema,
   adminCurriculumBulkPublishResultSchema,
@@ -32,6 +35,12 @@ import {
   adminReviewPublishResultSchema,
   adminUserPageSchema,
   adminUserRoleChangeResultSchema,
+  type AdminConjugationArchiveRequest,
+  type AdminConjugationCommandResult,
+  type AdminConjugationDiscardDraftRequest,
+  type AdminConjugationPublishRequest,
+  type AdminConjugationRestoreRequest,
+  type AdminConjugationSaveRequest,
   type AdminCurriculumBulkArchiveRequest,
   type AdminCurriculumBulkArchiveResult,
   type AdminCurriculumBulkMoveRequest,
@@ -56,6 +65,7 @@ import {
 
 import { requestAdminApi } from "./admin-api-client";
 import { AdminApiError } from "./admin-api-error";
+import { buildConjugationsListQuery } from "./conjugations/conjugations-list-query";
 import { buildCurriculumListQuery } from "./curriculum/curriculum-list-query";
 import { buildDecksListQuery } from "./decks/decks-list-query";
 import { buildDictionaryListQuery } from "./dictionary/dictionary-list-query";
@@ -156,6 +166,38 @@ export type AdminDataProvider = DataProvider & {
     userId: string,
     input: AdminUserRoleChangeRequest,
   ) => Promise<AdminUserRoleChangeResult>;
+  /**
+   * Saves one verb's conjugation content for a tense (a writer or an Admin):
+   * a whole snapshot, not a partial change. The verb is the path; whether a
+   * form is generated or authored is derived by the server from its text and
+   * cannot be claimed. A live conjugation keeps what learners see until an
+   * Admin publishes the draft this creates. `expectedVersion` is `null` when
+   * creating, and otherwise what the editor last saw — a stale one is a conflict.
+   */
+  saveConjugation: (
+    learningItemId: string,
+    input: AdminConjugationSaveRequest,
+  ) => Promise<AdminConjugationCommandResult>;
+  /** Publishes a pending conjugation, or applies the open draft of a live one (Admin only). */
+  publishConjugation: (
+    learningItemId: string,
+    input: AdminConjugationPublishRequest,
+  ) => Promise<AdminConjugationCommandResult>;
+  /** Withdraws a conjugation from learners, discarding any open draft (Admin only). It can be restored. */
+  archiveConjugation: (
+    learningItemId: string,
+    input: AdminConjugationArchiveRequest,
+  ) => Promise<AdminConjugationCommandResult>;
+  /** Brings an archived conjugation back as *pending* — never straight to published (Admin only). */
+  restoreConjugation: (
+    learningItemId: string,
+    input: AdminConjugationRestoreRequest,
+  ) => Promise<AdminConjugationCommandResult>;
+  /** Throws away a live conjugation's unpublished edit (a writer or an Admin). What learners see is untouched. */
+  discardConjugationDraft: (
+    learningItemId: string,
+    input: AdminConjugationDiscardDraftRequest,
+  ) => Promise<AdminConjugationCommandResult>;
 };
 
 /** A cursor page, as React Admin's *partial pagination*: no total, and the server's cursors passed through untouched. */
@@ -225,6 +267,23 @@ export function createAdminDataProvider({
         });
         return { data };
       }
+      if (resource === "conjugations") {
+        // One verb's editor for one tense. The tense rides in `meta` (it is part
+        // of what is being read, not an identity); without one the server picks
+        // the language's first.
+        const tense =
+          typeof params.meta?.tense === "string" && params.meta.tense !== ""
+            ? params.meta.tense
+            : undefined;
+        const data = await request(
+          `/conjugations/${encodeURIComponent(String(params.id))}${
+            tense ? `?${new URLSearchParams({ tense })}` : ""
+          }`,
+          adminConjugationEditorSchema,
+          { signal: params.signal },
+        );
+        return { data };
+      }
       return unsupported(resource, "getOne");
     },
 
@@ -290,6 +349,26 @@ export function createAdminDataProvider({
             counts: page.counts,
             regionCode: page.regionCode,
             regionCodes: page.regionCodes,
+          },
+        };
+      }
+      if (resource === "conjugations") {
+        const page = await request(
+          `/conjugations?${buildConjugationsListQuery(params)}`,
+          adminConjugationPageSchema,
+          { signal: params.signal },
+        );
+        // An offset-paginated coverage list with a real total (the repository
+        // counts it). The per-state counts, the tense the list is about and the
+        // chart's size ride along in `meta`, where the screen's header reads them.
+        return {
+          data: page.items as GetListResult["data"],
+          total: page.total,
+          meta: {
+            counts: page.counts,
+            tense: page.tense,
+            tenses: page.tenses,
+            subjectCount: page.subjectCount,
           },
         };
       }
@@ -426,6 +505,48 @@ export function createAdminDataProvider({
         `/users/${encodeURIComponent(userId)}/role`,
         adminUserRoleChangeResultSchema,
         { body: input, method: "PATCH" },
+      );
+    },
+
+    saveConjugation(learningItemId, input) {
+      // The body is exactly the command: no actor, and nothing that names where
+      // a form came from — the server derives that.
+      return request(
+        `/conjugations/${encodeURIComponent(learningItemId)}`,
+        adminConjugationCommandResultSchema,
+        { body: input, method: "PATCH" },
+      );
+    },
+
+    publishConjugation(learningItemId, input) {
+      return request(
+        `/conjugations/${encodeURIComponent(learningItemId)}/publish`,
+        adminConjugationCommandResultSchema,
+        { body: input },
+      );
+    },
+
+    archiveConjugation(learningItemId, input) {
+      return request(
+        `/conjugations/${encodeURIComponent(learningItemId)}/archive`,
+        adminConjugationCommandResultSchema,
+        { body: input },
+      );
+    },
+
+    restoreConjugation(learningItemId, input) {
+      return request(
+        `/conjugations/${encodeURIComponent(learningItemId)}/restore`,
+        adminConjugationCommandResultSchema,
+        { body: input },
+      );
+    },
+
+    discardConjugationDraft(learningItemId, input) {
+      return request(
+        `/conjugations/${encodeURIComponent(learningItemId)}/discard-draft`,
+        adminConjugationCommandResultSchema,
+        { body: input },
       );
     },
 

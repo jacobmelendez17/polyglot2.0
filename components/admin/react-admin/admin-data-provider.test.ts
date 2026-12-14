@@ -1750,4 +1750,311 @@ describe("createAdminDataProvider", () => {
       expect([401, 403]).not.toContain(error.status);
     });
   });
+  describe("the conjugation content resource", () => {
+    const VERB_ID = "0d6c6fb8-2d7c-4a08-9d3b-7b2bd2a3f0a1";
+    const KEY = "22222222-2222-4222-8222-222222222222";
+    const RESULT = {
+      id: VERB_ID,
+      tense: "present_indicative",
+      status: "pending" as const,
+      version: 2,
+      hasDraft: false,
+      changed: true,
+    };
+    const PAGE = {
+      items: [
+        {
+          id: VERB_ID,
+          term: "hablar",
+          meaning: "to speak",
+          levelNumber: 1,
+          coverage: "published" as const,
+          classification: "regular" as const,
+          formCount: 6,
+        },
+      ],
+      total: 41,
+      counts: {
+        missing: 4,
+        pending: 2,
+        published: 30,
+        changes_pending: 3,
+        archived: 2,
+      },
+      tense: { code: "present_indicative", label: "Present indicative" },
+      tenses: [{ code: "present_indicative", label: "Present indicative" }],
+      subjectCount: 6,
+    };
+
+    function conjugationProvider(answer: unknown = PAGE) {
+      const request = vi.fn<RequestFn>(async () => answer as never);
+      return {
+        request,
+        provider: createAdminDataProvider({ request: request as never }),
+      };
+    }
+
+    describe("getList('conjugations')", () => {
+      it("asks the coverage endpoint with the filters, and the page as an offset", async () => {
+        const { provider, request } = conjugationProvider();
+        await provider.getList("conjugations", {
+          filter: { language: "lang-es", coverage: "pending", search: "hab" },
+          pagination: { page: 2, perPage: 25 },
+          sort: { field: "level_position", order: "ASC" },
+        });
+        const [path, , options] = request.mock.calls[0] as [
+          string,
+          unknown,
+          { signal?: AbortSignal },
+        ];
+        expect(path).toBe(
+          "/conjugations?language=lang-es&coverage=pending&search=hab&limit=25&offset=25",
+        );
+        expect(options).toEqual({ signal: undefined });
+      });
+
+      it("answers the page with its real total, and the counts, tense and chart size in meta", async () => {
+        const { provider } = conjugationProvider();
+        const result = await provider.getList("conjugations", {
+          filter: { language: "lang-es" },
+          pagination: { page: 1, perPage: 25 },
+          sort: { field: "level_position", order: "ASC" },
+        });
+        expect(result.data).toEqual(PAGE.items);
+        expect(result.total).toBe(41);
+        expect(result.meta).toEqual({
+          counts: PAGE.counts,
+          tense: PAGE.tense,
+          tenses: PAGE.tenses,
+          subjectCount: 6,
+        });
+      });
+
+      it("refuses what the list cannot do, without calling the server", async () => {
+        const { provider, request } = conjugationProvider();
+        for (const params of [
+          {
+            filter: {},
+            pagination: { page: 1, perPage: 25 },
+            sort: { field: "level_position", order: "ASC" },
+          },
+          {
+            filter: { language: "l" },
+            pagination: { page: 1, perPage: 25 },
+            sort: { field: "term", order: "ASC" },
+          },
+          {
+            filter: { language: "l", nope: "x" },
+            pagination: { page: 1, perPage: 25 },
+            sort: { field: "level_position", order: "ASC" },
+          },
+        ] as const) {
+          expect(
+            (await rejection(provider.getList("conjugations", params))).kind,
+          ).toBe("unsupported");
+        }
+        expect(request).not.toHaveBeenCalled();
+      });
+
+      it("validates the page against the contract: a coverage state it does not have is an error", async () => {
+        const { provider, request } = conjugationProvider();
+        await provider.getList("conjugations", {
+          filter: { language: "lang-es" },
+          pagination: { page: 1, perPage: 25 },
+          sort: { field: "level_position", order: "ASC" },
+        });
+        const schema = request.mock.calls[0]?.[1] as {
+          safeParse: (v: unknown) => { success: boolean };
+        };
+        expect(schema.safeParse(PAGE).success).toBe(true);
+        expect(
+          schema.safeParse({
+            ...PAGE,
+            items: [{ ...PAGE.items[0], coverage: "draft" }],
+          }).success,
+        ).toBe(false);
+      });
+
+      it("propagates a denial instead of returning an empty list", async () => {
+        const denial = new AdminApiError("FORBIDDEN", 403);
+        const provider = createAdminDataProvider({
+          request: (async () => {
+            throw denial;
+          }) as never,
+        });
+        await expect(
+          provider.getList("conjugations", {
+            filter: { language: "lang-es" },
+            pagination: { page: 1, perPage: 25 },
+            sort: { field: "level_position", order: "ASC" },
+          }),
+        ).rejects.toBe(denial);
+      });
+    });
+
+    describe("getOne('conjugations')", () => {
+      it("reads one verb's editor, for the tense in meta", async () => {
+        const { provider, request } = conjugationProvider({ id: VERB_ID });
+        await provider.getOne("conjugations", {
+          id: VERB_ID,
+          meta: { tense: "present_indicative" },
+        });
+        expect(request.mock.calls[0]?.[0]).toBe(
+          `/conjugations/${VERB_ID}?tense=present_indicative`,
+        );
+      });
+
+      it("asks for no tense when none is given, so the server picks the first", async () => {
+        const { provider, request } = conjugationProvider({ id: VERB_ID });
+        await provider.getOne("conjugations", { id: VERB_ID });
+        await provider.getOne("conjugations", {
+          id: VERB_ID,
+          meta: { tense: "" },
+        });
+        expect(request.mock.calls.map((call) => call[0])).toEqual([
+          `/conjugations/${VERB_ID}`,
+          `/conjugations/${VERB_ID}`,
+        ]);
+      });
+
+      it("encodes the id so it can only ever be one path segment, and passes the abort signal on", async () => {
+        const { provider, request } = conjugationProvider({ id: "x" });
+        const controller = new AbortController();
+        await provider.getOne("conjugations", {
+          id: "a/b?c",
+          signal: controller.signal,
+        });
+        expect(request.mock.calls[0]?.[0]).toBe("/conjugations/a%2Fb%3Fc");
+        expect(request.mock.calls[0]?.[2]).toEqual({
+          signal: controller.signal,
+        });
+      });
+    });
+
+    describe("the five commands", () => {
+      const BASE = {
+        tense: "present_indicative",
+        expectedVersion: 2,
+        idempotencyKey: KEY,
+      };
+      const SAVE = {
+        ...BASE,
+        expectedVersion: null,
+        classification: "regular" as const,
+        explanation: null,
+        forms: [{ subjectCode: "yo", form: "hablo", acceptedVariations: [] }],
+      };
+
+      it("saves with a PATCH of exactly the command to the one verb in the path", async () => {
+        const { provider, request } = conjugationProvider(RESULT);
+        await expect(provider.saveConjugation(VERB_ID, SAVE)).resolves.toEqual(
+          RESULT,
+        );
+        const [path, , options] = request.mock.calls[0] as [
+          string,
+          unknown,
+          { body: unknown; method: string },
+        ];
+        expect(path).toBe(`/conjugations/${VERB_ID}`);
+        expect(options.method).toBe("PATCH");
+        expect(options.body).toEqual(SAVE);
+        // Nothing is added: no actor, no verb in the body, nothing about where a form came from.
+        for (const key of ["actorUserId", "learningItemId", "origin"]) {
+          expect(JSON.stringify(options.body)).not.toContain(key);
+        }
+      });
+
+      it.each([
+        ["publishConjugation", "publish"],
+        ["archiveConjugation", "archive"],
+        ["restoreConjugation", "restore"],
+        ["discardConjugationDraft", "discard-draft"],
+      ] as const)(
+        "%s posts exactly the command to its own endpoint",
+        async (method, segment) => {
+          const { provider, request } = conjugationProvider(RESULT);
+          await expect(provider[method](VERB_ID, BASE)).resolves.toEqual(
+            RESULT,
+          );
+          const [path, , options] = request.mock.calls[0] as [
+            string,
+            unknown,
+            { body: unknown; method?: string },
+          ];
+          expect(path).toBe(`/conjugations/${VERB_ID}/${segment}`);
+          expect(options.method).toBeUndefined();
+          expect(options.body).toEqual(BASE);
+        },
+      );
+
+      it("sends an archive's reason with the command", async () => {
+        const { provider, request } = conjugationProvider(RESULT);
+        await provider.archiveConjugation(VERB_ID, {
+          ...BASE,
+          reason: "Wrong forms",
+        });
+        expect((request.mock.calls[0]?.[2] as { body: unknown }).body).toEqual({
+          ...BASE,
+          reason: "Wrong forms",
+        });
+      });
+
+      it("encodes the id so it can only ever be one path segment", async () => {
+        const { provider, request } = conjugationProvider(RESULT);
+        await provider.publishConjugation("a/b?c", BASE);
+        expect(request.mock.calls[0]?.[0]).toBe(
+          "/conjugations/a%2Fb%3Fc/publish",
+        );
+      });
+
+      it("validates each answer against the contract", async () => {
+        const { provider, request } = conjugationProvider(RESULT);
+        await provider.saveConjugation(VERB_ID, SAVE);
+        const schema = request.mock.calls[0]?.[1] as {
+          safeParse: (v: unknown) => { success: boolean };
+        };
+        expect(schema.safeParse(RESULT).success).toBe(true);
+        expect(schema.safeParse({ ...RESULT, status: "draft" }).success).toBe(
+          false,
+        );
+        expect(schema.safeParse({ id: VERB_ID }).success).toBe(false);
+      });
+
+      it("propagates a stale-version refusal unchanged, for the editor to explain", async () => {
+        const refusal = new AdminApiError("CONFLICT", 409, undefined, {
+          serverMessage: "This changed after you opened it.",
+        });
+        const provider = createAdminDataProvider({
+          request: (async () => {
+            throw refusal;
+          }) as never,
+        });
+        await expect(provider.publishConjugation(VERB_ID, BASE)).rejects.toBe(
+          refusal,
+        );
+        await expect(provider.saveConjugation(VERB_ID, SAVE)).rejects.toBe(
+          refusal,
+        );
+      });
+
+      it("is not reachable through React Admin's generic mutations", async () => {
+        const { provider, request } = conjugationProvider({});
+        for (const attempt of [
+          provider.update("conjugations", {
+            id: "x",
+            data: {},
+            previousData: {},
+          }),
+          provider.create("conjugations", { data: {} }),
+          provider.delete("conjugations", { id: "x" }),
+          provider.updateMany("conjugations", { ids: ["x"], data: {} }),
+          provider.deleteMany("conjugations", { ids: ["x"] }),
+          provider.getMany("conjugations", { ids: ["x"] }),
+        ]) {
+          expect((await rejection(attempt)).kind).toBe("unsupported");
+        }
+        expect(request).not.toHaveBeenCalled();
+      });
+    });
+  });
 });

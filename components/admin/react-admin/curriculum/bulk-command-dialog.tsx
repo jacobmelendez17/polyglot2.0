@@ -61,6 +61,7 @@ export function BulkCommandDialog({
   onConfirm,
   onClose,
   onReload,
+  reloadLabel = "Reload the list",
   children,
 }: {
   titleId: string;
@@ -77,6 +78,8 @@ export function BulkCommandDialog({
   onClose: () => void;
   /** What "Reload the list" does after a stale refusal; the caller also closes the dialog. */
   onReload: () => void;
+  /** What the stale refusal's one button says, when the screen behind the dialog is not a list. */
+  reloadLabel?: string;
   children: ReactNode;
 }) {
   const denied = isDenial(failure);
@@ -108,7 +111,7 @@ export function BulkCommandDialog({
       <DialogActions>
         {stale ? (
           <Button variant="contained" onClick={onReload}>
-            Reload the list
+            {reloadLabel}
           </Button>
         ) : denied ? (
           <Button onClick={onClose}>Close</Button>

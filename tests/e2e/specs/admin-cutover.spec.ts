@@ -134,6 +134,14 @@ const SURFACES: Surface[] = [
     api: "/api/v1/admin/dictionary",
     resource: "dictionary",
   },
+  // Spec 28 Unit 2: Grammar Practice conjugation content (a writer authors, an Admin publishes).
+  {
+    label: "Conjugations",
+    href: "/admin/conjugations",
+    heading: "Conjugations",
+    api: "/api/v1/admin/conjugations",
+    resource: "conjugations",
+  },
   {
     label: "Decks",
     href: "/admin/decks",
@@ -171,6 +179,7 @@ const MENUS = {
     "Levels",
     "Groups",
     "Dictionary",
+    "Conjugations",
     "Decks",
   ],
   developer: ["Overview", "Logs", "Sandbox"],
@@ -457,10 +466,15 @@ test.describe("the cutover", () => {
       .toBe("/admin/decks");
     await expect(current(page)).toHaveText("Decks");
 
-    // Tab moves down the menu, one link at a time, in the order shown.
+    // Tab moves down the menu, one link at a time, in the order shown:
+    // Dictionary, then Conjugations (spec 28 Unit 2), then Decks.
     await sidebar(page)
       .getByRole("link", { name: "Dictionary", exact: true })
       .focus();
+    await page.keyboard.press("Tab");
+    await expect(
+      sidebar(page).getByRole("link", { name: "Conjugations", exact: true }),
+    ).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(decks).toBeFocused();
   });

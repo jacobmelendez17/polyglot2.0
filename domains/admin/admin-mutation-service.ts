@@ -26,6 +26,15 @@ import {
 } from "./curriculum-import-repository";
 import { listAdminUsers as listAdminUsersFromRepository } from "@/domains/users/admin-user-repository";
 import type { ListAdminUsersInput } from "@/domains/users/admin-user-types";
+import * as conjugationContent from "./conjugation-content-service";
+import type {
+  ArchiveConjugationServiceInput,
+  ConjugationCoverageInput,
+  DiscardConjugationDraftServiceInput,
+  PublishConjugationServiceInput,
+  RestoreConjugationServiceInput,
+  SaveConjugationServiceInput,
+} from "./conjugation-content-service";
 import * as publication from "./publication-service";
 import type {
   ApplyDictionaryFieldsServiceInput,
@@ -201,6 +210,56 @@ export async function reorderVocabularyGroups(
 ) {
   await checkRateLimit("admin-mutation", input.actorUserId);
   return publication.reorderVocabularyGroups(db, input);
+}
+
+/**
+ * Spec 28 Unit 2 — Grammar Practice conjugation content. Authoring commands
+ * (save, discard an unpublished edit) are ordinary admin mutations; publishing
+ * is rate limited as a publication, like `publishItem`. Who may run which is
+ * the route's check (`canManageCurriculum` / `canPublishCurriculum`).
+ */
+export async function saveConjugation(input: SaveConjugationServiceInput) {
+  await checkRateLimit("admin-mutation", input.actorUserId);
+  return conjugationContent.saveConjugation(db, input);
+}
+
+export async function publishConjugation(
+  input: PublishConjugationServiceInput,
+) {
+  await checkRateLimit("admin-publish", input.actorUserId);
+  return conjugationContent.publishConjugation(db, input);
+}
+
+export async function archiveConjugation(
+  input: ArchiveConjugationServiceInput,
+) {
+  await checkRateLimit("admin-mutation", input.actorUserId);
+  return conjugationContent.archiveConjugation(db, input);
+}
+
+export async function restoreConjugation(
+  input: RestoreConjugationServiceInput,
+) {
+  await checkRateLimit("admin-mutation", input.actorUserId);
+  return conjugationContent.restoreConjugation(db, input);
+}
+
+export async function discardConjugationDraft(
+  input: DiscardConjugationDraftServiceInput,
+) {
+  await checkRateLimit("admin-mutation", input.actorUserId);
+  return conjugationContent.discardConjugationDraft(db, input);
+}
+
+export async function getConjugationEditor(input: {
+  learningItemId: string;
+  tenseCode?: string;
+}) {
+  return conjugationContent.getConjugationEditor(db, input);
+}
+
+export async function getConjugationCoverage(input: ConjugationCoverageInput) {
+  return conjugationContent.getConjugationCoverage(db, input);
 }
 
 /**

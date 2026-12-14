@@ -23,9 +23,11 @@ import {
   learningItems,
   levels,
   reviewEvents,
+  userConjugationProgress,
   userItemProgress,
   userNotes,
   userSynonyms,
+  verbConjugations,
   vocabularyDictionaryMappings,
   vocabularyItems,
   vocabularySelectedSenses,
@@ -170,7 +172,7 @@ async function main(): Promise<void> {
       );
     }
     console.log(
-      "\nWould also delete what references them: progress, notes, synonyms, review history, deck membership, dictionary mappings.",
+      "\nWould also delete what references them: progress, notes, synonyms, review history, deck membership, dictionary mappings, conjugation content.",
     );
     console.log(
       "Kept: published/pending items, other levels, vocabulary groups, the level, example sentences.",
@@ -219,6 +221,13 @@ async function main(): Promise<void> {
       await tx
         .delete(userItemProgress)
         .where(inArray(userItemProgress.learningItemId, itemIds));
+      await tx
+        .delete(userConjugationProgress)
+        .where(inArray(userConjugationProgress.learningItemId, itemIds));
+      // A conjugation owns its forms and its unpublished draft (both cascade).
+      await tx
+        .delete(verbConjugations)
+        .where(inArray(verbConjugations.learningItemId, itemIds));
       await tx
         .delete(userNotes)
         .where(inArray(userNotes.learningItemId, itemIds));

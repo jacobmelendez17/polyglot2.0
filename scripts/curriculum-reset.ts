@@ -23,8 +23,10 @@ import {
   reviewEvents,
   sentences,
   userItemProgress,
+  userConjugationProgress,
   userNotes,
   userSynonyms,
+  verbConjugations,
   vocabularyDictionaryMappings,
   vocabularyItems,
   vocabularySelectedSenses,
@@ -46,8 +48,9 @@ import {
  *
  * Deleting curriculum means deleting everything that points at it. Those
  * foreign keys are `RESTRICT` precisely so this cannot happen by accident —
- * learner progress, notes, synonyms, review history, deck membership, and
- * dictionary mappings all go with the items. The dictionary itself
+ * learner progress (conjugation progress included), notes, synonyms, review
+ * history, deck membership, dictionary mappings and authored conjugation
+ * content all go with the items. The dictionary itself
  * (`dictionary_entries` and everything under it) is untouched: it is
  * expensive to import and independent of curriculum.
  */
@@ -135,7 +138,7 @@ async function main(): Promise<void> {
         .join(", ")}`,
     );
     console.log(
-      "  and everything referencing them: progress, notes, synonyms, review history, deck membership, dictionary mappings.",
+      "  and everything referencing them: progress, notes, synonyms, review history, deck membership, dictionary mappings, conjugation content.",
     );
     console.log(
       options.includeGroups
@@ -185,6 +188,13 @@ async function main(): Promise<void> {
       await tx
         .delete(userItemProgress)
         .where(inArray(userItemProgress.learningItemId, itemIds));
+      await tx
+        .delete(userConjugationProgress)
+        .where(inArray(userConjugationProgress.learningItemId, itemIds));
+      // A conjugation owns its forms and its unpublished draft (both cascade).
+      await tx
+        .delete(verbConjugations)
+        .where(inArray(verbConjugations.learningItemId, itemIds));
       await tx
         .delete(userNotes)
         .where(inArray(userNotes.learningItemId, itemIds));

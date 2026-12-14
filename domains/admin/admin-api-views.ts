@@ -100,6 +100,12 @@ function resourceAccess(
     // Nothing in it publishes: a confirmed mapping reaches a published item as a
     // draft, and releasing that is `canPublishCurriculum`'s review queue.
     resources.dictionary = ["list", "edit"];
+    // Grammar Practice conjugation content (spec 28 Unit 2): a writer finds work
+    // and authors forms (`edit` is saving a chart or discarding an unpublished
+    // edit — drafts, never live). Publishing, withdrawing and restoring are
+    // `canPublishCurriculum`'s commands, which the screen asks for by name; they
+    // are not resource actions here.
+    resources.conjugations = ["list", "edit"];
   }
   if (canPublishCurriculum(subject)) {
     // Imports (spec 19, spec 26 Unit 8) are an Admin's end to end — the history

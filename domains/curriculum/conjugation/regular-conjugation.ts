@@ -15,17 +15,19 @@
  *   `enviar → envío`), because the ending alone cannot say which form a
  *   particular verb takes. Those are authored, not generated.
  * - It cannot detect a stem change (`poder → puedo`, `pensar → pienso`) or an
- *   irregular `yo` form (`tener → tengo`): nothing in the spelling of the
- *   infinitive reveals one. Whether a verb is regular for a tense is an
- *   administrator's classification (`verb_conjugations.classification`), and
- *   this function is only ever for a verb classified regular. Never call it to
- *   *decide* regularity.
+ *   irregular `yo` form (`tener → tengo`) from the spelling of the infinitive,
+ *   so the most common of them are refused by name (`known-irregular-verbs.ts`).
+ *   That list is a safety net and is not exhaustive: whether a verb is regular
+ *   for a tense is an administrator's classification
+ *   (`verb_conjugations.classification`), and this function is only ever for a
+ *   verb classified regular. Never call it to *decide* regularity.
  *
  * It produces forms and nothing else: it does not write them anywhere, and it
  * has no knowledge of learners.
  */
 
 import { getConjugationConfig } from "./conjugation-config";
+import { isKnownIrregularVerb } from "./known-irregular-verbs";
 
 export type RegularFormGenerationFailure =
   /** This language has no regular rules for this tense. */
@@ -33,7 +35,9 @@ export type RegularFormGenerationFailure =
   /** The infinitive is not a single plain word with a regular ending. */
   | "unsupported_infinitive"
   /** The infinitive is regular in pattern but its spelling can change, so its forms must be authored. */
-  | "needs_authored_forms";
+  | "needs_authored_forms"
+  /** The verb is on the list of well-known irregular verbs (a stem change, an irregular `yo`), so its forms must be authored. */
+  | "known_irregular";
 
 export type RegularFormGenerationResult =
   | {
@@ -118,6 +122,9 @@ export function generateRegularForms({
 
   if (rules.needsAuthoring.some((pattern) => pattern.test(normalized))) {
     return { ok: false, reason: "needs_authored_forms" };
+  }
+  if (isKnownIrregularVerb({ languageCode, tenseCode, infinitive })) {
+    return { ok: false, reason: "known_irregular" };
   }
 
   const stem = normalized.slice(0, normalized.length - ending.length);

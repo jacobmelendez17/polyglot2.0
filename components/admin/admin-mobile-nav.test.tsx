@@ -57,6 +57,7 @@ describe("AdminMobileNav", () => {
       ["Groups", "/admin/curriculum/groups"],
       ["Imports", "/admin/curriculum/imports"],
       ["Dictionary", "/admin/dictionary"],
+      ["Conjugations", "/admin/conjugations"],
       ["Decks", "/admin/decks"],
       ["Users", "/admin/users"],
     ];

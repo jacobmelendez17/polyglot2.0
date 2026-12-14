@@ -107,6 +107,37 @@ describe("generateRegularForms — Mexican Spanish present indicative", () => {
     });
 
     it.each([
+      ["ser", "wholly irregular"],
+      ["tener", "irregular yo"],
+      ["poder", "o → ue"],
+      ["pensar", "e → ie"],
+      ["pedir", "e → i"],
+      ["jugar", "u → ue"],
+    ])(
+      "%s (%s) is on the known-irregular list, though its spelling gives nothing away",
+      (infinitive) => {
+        expect(generate(infinitive)).toEqual({
+          ok: false,
+          reason: "known_irregular",
+        });
+      },
+    );
+
+    it("refuses a known irregular verb whatever its case or spacing", () => {
+      expect(generate("  TENER ")).toEqual({
+        ok: false,
+        reason: "known_irregular",
+      });
+    });
+
+    it("checks spelling before the list, so a spelling-change verb keeps its own reason", () => {
+      expect(generate("traer")).toEqual({
+        ok: false,
+        reason: "needs_authored_forms",
+      });
+    });
+
+    it.each([
       ["lavarse", "reflexive"],
       ["reír", "accented -ír"],
       ["ir", "no stem"],

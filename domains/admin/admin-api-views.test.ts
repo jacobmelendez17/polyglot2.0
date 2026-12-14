@@ -116,6 +116,8 @@ describe("buildAdminPermissions", () => {
       imports: ["list", "create", "edit", "delete"],
       // Spec 26 Unit 9: finding work and confirming reviewed mappings is authoring.
       dictionary: ["list", "edit"],
+      // Spec 28 Unit 2: authoring conjugation forms (drafts); publishing is a separate command.
+      conjugations: ["list", "edit"],
       // Official decks: an Admin creates, edits and deletes; a writer only reads.
       decks: ["list", "create", "edit", "delete"],
       // The audit log is read-only, for Admin and developer.
@@ -133,6 +135,8 @@ describe("buildAdminPermissions", () => {
       // may *see* the official decks — `list` and nothing else. There is no
       // `imports`, no `logs` and no `users` at all: absent, not empty.
       dictionary: ["list", "edit"],
+      // A writer authors conjugation forms too — as drafts; only an Admin publishes.
+      conjugations: ["list", "edit"],
       decks: ["list"],
     });
     // A developer reaches /admin and the audit log, and not curriculum.
