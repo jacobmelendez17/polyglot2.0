@@ -118,6 +118,8 @@ describe("buildAdminPermissions", () => {
       dictionary: ["list", "edit"],
       // Spec 28 Unit 2: authoring conjugation forms (drafts); publishing is a separate command.
       conjugations: ["list", "edit"],
+      // Spec 28 Unit 4: the lessons are authored on the same terms.
+      conjugationLessons: ["list", "edit"],
       // Official decks: an Admin creates, edits and deletes; a writer only reads.
       decks: ["list", "create", "edit", "delete"],
       // The audit log is read-only, for Admin and developer.
@@ -137,6 +139,8 @@ describe("buildAdminPermissions", () => {
       dictionary: ["list", "edit"],
       // A writer authors conjugation forms too — as drafts; only an Admin publishes.
       conjugations: ["list", "edit"],
+      // ...and the lessons that teach them, on the same terms.
+      conjugationLessons: ["list", "edit"],
       decks: ["list"],
     });
     // A developer reaches /admin and the audit log, and not curriculum.

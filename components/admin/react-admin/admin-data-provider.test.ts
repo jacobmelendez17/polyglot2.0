@@ -2057,4 +2057,316 @@ describe("createAdminDataProvider", () => {
       });
     });
   });
+
+  describe("the conjugation lesson resource", () => {
+    const LESSON_KEY = "ar";
+    const LANGUAGE = "11111111-1111-4111-8111-111111111111";
+    const KEY = "22222222-2222-4222-8222-222222222222";
+    const TENSE = { code: "present_indicative", label: "Present indicative" };
+    const RESULT = {
+      key: LESSON_KEY,
+      tense: TENSE.code,
+      status: "pending" as const,
+      version: 2,
+      hasDraft: false,
+      changed: true,
+    };
+    const LIST = {
+      tense: TENSE,
+      tenses: [TENSE],
+      items: [
+        {
+          key: "ar",
+          title: "Regular -AR verbs · Present indicative",
+          coverage: "published" as const,
+        },
+        {
+          key: "er",
+          title: "Regular -ER verbs · Present indicative",
+          coverage: "missing" as const,
+        },
+      ],
+    };
+    const EDITOR = {
+      key: LESSON_KEY,
+      kind: "shared" as const,
+      title: "Regular -AR verbs · Present indicative",
+      languageId: LANGUAGE,
+      languageCode: "es-MX",
+      tense: TENSE,
+      group: { code: "ar", label: "-AR" },
+      verb: null,
+      record: null,
+      content: {
+        tenseUsage: null,
+        explanation: null,
+        examples: [],
+        commonMistakes: [],
+        usageNotes: [],
+        stemChanges: null,
+        spellingChanges: null,
+        irregularEndings: null,
+        similarPatterns: null,
+      },
+      live: null,
+      readiness: { ready: false, issues: [] },
+      reference: null,
+    };
+
+    function lessonProvider(answer: unknown) {
+      const request = vi.fn<RequestFn>(async () => answer as never);
+      return {
+        request,
+        provider: createAdminDataProvider({ request: request as never }),
+      };
+    }
+
+    describe("getList('conjugationLessons')", () => {
+      it("asks for the shared lessons of one language and tense, and answers with the whole list", async () => {
+        const { provider, request } = lessonProvider(LIST);
+
+        const result = await provider.getList("conjugationLessons", {
+          pagination: { page: 1, perPage: 100 },
+          sort: { field: "key", order: "ASC" },
+          filter: {},
+          meta: { language: LANGUAGE, tense: TENSE.code },
+        });
+
+        expect(request.mock.calls[0]?.[0]).toBe(
+          `/conjugation-lessons?language=${LANGUAGE}&tense=present_indicative`,
+        );
+        // React Admin wants an id on every record; a lesson's address is its identity.
+        expect(result.data).toEqual([
+          { ...LIST.items[0], id: "ar" },
+          { ...LIST.items[1], id: "er" },
+        ]);
+        expect(result.total).toBe(2);
+        expect(result.meta).toEqual({ tense: TENSE, tenses: [TENSE] });
+      });
+
+      it("asks for no tense when none is chosen, so the server picks the first", async () => {
+        const { provider, request } = lessonProvider(LIST);
+
+        await provider.getList("conjugationLessons", {
+          pagination: { page: 1, perPage: 100 },
+          sort: { field: "key", order: "ASC" },
+          filter: {},
+          meta: { language: LANGUAGE },
+        });
+
+        expect(request.mock.calls[0]?.[0]).toBe(
+          `/conjugation-lessons?language=${LANGUAGE}`,
+        );
+      });
+
+      it("validates the answer against the contract and passes the abort signal on", async () => {
+        const { provider, request } = lessonProvider(LIST);
+        const controller = new AbortController();
+
+        await provider.getList("conjugationLessons", {
+          pagination: { page: 1, perPage: 100 },
+          sort: { field: "key", order: "ASC" },
+          filter: {},
+          meta: { language: LANGUAGE },
+          signal: controller.signal,
+        });
+
+        const schema = request.mock.calls[0]?.[1] as {
+          safeParse: (v: unknown) => { success: boolean };
+        };
+        expect(schema.safeParse(LIST).success).toBe(true);
+        expect(
+          schema.safeParse({ ...LIST, items: [{ key: "ar" }] }).success,
+        ).toBe(false);
+        expect(request.mock.calls[0]?.[2]).toEqual({
+          signal: controller.signal,
+        });
+      });
+    });
+
+    describe("getOne('conjugationLessons')", () => {
+      it("reads one lesson's editor for the language and tense in meta, and gives it the id React Admin needs", async () => {
+        const { provider, request } = lessonProvider(EDITOR);
+
+        const result = await provider.getOne("conjugationLessons", {
+          id: LESSON_KEY,
+          meta: { language: LANGUAGE, tense: TENSE.code },
+        });
+
+        expect(request.mock.calls[0]?.[0]).toBe(
+          `/conjugation-lessons/ar?language=${LANGUAGE}&tense=present_indicative`,
+        );
+        expect(result.data).toEqual({ ...EDITOR, id: "ar" });
+      });
+
+      it("asks for no tense when none is given", async () => {
+        const { provider, request } = lessonProvider(EDITOR);
+
+        await provider.getOne("conjugationLessons", {
+          id: LESSON_KEY,
+          meta: { language: LANGUAGE, tense: "" },
+        });
+
+        expect(request.mock.calls[0]?.[0]).toBe(
+          `/conjugation-lessons/ar?language=${LANGUAGE}`,
+        );
+      });
+
+      it("encodes the id so it can only ever be one path segment", async () => {
+        const { provider, request } = lessonProvider({ ...EDITOR, key: "x" });
+
+        await provider.getOne("conjugationLessons", {
+          id: "a/b?c",
+          meta: { language: LANGUAGE },
+        });
+
+        expect(request.mock.calls[0]?.[0]).toBe(
+          `/conjugation-lessons/a%2Fb%3Fc?language=${LANGUAGE}`,
+        );
+      });
+    });
+
+    describe("the five commands", () => {
+      const BASE = {
+        language: LANGUAGE,
+        tense: TENSE.code,
+        expectedVersion: 2,
+        idempotencyKey: KEY,
+      };
+      const SAVE = {
+        language: LANGUAGE,
+        tense: TENSE.code,
+        expectedVersion: null,
+        content: EDITOR.content,
+        idempotencyKey: KEY,
+      };
+
+      it("saves with a PATCH of exactly the command to the one lesson in the path", async () => {
+        const { provider, request } = lessonProvider(RESULT);
+
+        await expect(
+          provider.saveConjugationLesson(LESSON_KEY, SAVE),
+        ).resolves.toEqual(RESULT);
+
+        const [path, , options] = request.mock.calls[0] as [
+          string,
+          unknown,
+          { body: unknown; method: string },
+        ];
+        expect(path).toBe("/conjugation-lessons/ar");
+        expect(options.method).toBe("PATCH");
+        expect(options.body).toEqual(SAVE);
+        // Nothing is added: no actor, and no way to name another lesson.
+        for (const field of [
+          "actorUserId",
+          "userId",
+          "lessonKey",
+          "lessonId",
+        ]) {
+          expect(JSON.stringify(options.body)).not.toContain(field);
+        }
+      });
+
+      it.each([
+        ["publishConjugationLesson", "publish"],
+        ["archiveConjugationLesson", "archive"],
+        ["restoreConjugationLesson", "restore"],
+        ["discardConjugationLessonDraft", "discard-draft"],
+      ] as const)(
+        "%s posts exactly the command to its own endpoint",
+        async (method, segment) => {
+          const { provider, request } = lessonProvider(RESULT);
+
+          await expect(provider[method](LESSON_KEY, BASE)).resolves.toEqual(
+            RESULT,
+          );
+
+          const [path, , options] = request.mock.calls[0] as [
+            string,
+            unknown,
+            { body: unknown; method?: string },
+          ];
+          expect(path).toBe(`/conjugation-lessons/ar/${segment}`);
+          expect(options.method).toBeUndefined();
+          expect(options.body).toEqual(BASE);
+        },
+      );
+
+      it("sends an archive's reason with the command", async () => {
+        const { provider, request } = lessonProvider(RESULT);
+
+        await provider.archiveConjugationLesson(LESSON_KEY, {
+          ...BASE,
+          reason: "Needs a rewrite",
+        });
+
+        expect((request.mock.calls[0]?.[2] as { body: unknown }).body).toEqual({
+          ...BASE,
+          reason: "Needs a rewrite",
+        });
+      });
+
+      it("encodes the key so it can only ever be one path segment", async () => {
+        const { provider, request } = lessonProvider(RESULT);
+
+        await provider.publishConjugationLesson("a/b?c", BASE);
+
+        expect(request.mock.calls[0]?.[0]).toBe(
+          "/conjugation-lessons/a%2Fb%3Fc/publish",
+        );
+      });
+
+      it("validates each answer against the contract", async () => {
+        const { provider, request } = lessonProvider(RESULT);
+        await provider.saveConjugationLesson(LESSON_KEY, SAVE);
+
+        const schema = request.mock.calls[0]?.[1] as {
+          safeParse: (v: unknown) => { success: boolean };
+        };
+        expect(schema.safeParse(RESULT).success).toBe(true);
+        expect(schema.safeParse({ ...RESULT, status: "draft" }).success).toBe(
+          false,
+        );
+        expect(schema.safeParse({ key: "ar" }).success).toBe(false);
+      });
+
+      it("propagates a stale-version refusal unchanged, for the editor to explain", async () => {
+        const refusal = new AdminApiError("CONFLICT", 409, undefined, {
+          serverMessage: "This changed after you opened it.",
+        });
+        const provider = createAdminDataProvider({
+          request: (async () => {
+            throw refusal;
+          }) as never,
+        });
+
+        await expect(
+          provider.publishConjugationLesson(LESSON_KEY, BASE),
+        ).rejects.toBe(refusal);
+        await expect(
+          provider.saveConjugationLesson(LESSON_KEY, SAVE),
+        ).rejects.toBe(refusal);
+      });
+
+      it("is not reachable through React Admin's generic mutations", async () => {
+        const { provider, request } = lessonProvider({});
+
+        for (const attempt of [
+          provider.update("conjugationLessons", {
+            id: "x",
+            data: {},
+            previousData: {},
+          }),
+          provider.create("conjugationLessons", { data: {} }),
+          provider.delete("conjugationLessons", { id: "x" }),
+          provider.updateMany("conjugationLessons", { ids: ["x"], data: {} }),
+          provider.deleteMany("conjugationLessons", { ids: ["x"] }),
+          provider.getMany("conjugationLessons", { ids: ["x"] }),
+        ]) {
+          expect((await rejection(attempt)).kind).toBe("unsupported");
+        }
+        expect(request).not.toHaveBeenCalled();
+      });
+    });
+  });
 });

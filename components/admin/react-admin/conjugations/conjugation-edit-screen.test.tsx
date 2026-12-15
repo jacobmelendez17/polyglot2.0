@@ -8,6 +8,7 @@ import { AdminApiError } from "../admin-api-error";
 import { navigation } from "../test-support/next-navigation";
 import {
   HABLAR_RULES,
+  LANGUAGE_ID,
   SUBJECTS,
   VERB_ID,
   archivedEditor,
@@ -261,6 +262,7 @@ describe("ConjugationEditScreen — a verb with nothing saved", () => {
 describe("ConjugationEditScreen — a verb the regular rules decline", () => {
   const TENER = newEditor({
     verb: {
+      languageId: LANGUAGE_ID,
       languageCode: "es-MX",
       term: "tener",
       meaning: "to have",
@@ -831,6 +833,60 @@ describe("ConjugationEditScreen — loading and failing to load", () => {
     // …but the editor, whose version every command carries, is read again only on purpose.
     expect(view.reads).toHaveLength(readsBefore);
     expect(formInput("yo")).toHaveValue("hablox");
+  });
+});
+
+describe("ConjugationEditScreen — the lesson the verb needs", () => {
+  const lesson = () => screen.getByRole("region", { name: "Lesson" });
+
+  it("says nothing about a lesson until the verb has been classified", async () => {
+    renderConjugationEditor({ editor: newEditor(), role: "writer" });
+    await editorForm();
+
+    expect(screen.queryByRole("region", { name: "Lesson" })).toBeNull();
+  });
+
+  it("links a regular verb to the lesson its group shares", async () => {
+    renderConjugationEditor({ editor: pendingEditor(), role: "writer" });
+    await editorForm();
+
+    expect(
+      within(lesson()).getByText(/lesson shared by regular -AR verbs/),
+    ).toBeInTheDocument();
+    expect(
+      within(lesson()).getByRole("link", {
+        name: "Edit the regular -AR lesson",
+      }),
+    ).toHaveAttribute(
+      "href",
+      `/admin/conjugations/lessons/ar?language=${LANGUAGE_ID}&tense=present_indicative`,
+    );
+  });
+
+  it("links an irregular verb to a lesson of its own, addressed by the verb", async () => {
+    renderConjugationEditor({ editor: draftEditor(), role: "writer" });
+    await editorForm();
+
+    expect(
+      within(lesson()).getByRole("link", { name: "Edit this verb's lesson" }),
+    ).toHaveAttribute(
+      "href",
+      `/admin/conjugations/lessons/${VERB_ID}?language=${LANGUAGE_ID}&tense=present_indicative`,
+    );
+  });
+
+  it("says, instead of linking to nothing, when no regular pattern can teach the verb", async () => {
+    const odd = pendingEditor();
+    renderConjugationEditor({
+      editor: { ...odd, verb: { ...odd.verb, term: "dar de baja" } },
+      role: "writer",
+    });
+    await editorForm();
+
+    expect(
+      within(lesson()).getByText(/No regular pattern fits “dar de baja”/),
+    ).toBeInTheDocument();
+    expect(within(lesson()).queryByRole("link")).toBeNull();
   });
 });
 

@@ -7,6 +7,7 @@ import {
 } from "./conjugation-locked";
 import { ConjugationOverview } from "./conjugation-overview";
 import { ConjugationPreview } from "./conjugation-preview";
+import { ConjugationReplayLessons } from "./conjugation-replay-lessons";
 import { ConjugationVerbList } from "./conjugation-verb-list";
 
 const CONTAINER_CLASSES =
@@ -64,7 +65,10 @@ export function ConjugationSetup({ view }: { view: ConjugationSetupView }) {
           />
         </section>
 
-        <ConjugationPreview preview={view.preview} />
+        <div className="flex flex-col gap-4 lg:sticky lg:top-20">
+          <ConjugationPreview preview={view.preview} />
+          <ConjugationReplayLessons lessons={view.replayLessons} />
+        </div>
       </div>
     </div>
   );

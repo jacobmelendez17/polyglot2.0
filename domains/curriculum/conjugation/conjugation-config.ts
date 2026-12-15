@@ -28,6 +28,18 @@ export type ConjugationTense = {
   label: string;
 };
 
+/**
+ * One regular conjugation pattern: the infinitive ending that decides which
+ * set of endings a regular verb takes (spec 28 §8.1: for Spanish, -AR, -ER and
+ * -IR). Regular lessons are shared by ending group and tense.
+ */
+export type ConjugationRegularGroup = {
+  /** Stable identifier — the infinitive ending itself (`ar`). Stored in `conjugation_lessons.group_code`. */
+  code: string;
+  /** What a learner or an administrator reads (`-AR`). */
+  label: string;
+};
+
 export type ConjugationLanguageConfig = {
   languageCode: string;
   /**
@@ -44,6 +56,13 @@ export type ConjugationLanguageConfig = {
   subjects: readonly ConjugationSubject[];
   /** The tenses Grammar Practice offers, in the order they are shown. */
   tenses: readonly ConjugationTense[];
+  /** The regular conjugation patterns, in the order they are taught (spec 28 §8.1). */
+  regularGroups: readonly ConjugationRegularGroup[];
+  /**
+   * A reflexive infinitive ends with this (`lavarse`); it belongs to the group
+   * of the infinitive without it. `null` when the language has no such suffix.
+   */
+  reflexiveSuffix: string | null;
 };
 
 /** Mexican Spanish: six subjects, and deliberately no `vosotros` (spec 28 §3, §10.1). */
@@ -62,6 +81,13 @@ const SPANISH_MEXICO: ConjugationLanguageConfig = {
   // conjugations" (§5.3). The later tenses in §5.3's table are examples of
   // how unlocking works, not an approved list, so they are not configured.
   tenses: [{ code: "present_indicative", label: "Present indicative" }],
+  // Spec 28 §8.1: "the primary regular conjugation groups are -AR, -ER, -IR".
+  regularGroups: [
+    { code: "ar", label: "-AR" },
+    { code: "er", label: "-ER" },
+    { code: "ir", label: "-IR" },
+  ],
+  reflexiveSuffix: "se",
 };
 
 const CONFIGS_BY_LANGUAGE_CODE: Readonly<
@@ -91,4 +117,53 @@ export function isVerbPartOfSpeech(
   partOfSpeech: string,
 ): boolean {
   return partOfSpeech.trim().toLowerCase() === config.verbPartOfSpeech;
+}
+
+/** The regular group with this code, or `null` — so a stale or hand-edited address can never name a group the language does not have. */
+export function findRegularGroup(
+  config: ConjugationLanguageConfig,
+  groupCode: string,
+): ConjugationRegularGroup | null {
+  return config.regularGroups.find((group) => group.code === groupCode) ?? null;
+}
+
+/**
+ * The infinitive reduced to what decides its group: lower-case, Unicode
+ * normalized, an accented `-ír` ending written `-ir`, and a reflexive suffix
+ * removed (`lavarse` → `lavar`). `null` when what is left is not a single plain
+ * word ending in one of the language's groups (a phrase, a hyphenated or
+ * otherwise unusual infinitive) — such a verb has no shared lesson.
+ */
+export function baseInfinitive(
+  config: ConjugationLanguageConfig,
+  infinitive: string,
+): string | null {
+  let word = infinitive.trim().normalize("NFC").toLowerCase();
+  const endsInGroup = (value: string) =>
+    config.regularGroups.some(
+      (group) => value.length > group.code.length && value.endsWith(group.code),
+    );
+
+  word = word.replace(/ír$/u, "ir");
+  const suffix = config.reflexiveSuffix;
+  if (suffix && word.endsWith(suffix)) {
+    const stripped = word
+      .slice(0, word.length - suffix.length)
+      .replace(/ír$/u, "ir");
+    if (endsInGroup(stripped)) word = stripped;
+  }
+  if (!/^\p{L}+$/u.test(word)) return null;
+  return endsInGroup(word) ? word : null;
+}
+
+/** The regular group a verb's infinitive belongs to, or `null` when it has none (see {@link baseInfinitive}). */
+export function regularGroupOfInfinitive(
+  config: ConjugationLanguageConfig,
+  infinitive: string,
+): ConjugationRegularGroup | null {
+  const base = baseInfinitive(config, infinitive);
+  if (base === null) return null;
+  return (
+    config.regularGroups.find((group) => base.endsWith(group.code)) ?? null
+  );
 }

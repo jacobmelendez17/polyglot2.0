@@ -106,6 +106,11 @@ function resourceAccess(
     // `canPublishCurriculum`'s commands, which the screen asks for by name; they
     // are not resource actions here.
     resources.conjugations = ["list", "edit"];
+    // Grammar Practice lessons (spec 28 Unit 4): the teaching text a learner
+    // reads before the quiz, authored on the same terms as the forms — a writer
+    // saves drafts and discards unpublished edits, an Admin alone publishes,
+    // withdraws and restores.
+    resources.conjugationLessons = ["list", "edit"];
   }
   if (canPublishCurriculum(subject)) {
     // Imports (spec 19, spec 26 Unit 8) are an Admin's end to end — the history

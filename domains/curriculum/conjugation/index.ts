@@ -8,12 +8,16 @@
  * it, so nothing here pulls the database client into a browser bundle.
  */
 export {
+  baseInfinitive,
   findConjugationTense,
+  findRegularGroup,
   getConjugationConfig,
   isVerbPartOfSpeech,
+  regularGroupOfInfinitive,
 } from "./conjugation-config";
 export type {
   ConjugationLanguageConfig,
+  ConjugationRegularGroup,
   ConjugationSubject,
   ConjugationTense,
 } from "./conjugation-config";
@@ -56,10 +60,57 @@ export type {
   ConjugationEditorRecord,
   ConjugationRecordStatus,
 } from "./conjugation-editor-model";
+export {
+  CONJUGATION_LESSON_ARCHIVE_REASON_MAX,
+  CONJUGATION_LESSON_COVERAGE_STATUSES,
+  CONJUGATION_LESSON_IRREGULAR_ONLY_FIELDS,
+  CONJUGATION_LESSON_KINDS,
+  CONJUGATION_LESSON_LIMITS,
+  EMPTY_CONJUGATION_LESSON_CONTENT,
+  conjugationLessonContentSchema,
+  formatLessonKey,
+  isLessonContentEmpty,
+  lessonContentsEqual,
+  lessonFieldLabel,
+  normalizeLessonContent,
+  normalizeLessonLine,
+  normalizeLessonParagraph,
+  parseLessonKey,
+  validateLessonContent,
+} from "./lesson-content-rules";
+export type {
+  ConjugationLessonAddress,
+  ConjugationLessonContent,
+  ConjugationLessonCoverageStatus,
+  ConjugationLessonExample,
+  ConjugationLessonField,
+  ConjugationLessonIssue,
+  ConjugationLessonIssueCode,
+  ConjugationLessonKind,
+  ConjugationLessonValidationTarget,
+} from "./lesson-content-rules";
+export { buildConjugationLessonEditorModel } from "./lesson-editor-model";
+export type {
+  ConjugationLessonEditorInput,
+  ConjugationLessonEditorModel,
+  ConjugationLessonRecordStatus,
+  ConjugationLessonReference,
+} from "./lesson-editor-model";
+export {
+  breakDownConjugatedForm,
+  describeIrregularLesson,
+  describeSharedLesson,
+} from "./lesson-presentation";
+export type { ConjugationFormBreakdown } from "./lesson-presentation";
 export { isKnownIrregularVerb } from "./known-irregular-verbs";
-export { generateRegularForms } from "./regular-conjugation";
+export { generateRegularForms, getRegularEndings } from "./regular-conjugation";
 export type {
   RegularFormGenerationFailure,
   RegularFormGenerationResult,
 } from "./regular-conjugation";
 export type { PublishedConjugationSummary } from "./conjugation-content-repository";
+export type {
+  ConjugationLessonIdentity,
+  PublishedConjugationForms,
+  PublishedConjugationLesson,
+} from "./lesson-content-repository";

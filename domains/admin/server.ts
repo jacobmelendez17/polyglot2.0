@@ -12,6 +12,7 @@ export { getAuditEvents, recordAuditEvent } from "./audit-service";
 export {
   applyDictionaryFieldsToItem,
   archiveConjugation,
+  archiveConjugationLesson,
   archiveCurriculumImport,
   archiveItem,
   bulkArchiveItems,
@@ -26,8 +27,11 @@ export {
   createVocabularyGroup,
   deleteItem,
   discardConjugationDraft,
+  discardConjugationLessonDraft,
   getConjugationCoverage,
   getConjugationEditor,
+  getConjugationLessonCoverage,
+  getConjugationLessonEditor,
   getCurriculumImportStatus,
   listActiveCurriculumImports,
   listAdminUsers,
@@ -42,6 +46,7 @@ export {
   permanentlyDeleteCurriculumImport,
   previewVocabularyImport,
   publishConjugation,
+  publishConjugationLesson,
   publishImportedDraftChanges,
   publishItem,
   reorderItems,
@@ -50,9 +55,11 @@ export {
   resetOwnAccountProgress,
   resolveCurriculumImportRow,
   restoreConjugation,
+  restoreConjugationLesson,
   reviseCurriculumImportRow,
   retryCurriculumImport,
   saveConjugation,
+  saveConjugationLesson,
   unarchiveCurriculumImport,
   updateItem,
   updateLevel,
@@ -67,6 +74,10 @@ export type {
   ConjugationCommandResult,
   ConjugationCoveragePage,
 } from "./conjugation-content-service";
+export type {
+  ConjugationLessonCommandResult,
+  ConjugationLessonCoveragePage,
+} from "./conjugation-lesson-service";
 export type { CurriculumImportsPage } from "./curriculum-import-types";
 export type { ConfirmCurriculumImportResult } from "./curriculum-import-service";
 export type {

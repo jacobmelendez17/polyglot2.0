@@ -130,13 +130,19 @@ describe("buildAdminConjugationEditor", () => {
     ]);
     expect(Object.keys(built.verb).sort()).toEqual([
       "languageCode",
+      "languageId",
       "levelNumber",
       "meaning",
       "status",
       "term",
     ]);
-    // The language's id is not part of what the editor shows.
-    expect(JSON.stringify(built)).not.toContain("lang-1");
+    // The verb's language id is part of the verb — the editor links to the verb's
+    // lesson, which is addressed by it — and is the *only* place it appears: no
+    // other part of the model carries it.
+    expect(built.verb.languageId).toBe("lang-1");
+    expect(JSON.stringify({ ...built, verb: undefined })).not.toContain(
+      "lang-1",
+    );
   });
 
   it("carries the suggestion when the rules have one, and the reason in words when they decline", () => {

@@ -15,6 +15,7 @@ import { drizzle } from "drizzle-orm/neon-serverless";
 import * as schema from "@/db/schema";
 import {
   acceptedAnswers,
+  conjugationLessons,
   curriculumItemDrafts,
   deckItems,
   grammarItems,
@@ -23,6 +24,7 @@ import {
   learningItems,
   levels,
   reviewEvents,
+  userConjugationLessonCompletions,
   userConjugationProgress,
   userItemProgress,
   userNotes,
@@ -172,7 +174,7 @@ async function main(): Promise<void> {
       );
     }
     console.log(
-      "\nWould also delete what references them: progress, notes, synonyms, review history, deck membership, dictionary mappings, conjugation content.",
+      "\nWould also delete what references them: progress, notes, synonyms, review history, deck membership, dictionary mappings, conjugation content (irregular lessons included).",
     );
     console.log(
       "Kept: published/pending items, other levels, vocabulary groups, the level, example sentences.",
@@ -224,6 +226,30 @@ async function main(): Promise<void> {
       await tx
         .delete(userConjugationProgress)
         .where(inArray(userConjugationProgress.learningItemId, itemIds));
+      // An irregular verb's own lesson (spec 28 Unit 4) references its
+      // conjugation with RESTRICT, and a learner's completion references the
+      // lesson the same way: completions first, then the lessons. Shared
+      // lessons belong to a language, tense and ending, not to any item, so
+      // they are left alone.
+      const conjugationsOfItems = tx
+        .select({ id: verbConjugations.id })
+        .from(verbConjugations)
+        .where(inArray(verbConjugations.learningItemId, itemIds));
+      const lessonsOfConjugations = tx
+        .select({ id: conjugationLessons.id })
+        .from(conjugationLessons)
+        .where(inArray(conjugationLessons.conjugationId, conjugationsOfItems));
+      await tx
+        .delete(userConjugationLessonCompletions)
+        .where(
+          inArray(
+            userConjugationLessonCompletions.lessonId,
+            lessonsOfConjugations,
+          ),
+        );
+      await tx
+        .delete(conjugationLessons)
+        .where(inArray(conjugationLessons.conjugationId, conjugationsOfItems));
       // A conjugation owns its forms and its unpublished draft (both cascade).
       await tx
         .delete(verbConjugations)

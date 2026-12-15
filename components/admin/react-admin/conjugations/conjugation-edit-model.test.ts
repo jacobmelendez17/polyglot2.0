@@ -17,6 +17,7 @@ import {
 import {
   HABLAR_RULES,
   SUBJECTS,
+  LANGUAGE_ID,
   archivedEditor,
   draftEditor,
   formsOf,
@@ -46,6 +47,7 @@ const withRow = (
 });
 const TENER = newEditor({
   verb: {
+    languageId: LANGUAGE_ID,
     languageCode: "es-MX",
     term: "tener",
     meaning: "to have",

@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { getConjugationConfig } from "@/domains/curriculum/conjugation";
+import {
+  getConjugationConfig,
+  type ConjugationLessonIdentity,
+} from "@/domains/curriculum/conjugation";
 import type {
   ConjugationSetupParams,
   ConjugationSetupView,
@@ -39,6 +42,28 @@ const VERBS: readonly (readonly [string, SrsStage | null])[] = [
   ["caminar", "familiar_1"],
   ["escribir", "beginner_2"],
   ["correr", null],
+];
+
+const sharedLesson = (groupCode: string): ConjugationLessonIdentity => ({
+  lessonId: `lesson-shared-${groupCode}`,
+  kind: "shared",
+  tenseCode: PRESENT,
+  groupCode,
+  learningItemId: null,
+});
+
+/** Every lesson these verbs need, published; beber is irregular and has its own. */
+const PUBLISHED_LESSONS: ConjugationLessonIdentity[] = [
+  sharedLesson("ar"),
+  sharedLesson("er"),
+  sharedLesson("ir"),
+  {
+    lessonId: "lesson-irregular-beber",
+    kind: "irregular",
+    tenseCode: PRESENT,
+    groupCode: null,
+    learningItemId: id(4),
+  },
 ];
 
 function view(
@@ -87,6 +112,7 @@ function view(
         nextReviewAt: null,
       },
     ],
+    lessons: { published: PUBLISHED_LESSONS, completed: [] },
     params: { ...DEFAULT_PARAMS, ...params },
     ...overrides,
   });
@@ -391,7 +417,7 @@ describe("ConjugationSetup — Specific mode", () => {
     const preview = screen.getByRole("region", { name: "Session preview" });
     expect(
       within(preview).getByText(
-        "Practice 1 new conjugation and 1 review from 2 verbs.",
+        /^Practice 1 new conjugation and 1 review from 2 verbs\./,
       ),
     ).toBeInTheDocument();
   });
@@ -439,25 +465,107 @@ describe("ConjugationSetup — controls", () => {
 });
 
 describe("ConjugationSetup — session preview", () => {
-  it("states what the session would contain and disables Start with the reason", () => {
+  it("states what the session would contain and links Start to the session when a lesson is ahead", () => {
     renderSetup({ mode: "mixed" });
 
     const preview = screen.getByRole("region", { name: "Session preview" });
     expect(
       within(preview).getByText(
-        "Practice 1 new conjugation and 1 review from 2 verbs.",
+        "Practice 1 new conjugation and 1 review from 2 verbs. You'll begin with a short lesson that ends with a quiz.",
       ),
     ).toBeInTheDocument();
+    const start = within(preview).getByRole("link", { name: "Start session" });
+    expect(start).toHaveAttribute(
+      "href",
+      "/practice/conjugation/session?mode=mixed",
+    );
+    expect(
+      within(preview).queryByRole("button", { name: "Start session" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("disables Start with the reason once every lesson is done", () => {
+    renderSetup(
+      { mode: "mixed" },
+      {
+        lessons: {
+          published: PUBLISHED_LESSONS,
+          completed: [sharedLesson("ar")],
+        },
+      },
+    );
+
+    const preview = screen.getByRole("region", { name: "Session preview" });
     const start = within(preview).getByRole("button", {
       name: "Start session",
     });
     expect(start).toBeDisabled();
     expect(
-      within(preview).getByText("Practice sessions aren't available yet."),
+      within(preview).getByText(
+        "You've finished the lessons for these conjugations. Practice sessions aren't available yet.",
+      ),
     ).toBeInTheDocument();
     expect(start).toHaveAttribute(
       "aria-describedby",
       "conjugation-start-reason",
+    );
+    expect(
+      within(preview).queryByRole("link", { name: "Start session" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("disables Start for a pool with nothing to start, such as reviews", () => {
+    renderSetup({ mode: "review" });
+
+    const preview = screen.getByRole("region", { name: "Session preview" });
+    expect(
+      within(preview).getByRole("button", { name: "Start session" }),
+    ).toBeDisabled();
+    expect(
+      within(preview).getByText("Practice sessions aren't available yet."),
+    ).toBeInTheDocument();
+  });
+
+  it("tells a new item's lesson apart in the verb list", () => {
+    renderSetup(
+      {},
+      {
+        lessons: {
+          published: PUBLISHED_LESSONS,
+          completed: [sharedLesson("er")],
+        },
+      },
+    );
+
+    expect(within(row("hablar")).getByText("Lesson first")).toBeInTheDocument();
+    // Comer is a review (in the progression): its lesson is not its story.
+    expect(within(row("comer")).queryByText(/^Lesson/)).not.toBeInTheDocument();
+  });
+
+  it("lists completed lessons to read again, and nothing when there are none", () => {
+    const { unmount } = renderSetup();
+    expect(
+      screen.queryByRole("region", { name: "Your lessons" }),
+    ).not.toBeInTheDocument();
+    unmount();
+
+    renderSetup(
+      {},
+      {
+        lessons: {
+          published: PUBLISHED_LESSONS,
+          completed: [sharedLesson("ar")],
+        },
+      },
+    );
+    const lessons = screen.getByRole("region", { name: "Your lessons" });
+    expect(
+      within(lessons).getByRole("link", {
+        name: "Regular -AR verbs · Present indicative",
+      }),
+    ).toHaveAttribute(
+      "href",
+      "/practice/conjugation/lessons/ar?tense=present_indicative",
     );
   });
 

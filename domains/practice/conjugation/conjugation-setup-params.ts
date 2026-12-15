@@ -1,5 +1,7 @@
 import {
+  CONJUGATION_LESSON_HREF,
   CONJUGATION_MAX_SELECTED_VERBS,
+  CONJUGATION_SESSION_HREF,
   CONJUGATION_SETUP_HREF,
   DEFAULT_CONJUGATION_MODE,
 } from "./conjugation-config";
@@ -81,6 +83,30 @@ export function parseConjugationSetupParams(
 export function buildConjugationSetupHref(
   params: ConjugationSetupParams,
 ): string {
+  return withParams(CONJUGATION_SETUP_HREF, params);
+}
+
+/**
+ * The session's URL for the same filters. It carries exactly what the setup
+ * page's URL does, and it is read back by the same parser, so what the learner
+ * chose is what the session is built from — rebuilt on the server from the
+ * learner's own data, never from anything in this URL beyond the choice itself.
+ */
+export function buildConjugationSessionHref(
+  params: ConjugationSetupParams,
+): string {
+  return withParams(CONJUGATION_SESSION_HREF, params);
+}
+
+/** Where a completed lesson is read again. `key` is the regular group or the verb's id; the tense travels beside it. */
+export function buildConjugationLessonHref(
+  key: string,
+  tenseCode: string,
+): string {
+  return `${CONJUGATION_LESSON_HREF}/${encodeURIComponent(key)}?${new URLSearchParams({ tense: tenseCode })}`;
+}
+
+function withParams(path: string, params: ConjugationSetupParams): string {
   const query = new URLSearchParams();
   if (params.mode !== DEFAULT_CONJUGATION_MODE) query.set("mode", params.mode);
   if (params.tense !== ALL_TENSES) query.set("tense", params.tense);
@@ -89,7 +115,5 @@ export function buildConjugationSetupHref(
     for (const verbId of params.verbIds) query.append("verb", verbId);
   }
   const queryString = query.toString();
-  return queryString
-    ? `${CONJUGATION_SETUP_HREF}?${queryString}`
-    : CONJUGATION_SETUP_HREF;
+  return queryString ? `${path}?${queryString}` : path;
 }

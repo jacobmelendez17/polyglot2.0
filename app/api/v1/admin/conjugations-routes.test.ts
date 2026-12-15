@@ -383,6 +383,7 @@ describe("GET /api/v1/admin/conjugations/[learningItemId]", () => {
     const { data } = await (await read()).json();
     expect(data.id).toBe(VERB);
     expect(data.verb).toEqual({
+      languageId: LANGUAGE,
       languageCode: "es-MX",
       term: "hablar",
       meaning: "to speak",

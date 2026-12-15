@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildConjugationLessonHref,
+  buildConjugationSessionHref,
   buildConjugationSetupHref,
   parseConjugationSetupParams,
 } from "./conjugation-setup-params";
@@ -143,5 +145,69 @@ describe("buildConjugationSetupHref", () => {
         verb: search.getAll("verb"),
       }),
     ).toEqual(params);
+  });
+});
+
+describe("buildConjugationSessionHref", () => {
+  it("is the session route, bare for the defaults", () => {
+    expect(buildConjugationSessionHref(DEFAULTS)).toBe(
+      "/practice/conjugation/session",
+    );
+  });
+
+  it("carries exactly what the setup address carries, so the session is built from the same choice", () => {
+    const params: ConjugationSetupParams = {
+      mode: "specific",
+      tense: "present_indicative",
+      type: "irregular",
+      verbIds: [ID_A, ID_B],
+    };
+
+    const session = buildConjugationSessionHref(params);
+    const setup = buildConjugationSetupHref(params);
+
+    expect(session.split("?")[0]).toBe("/practice/conjugation/session");
+    expect(session.split("?")[1]).toBe(setup.split("?")[1]);
+  });
+
+  it("round-trips through the parser, like the setup address", () => {
+    const params: ConjugationSetupParams = {
+      mode: "mixed",
+      tense: "present_indicative",
+      type: "regular",
+      verbIds: [],
+    };
+    const search = new URLSearchParams(
+      buildConjugationSessionHref(params).split("?")[1],
+    );
+
+    expect(
+      parseConjugationSetupParams({
+        mode: search.get("mode") ?? undefined,
+        tense: search.get("tense") ?? undefined,
+        type: search.get("type") ?? undefined,
+        verb: search.getAll("verb"),
+      }),
+    ).toEqual(params);
+  });
+});
+
+describe("buildConjugationLessonHref", () => {
+  it("addresses a shared lesson by its ending, with the tense beside it", () => {
+    expect(buildConjugationLessonHref("ar", "present_indicative")).toBe(
+      "/practice/conjugation/lessons/ar?tense=present_indicative",
+    );
+  });
+
+  it("addresses a verb's own lesson by the verb", () => {
+    expect(buildConjugationLessonHref(ID_A, "present_indicative")).toBe(
+      `/practice/conjugation/lessons/${ID_A}?tense=present_indicative`,
+    );
+  });
+
+  it("encodes what it is given, so a key can never change the path or add a parameter", () => {
+    expect(buildConjugationLessonHref("a/b?c=d", "x&y=z")).toBe(
+      "/practice/conjugation/lessons/a%2Fb%3Fc%3Dd?tense=x%26y%3Dz",
+    );
   });
 });

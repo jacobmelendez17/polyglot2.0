@@ -225,6 +225,39 @@ export {
   buildAdminConjugationPage,
 } from "./admin-conjugation-views";
 export {
+  CONJUGATION_LESSON_RECORD_STATUSES,
+  adminConjugationLessonArchiveRequestSchema,
+  adminConjugationLessonCommandResultSchema,
+  adminConjugationLessonDiscardDraftRequestSchema,
+  adminConjugationLessonEditorQuerySchema,
+  adminConjugationLessonEditorSchema,
+  adminConjugationLessonListQuerySchema,
+  adminConjugationLessonListSchema,
+  adminConjugationLessonPathSchema,
+  adminConjugationLessonPublishRequestSchema,
+  adminConjugationLessonRestoreRequestSchema,
+  adminConjugationLessonRowSchema,
+  adminConjugationLessonSaveRequestSchema,
+} from "./admin-conjugation-lesson-contract";
+export type {
+  AdminConjugationLessonArchiveRequest,
+  AdminConjugationLessonCommandResult,
+  AdminConjugationLessonDiscardDraftRequest,
+  AdminConjugationLessonEditor,
+  AdminConjugationLessonEditorQuery,
+  AdminConjugationLessonList,
+  AdminConjugationLessonListQuery,
+  AdminConjugationLessonPublishRequest,
+  AdminConjugationLessonRestoreRequest,
+  AdminConjugationLessonRow,
+  AdminConjugationLessonSaveRequest,
+} from "./admin-conjugation-lesson-contract";
+export {
+  buildAdminConjugationLessonCommandResult,
+  buildAdminConjugationLessonEditor,
+  buildAdminConjugationLessonList,
+} from "./admin-conjugation-lesson-views";
+export {
   buildAdminCurriculumPage,
   buildAdminDeckList,
   buildAdminDictionaryPage,

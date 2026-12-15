@@ -96,6 +96,7 @@ describe("resolveConjugationItemState", () => {
     resolveConjugationItemState({
       isVerbEligible: true,
       hasContent: true,
+      lesson: "needed",
       progress: null,
       now: NOW,
       ...overrides,
@@ -115,8 +116,41 @@ describe("resolveConjugationItemState", () => {
     expect(resolve({ hasContent: false })).toBe("unavailable");
   });
 
-  it("is new for an eligible verb with content and no progress", () => {
+  it("is new for an eligible verb with content and no progress, whether its lesson is ahead or done", () => {
     expect(resolve({})).toBe("new");
+    expect(resolve({ lesson: "needed" })).toBe("new");
+    expect(resolve({ lesson: "done" })).toBe("new");
+  });
+
+  it("is unavailable, not new, when no lesson can teach it", () => {
+    expect(resolve({ lesson: "not_ready" })).toBe("unavailable");
+  });
+
+  it("never lets a missing lesson hold back an item already in the progression", () => {
+    // The learner has been past the gate; withdrawing or lacking the lesson
+    // must not take reviews or a mastered item away from them.
+    expect(
+      resolve({
+        lesson: "not_ready",
+        progress: { stage: "stage_1", nextReviewAt: PAST },
+      }),
+    ).toBe("reviewable");
+    expect(
+      resolve({
+        lesson: "not_ready",
+        progress: { stage: "stage_3", nextReviewAt: FUTURE },
+      }),
+    ).toBe("scheduled");
+    expect(
+      resolve({
+        lesson: "not_ready",
+        progress: { stage: "mastered", nextReviewAt: null },
+      }),
+    ).toBe("mastered");
+  });
+
+  it("is locked before anything else, whatever its lesson", () => {
+    expect(resolve({ isVerbEligible: false, lesson: "done" })).toBe("locked");
   });
 
   it("is reviewable once the review time has passed", () => {

@@ -40,6 +40,11 @@ function ConjugationItemLine({ item }: { item: ConjugationItemView }) {
           Next review {item.nextReviewLabel}
         </span>
       ) : null}
+      {item.lesson ? (
+        <span className="text-xs text-foreground">
+          {item.lesson === "needed" ? "Lesson first" : "Lesson done"}
+        </span>
+      ) : null}
     </li>
   );
 }

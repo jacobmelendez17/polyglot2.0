@@ -60,6 +60,19 @@ export type ConjugationItemState =
   /** Completed all three stages. */
   | "mastered";
 
+/**
+ * Where a learner stands with the lesson an item needs before its first
+ * practice (spec 28 §8): the shared lesson for a regular pattern, or the verb's
+ * own lesson for an irregular one.
+ */
+export type ConjugationLessonStanding =
+  /** A published lesson the learner has not completed yet. */
+  | "needed"
+  /** The learner has completed it. It stays done even if the lesson is later withdrawn: they were taught it. */
+  | "done"
+  /** No published lesson teaches this item (none written, not published, or withdrawn), and the learner has not completed one. */
+  | "not_ready";
+
 /** One published verb in a learner's unlocked levels, with how far they have taken it in core vocabulary SRS. */
 export type ConjugationVerbCandidate = {
   learningItemId: string;
@@ -113,6 +126,12 @@ export type ConjugationItemView = {
   classification: ConjugationClassification | null;
   /** "in 3 days" — only for a scheduled item. */
   nextReviewLabel: string | null;
+  /**
+   * For a new item only: whether its lesson is still ahead (`needed`) or done.
+   * `null` for every other state — an item already in the progression, or one
+   * that cannot be started, has no lesson standing worth showing.
+   */
+  lesson: "needed" | "done" | null;
 };
 
 export type ConjugationVerbRowView = {
@@ -171,12 +190,27 @@ export type ConjugationSessionPreviewView = {
   verbCount: number;
   /** One plain sentence: what the session would contain, or why there is nothing to practice. */
   summary: string;
+  /** How many lessons the session would begin with: one per pattern or irregular verb among its new items that the learner has not taken yet. */
+  lessonCount: number;
   /**
-   * Why Start is disabled. Always set for now: the session runner is a later
-   * unit of spec 28, so there is no route to start. When it ships this becomes
-   * a destination, and a reason only when there is nothing to practice.
+   * Where Start goes, or `null` when there is nothing to start. Today a
+   * session is its lessons: practice exercises are a later unit of spec 28, so
+   * only a session with a lesson ahead can start. Exactly one of this and
+   * `startUnavailableReason` is set.
    */
-  startUnavailableReason: string;
+  startHref: string | null;
+  /** Why Start is disabled; `null` when `startHref` is set. */
+  startUnavailableReason: string | null;
+};
+
+/** A lesson the learner has completed and may read again (spec 28 §8: lessons "can be revisited"). */
+export type ConjugationReplayLessonView = {
+  /** The lesson's address in a URL: the regular group, or the verb's id. */
+  key: string;
+  tenseCode: string;
+  /** "Regular -AR verbs · Present indicative". */
+  title: string;
+  href: string;
 };
 
 export type ConjugationReadyView = {
@@ -194,6 +228,8 @@ export type ConjugationReadyView = {
   /** How many verbs the learner can see before filters. Distinguishes "no verbs" from "no verbs match". */
   unfilteredVerbCount: number;
   preview: ConjugationSessionPreviewView;
+  /** Lessons the learner has completed and that are still published, to read again. Never filtered. */
+  replayLessons: ConjugationReplayLessonView[];
 };
 
 export type ConjugationSetupView =

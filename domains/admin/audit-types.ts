@@ -100,6 +100,14 @@ export const ADMIN_AUDIT_ACTIONS = [
   "CONJUGATION_ARCHIVED",
   "CONJUGATION_RESTORED",
   "CONJUGATION_DRAFT_DISCARDED",
+  // Spec 28 — Grammar Practice conjugation lessons (§16.3): the same five
+  // events for the teaching content a learner reads before the quiz, recorded
+  // in the same transaction as the change they describe.
+  "CONJUGATION_LESSON_SAVED",
+  "CONJUGATION_LESSON_PUBLISHED",
+  "CONJUGATION_LESSON_ARCHIVED",
+  "CONJUGATION_LESSON_RESTORED",
+  "CONJUGATION_LESSON_DRAFT_DISCARDED",
 ] as const;
 
 export type AdminAuditAction = (typeof ADMIN_AUDIT_ACTIONS)[number];

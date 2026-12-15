@@ -27,6 +27,7 @@ describe("AdminSidebarNav", () => {
       ["Imports", "/admin/curriculum/imports"],
       ["Dictionary", "/admin/dictionary"],
       ["Conjugations", "/admin/conjugations"],
+      ["Conjugation lessons", "/admin/conjugations/lessons"],
       ["Decks", "/admin/decks"],
       ["Logs", "/admin/logs"],
       ["Sandbox", "/admin/sandbox"],
@@ -47,6 +48,7 @@ describe("AdminSidebarNav", () => {
       "Groups",
       "Dictionary",
       "Conjugations",
+      "Conjugation lessons",
     ]) {
       expect(screen.queryByRole("link", { name })).not.toBeInTheDocument();
     }
@@ -65,6 +67,7 @@ describe("AdminSidebarNav", () => {
       "Review",
       "Dictionary",
       "Conjugations",
+      "Conjugation lessons",
       "Decks",
     ]) {
       expect(screen.getByRole("link", { name })).toBeInTheDocument();
@@ -87,6 +90,7 @@ describe("AdminSidebarNav", () => {
       "Imports",
       "Dictionary",
       "Conjugations",
+      "Conjugation lessons",
       "Decks",
       "Logs",
       "Sandbox",
@@ -126,6 +130,8 @@ describe("AdminSidebarNav", () => {
       "Conjugations",
       "/admin/conjugations/00000000-0000-4000-8000-000000000001",
     ],
+    ["Conjugation lessons", "/admin/conjugations/lessons"],
+    ["Conjugation lessons", "/admin/conjugations/lessons/ar"],
     ["Decks", "/admin/decks/00000000-0000-4000-8000-000000000001"],
     ["Users", "/admin/users"],
   ])("marks %s current on its page", (name, path) => {

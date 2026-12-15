@@ -14,6 +14,9 @@ import {
   ADMIN_OVERVIEW_RECORD_ID,
   adminConjugationCommandResultSchema,
   adminConjugationEditorSchema,
+  adminConjugationLessonCommandResultSchema,
+  adminConjugationLessonEditorSchema,
+  adminConjugationLessonListSchema,
   adminConjugationPageSchema,
   adminCurriculumBulkArchiveResultSchema,
   adminCurriculumBulkMoveResultSchema,
@@ -38,6 +41,12 @@ import {
   type AdminConjugationArchiveRequest,
   type AdminConjugationCommandResult,
   type AdminConjugationDiscardDraftRequest,
+  type AdminConjugationLessonArchiveRequest,
+  type AdminConjugationLessonCommandResult,
+  type AdminConjugationLessonDiscardDraftRequest,
+  type AdminConjugationLessonPublishRequest,
+  type AdminConjugationLessonRestoreRequest,
+  type AdminConjugationLessonSaveRequest,
   type AdminConjugationPublishRequest,
   type AdminConjugationRestoreRequest,
   type AdminConjugationSaveRequest,
@@ -198,6 +207,39 @@ export type AdminDataProvider = DataProvider & {
     learningItemId: string,
     input: AdminConjugationDiscardDraftRequest,
   ) => Promise<AdminConjugationCommandResult>;
+  /**
+   * Saves one Grammar Practice lesson's content for a tense (a writer or an
+   * Admin): a whole snapshot, like a conjugation's. `lessonKey` is the regular
+   * group (`ar`) of a shared lesson or the verb's id for that verb's own lesson;
+   * the language is in the body, and nothing in it can name another lesson. A
+   * live lesson keeps what learners read until an Admin publishes the draft this
+   * creates. `expectedVersion` is `null` when creating, and otherwise what the
+   * editor last saw — a stale one is a conflict.
+   */
+  saveConjugationLesson: (
+    lessonKey: string,
+    input: AdminConjugationLessonSaveRequest,
+  ) => Promise<AdminConjugationLessonCommandResult>;
+  /** Publishes a pending lesson, or applies the open draft of a live one (Admin only). */
+  publishConjugationLesson: (
+    lessonKey: string,
+    input: AdminConjugationLessonPublishRequest,
+  ) => Promise<AdminConjugationLessonCommandResult>;
+  /** Withdraws a lesson from learners, discarding any open draft (Admin only). It can be restored. */
+  archiveConjugationLesson: (
+    lessonKey: string,
+    input: AdminConjugationLessonArchiveRequest,
+  ) => Promise<AdminConjugationLessonCommandResult>;
+  /** Brings an archived lesson back as *pending* — never straight to published (Admin only). */
+  restoreConjugationLesson: (
+    lessonKey: string,
+    input: AdminConjugationLessonRestoreRequest,
+  ) => Promise<AdminConjugationLessonCommandResult>;
+  /** Throws away a live lesson's unpublished edit (a writer or an Admin). What learners read is untouched. */
+  discardConjugationLessonDraft: (
+    lessonKey: string,
+    input: AdminConjugationLessonDiscardDraftRequest,
+  ) => Promise<AdminConjugationLessonCommandResult>;
 };
 
 /** A cursor page, as React Admin's *partial pagination*: no total, and the server's cursors passed through untouched. */
@@ -283,6 +325,28 @@ export function createAdminDataProvider({
           { signal: params.signal },
         );
         return { data };
+      }
+      if (resource === "conjugationLessons") {
+        // One lesson's editor for one tense. The lesson is the id (a regular
+        // group, or a verb's id); the language and the tense ride in `meta` —
+        // they are part of what is being read, not an identity. Without a tense
+        // the server picks the language's first. React Admin wants an `id` on
+        // every record, and the lesson's address is exactly that.
+        const query = new URLSearchParams({
+          language: String(params.meta?.language ?? ""),
+        });
+        if (
+          typeof params.meta?.tense === "string" &&
+          params.meta.tense !== ""
+        ) {
+          query.set("tense", params.meta.tense);
+        }
+        const data = await request(
+          `/conjugation-lessons/${encodeURIComponent(String(params.id))}?${query}`,
+          adminConjugationLessonEditorSchema,
+          { signal: params.signal },
+        );
+        return { data: { ...data, id: data.key } };
       }
       return unsupported(resource, "getOne");
     },
@@ -370,6 +434,34 @@ export function createAdminDataProvider({
             tenses: page.tenses,
             subjectCount: page.subjectCount,
           },
+        };
+      }
+      if (resource === "conjugationLessons") {
+        // The shared lessons of one language and tense. A language has a
+        // handful of regular groups, so the answer is the whole list, not a
+        // page: its length is its total. The tense the list is about and the
+        // tenses to choose from ride along in `meta`.
+        const query = new URLSearchParams({
+          language: String(params.meta?.language ?? ""),
+        });
+        if (
+          typeof params.meta?.tense === "string" &&
+          params.meta.tense !== ""
+        ) {
+          query.set("tense", params.meta.tense);
+        }
+        const list = await request(
+          `/conjugation-lessons?${query}`,
+          adminConjugationLessonListSchema,
+          { signal: params.signal },
+        );
+        return {
+          data: list.items.map((row) => ({
+            ...row,
+            id: row.key,
+          })) as GetListResult["data"],
+          total: list.items.length,
+          meta: { tense: list.tense, tenses: list.tenses },
         };
       }
       if (resource === "decks") {
@@ -546,6 +638,48 @@ export function createAdminDataProvider({
       return request(
         `/conjugations/${encodeURIComponent(learningItemId)}/discard-draft`,
         adminConjugationCommandResultSchema,
+        { body: input },
+      );
+    },
+
+    saveConjugationLesson(lessonKey, input) {
+      // The body is exactly the command: the language, the tense, the version
+      // and the content. No actor, and no other lesson to name.
+      return request(
+        `/conjugation-lessons/${encodeURIComponent(lessonKey)}`,
+        adminConjugationLessonCommandResultSchema,
+        { body: input, method: "PATCH" },
+      );
+    },
+
+    publishConjugationLesson(lessonKey, input) {
+      return request(
+        `/conjugation-lessons/${encodeURIComponent(lessonKey)}/publish`,
+        adminConjugationLessonCommandResultSchema,
+        { body: input },
+      );
+    },
+
+    archiveConjugationLesson(lessonKey, input) {
+      return request(
+        `/conjugation-lessons/${encodeURIComponent(lessonKey)}/archive`,
+        adminConjugationLessonCommandResultSchema,
+        { body: input },
+      );
+    },
+
+    restoreConjugationLesson(lessonKey, input) {
+      return request(
+        `/conjugation-lessons/${encodeURIComponent(lessonKey)}/restore`,
+        adminConjugationLessonCommandResultSchema,
+        { body: input },
+      );
+    },
+
+    discardConjugationLessonDraft(lessonKey, input) {
+      return request(
+        `/conjugation-lessons/${encodeURIComponent(lessonKey)}/discard-draft`,
+        adminConjugationLessonCommandResultSchema,
         { body: input },
       );
     },

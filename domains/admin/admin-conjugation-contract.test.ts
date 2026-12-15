@@ -321,6 +321,7 @@ describe("the answers", () => {
     const editor = {
       id: ID,
       verb: {
+        languageId: "lang-1",
         languageCode: "es-MX",
         term: "hablar",
         meaning: "to speak",

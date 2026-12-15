@@ -1,7 +1,12 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 
-import { userConjugationProgress, userItemProgress } from "@/db/schema";
+import {
+  conjugationLessons,
+  userConjugationLessonCompletions,
+  userConjugationProgress,
+  userItemProgress,
+} from "@/db/schema";
 import {
   withTestTransaction,
   type TestTx,
@@ -14,11 +19,14 @@ import {
 } from "./conjugation-service";
 import {
   createConjugation,
+  createIrregularLesson,
   createLearnedVerb,
   createLearner,
   createLevel,
+  createSharedLesson,
   createUnsupportedLanguage,
   ensureSpanish,
+  recordLessonCompletion,
   setConjugationProgress,
 } from "./conjugation-test-fixtures";
 import type {
@@ -232,6 +240,12 @@ describe("getConjugationSetup", () => {
           classification,
         });
       }
+      // `hablar` is new, so it is practiced after the shared -AR lesson; the
+      // other three are already in the progression or mastered and need none.
+      await createSharedLesson(tx, {
+        languageId: learner.languageId,
+        groupCode: "ar",
+      });
       const progress = (
         learningItemId: string,
         stage: "stage_1" | "stage_2" | "mastered",
@@ -268,8 +282,9 @@ describe("getConjugationSetup", () => {
         lockedCount: 1,
       });
       expect(view.preview.summary).toBe(
-        "Practice 1 new conjugation and 1 review from 2 verbs.",
+        "Practice 1 new conjugation and 1 review from 2 verbs. You'll begin with a short lesson that ends with a quiz.",
       );
+      expect(view.preview.lessonCount).toBe(1);
       expect(
         view.verbs.find((v) => v.infinitive === "tener")?.items[0]
           ?.classification,
@@ -333,14 +348,19 @@ describe("getConjugationSetup", () => {
       const learner = await spanishLearner(tx);
       for (let n = 1; n <= 6; n++)
         await learner.learnVerb(`filler-${n}`, "familiar_1");
-      const ok = await learner.learnVerb("ok", "familiar_1");
-      const locked = await learner.learnVerb("locked", "beginner_2");
+      const ok = await learner.learnVerb("hablar", "familiar_1");
+      const locked = await learner.learnVerb("comer", "beginner_2");
       for (const learningItemId of [ok, locked]) {
         await createConjugation(tx, {
           languageId: learner.languageId,
           learningItemId,
         });
       }
+      // The lesson the ticked verb is practiced after (spec 28 §8).
+      await createSharedLesson(tx, {
+        languageId: learner.languageId,
+        groupCode: "ar",
+      });
 
       const view = ready(
         await setup(tx, learner, { mode: "specific", verbIds: [ok, locked] }),
@@ -348,7 +368,7 @@ describe("getConjugationSetup", () => {
 
       expect(
         view.verbs.filter((v) => v.isSelected).map((v) => v.infinitive),
-      ).toEqual(["ok"]);
+      ).toEqual(["hablar"]);
       expect(view.preview.totalCount).toBe(1);
     });
   });
@@ -428,6 +448,290 @@ describe("getConjugationSetup", () => {
       await getConjugationFeatureState(tx, { ...learner, includeNsfw: false });
 
       expect(await snapshot()).toEqual(before);
+    });
+  });
+});
+
+describe("getConjugationSetup — lessons come before first practice (spec 28 §8)", () => {
+  /** Seven qualifying verbs unlock the page; the extra verbs are the ones under test. */
+  async function unlockedLearner(tx: TestTx, fillers = 7) {
+    const learner = await spanishLearner(tx);
+    for (let n = 1; n <= fillers; n++)
+      await learner.learnVerb(`filler-${n}`, "familiar_1");
+    const verb = async (
+      term: string,
+      options: { irregular?: boolean; stage?: "familiar_1" } = {},
+    ) => {
+      const learningItemId = await learner.learnVerb(
+        term,
+        options.stage ?? "familiar_1",
+      );
+      const conjugationId = await createConjugation(tx, {
+        languageId: learner.languageId,
+        learningItemId,
+        classification: options.irregular ? "irregular" : "regular",
+      });
+      return { learningItemId, conjugationId };
+    };
+    return { ...learner, verb };
+  }
+  const stateOf = (view: ConjugationReadyView, term: string) =>
+    view.verbs.find((v) => v.infinitive === term)?.items[0];
+
+  it("keeps a new regular verb unavailable until its ending's lesson is published, then offers it with Start", async () => {
+    await withTestTransaction(async (tx) => {
+      const learner = await unlockedLearner(tx);
+      await learner.verb("hablar");
+
+      const without = ready(await setup(tx, learner));
+      expect(stateOf(without, "hablar")?.state).toBe("unavailable");
+      expect(without.preview.lessonCount).toBe(0);
+      expect(without.preview.startHref).toBeNull();
+
+      // Written but not published: still nothing a learner may be shown.
+      const lessonId = await createSharedLesson(tx, {
+        languageId: learner.languageId,
+        groupCode: "ar",
+        status: "pending",
+      });
+      const pending = ready(await setup(tx, learner));
+      expect(stateOf(pending, "hablar")?.state).toBe("unavailable");
+
+      await tx
+        .update(conjugationLessons)
+        .set({ status: "published" })
+        .where(eq(conjugationLessons.id, lessonId));
+      const published = ready(await setup(tx, learner));
+      expect(stateOf(published, "hablar")).toMatchObject({
+        state: "new",
+        lesson: "needed",
+      });
+      expect(published.preview.lessonCount).toBe(1);
+      expect(published.preview.startHref).toBe("/practice/conjugation/session");
+    });
+  });
+
+  it("does not show a lesson's unpublished draft: a live lesson stays as it is while an edit waits", async () => {
+    await withTestTransaction(async (tx) => {
+      const learner = await unlockedLearner(tx);
+      await learner.verb("hablar");
+      await createSharedLesson(tx, {
+        languageId: learner.languageId,
+        groupCode: "ar",
+        draft: {
+          tenseUsage: "A draft nobody has published.",
+          explanation: null,
+          examples: [],
+          commonMistakes: [],
+          usageNotes: [],
+          stemChanges: null,
+          spellingChanges: null,
+          irregularEndings: null,
+          similarPatterns: null,
+        },
+      });
+
+      expect(stateOf(ready(await setup(tx, learner)), "hablar")?.state).toBe(
+        "new",
+      );
+    });
+  });
+
+  it("teaches every verb of an ending with one lesson, and leaves an ending with no lesson alone", async () => {
+    await withTestTransaction(async (tx) => {
+      const learner = await unlockedLearner(tx);
+      await learner.verb("hablar");
+      await learner.verb("caminar");
+      await learner.verb("comer");
+      await createSharedLesson(tx, {
+        languageId: learner.languageId,
+        groupCode: "ar",
+      });
+
+      const view = ready(await setup(tx, learner));
+
+      expect(stateOf(view, "hablar")?.state).toBe("new");
+      expect(stateOf(view, "caminar")?.state).toBe("new");
+      expect(stateOf(view, "comer")?.state).toBe("unavailable");
+      expect(view.preview.lessonCount).toBe(1);
+      expect(view.overview.newCount).toBe(2);
+    });
+  });
+
+  it("needs an irregular verb's own lesson, whatever lesson its ending has", async () => {
+    await withTestTransaction(async (tx) => {
+      const learner = await unlockedLearner(tx);
+      const tener = await learner.verb("tener", { irregular: true });
+      await createSharedLesson(tx, {
+        languageId: learner.languageId,
+        groupCode: "er",
+      });
+      expect(stateOf(ready(await setup(tx, learner)), "tener")?.state).toBe(
+        "unavailable",
+      );
+
+      await createIrregularLesson(tx, {
+        languageId: learner.languageId,
+        conjugationId: tener.conjugationId,
+      });
+      const view = ready(await setup(tx, learner));
+      expect(stateOf(view, "tener")).toMatchObject({
+        state: "new",
+        lesson: "needed",
+      });
+      expect(view.preview.lessonCount).toBe(1);
+    });
+  });
+
+  it("counts one lesson per pattern and per irregular verb, however many new verbs they teach", async () => {
+    await withTestTransaction(async (tx) => {
+      const learner = await unlockedLearner(tx);
+      await learner.verb("hablar");
+      await learner.verb("caminar");
+      const tener = await learner.verb("tener", { irregular: true });
+      await createSharedLesson(tx, {
+        languageId: learner.languageId,
+        groupCode: "ar",
+      });
+      await createIrregularLesson(tx, {
+        languageId: learner.languageId,
+        conjugationId: tener.conjugationId,
+      });
+
+      const view = ready(await setup(tx, learner));
+
+      expect(view.overview.newCount).toBe(3);
+      expect(view.preview.lessonCount).toBe(2);
+      expect(view.preview.summary).toBe(
+        "Practice 3 new conjugations from 3 verbs. You'll begin with 2 short lessons, each ending with a quiz.",
+      );
+    });
+  });
+
+  it("never holds back a verb already in the progression for want of a lesson", async () => {
+    await withTestTransaction(async (tx) => {
+      const learner = await unlockedLearner(tx);
+      const comer = await learner.verb("comer");
+      await setConjugationProgress(tx, {
+        userId: learner.userId,
+        languageId: learner.languageId,
+        learningItemId: comer.learningItemId,
+        stage: "stage_1",
+        nextReviewAt: new Date(Date.now() - 60_000),
+      });
+
+      // No -ER lesson exists at all.
+      const view = ready(await setup(tx, learner, { mode: "mixed" }));
+
+      expect(stateOf(view, "comer")?.state).toBe("reviewable");
+      expect(view.preview.lessonCount).toBe(0);
+    });
+  });
+
+  it("remembers a completed lesson, so its verbs stay available if the lesson is later withdrawn — and Start is not offered", async () => {
+    await withTestTransaction(async (tx) => {
+      const learner = await unlockedLearner(tx);
+      await learner.verb("hablar");
+      const lessonId = await createSharedLesson(tx, {
+        languageId: learner.languageId,
+        groupCode: "ar",
+      });
+      await recordLessonCompletion(tx, {
+        userId: learner.userId,
+        languageId: learner.languageId,
+        lessonId,
+      });
+      await tx
+        .update(conjugationLessons)
+        .set({ status: "archived" })
+        .where(eq(conjugationLessons.id, lessonId));
+
+      const view = ready(await setup(tx, learner));
+
+      expect(stateOf(view, "hablar")).toMatchObject({
+        state: "new",
+        lesson: "done",
+      });
+      expect(view.preview.lessonCount).toBe(0);
+      expect(view.preview.startHref).toBeNull();
+      expect(view.preview.startUnavailableReason).toContain(
+        "finished the lessons",
+      );
+      // Withdrawn, so there is nothing to read again.
+      expect(view.replayLessons).toEqual([]);
+    });
+  });
+
+  it("offers a completed, still-published lesson to read again, titled and linked", async () => {
+    await withTestTransaction(async (tx) => {
+      const learner = await unlockedLearner(tx);
+      await learner.verb("hablar");
+      const lessonId = await createSharedLesson(tx, {
+        languageId: learner.languageId,
+        groupCode: "ar",
+      });
+      await recordLessonCompletion(tx, {
+        userId: learner.userId,
+        languageId: learner.languageId,
+        lessonId,
+      });
+
+      const view = ready(await setup(tx, learner));
+
+      expect(view.replayLessons).toEqual([
+        {
+          key: "ar",
+          tenseCode: "present_indicative",
+          title: "Regular -AR verbs · Present indicative",
+          href: "/practice/conjugation/lessons/ar?tense=present_indicative",
+        },
+      ]);
+    });
+  });
+
+  it("counts only the learner's own completions", async () => {
+    await withTestTransaction(async (tx) => {
+      const mine = await unlockedLearner(tx);
+      const theirs = await unlockedLearner(tx);
+      await mine.verb("hablar");
+      const lessonId = await createSharedLesson(tx, {
+        languageId: mine.languageId,
+        groupCode: "ar",
+      });
+      await recordLessonCompletion(tx, {
+        userId: theirs.userId,
+        languageId: theirs.languageId,
+        lessonId,
+      });
+
+      const view = ready(await setup(tx, mine));
+
+      expect(stateOf(view, "hablar")).toMatchObject({
+        state: "new",
+        lesson: "needed",
+      });
+      expect(view.replayLessons).toEqual([]);
+    });
+  });
+
+  it("is a pure read: reading the page records no lesson completion", async () => {
+    await withTestTransaction(async (tx) => {
+      const learner = await unlockedLearner(tx);
+      await learner.verb("hablar");
+      await createSharedLesson(tx, {
+        languageId: learner.languageId,
+        groupCode: "ar",
+      });
+
+      await setup(tx, learner);
+      await setup(tx, learner, { mode: "mixed" });
+
+      expect(
+        await tx
+          .select()
+          .from(userConjugationLessonCompletions)
+          .where(eq(userConjugationLessonCompletions.userId, learner.userId)),
+      ).toEqual([]);
     });
   });
 });

@@ -8,12 +8,32 @@ import type { Locator } from "@playwright/test";
 export type ContrastReading = { ratio: number; text: string; measured: number };
 
 /**
+ * Text a measurement may leave out, so that a region can be checked as a whole
+ * without a known, separately reported failure hiding everything else in it.
+ * Both only ever apply to `"text"` scope, and both are off unless asked for.
+ */
+export type ContrastSkip = {
+  /**
+   * Text inside a disabled control. WCAG 1.4.3 puts the text of an inactive
+   * component outside the contrast requirement, and a disabled button is one.
+   */
+  inactive?: boolean;
+  /**
+   * Text inside anything matching this selector. For a failure that belongs to
+   * something shared and is reported on its own, never for the code under test:
+   * name the selector narrowly, and say why next to where it is used.
+   */
+  selector?: string;
+};
+
+/**
  * One in-page measurement behind both exports. For each element measured it takes
  * the text colour and the nearest opaque background, with any translucent layers
  * between them composited over it (the same measurement `admin-palettes.spec.ts`
  * makes for its own checks), and returns the WCAG contrast ratio of the *worst*
  * element. `scope: "element"` measures only the located element; `"text"`
- * measures it and every visible descendant that has text of its own.
+ * measures it and every visible descendant that has text of its own, apart from
+ * whatever `skip` leaves out.
  *
  * Everything lives inside the callback because Playwright serialises it into the
  * page: it cannot call anything defined outside.
@@ -21,8 +41,10 @@ export type ContrastReading = { ratio: number; text: string; measured: number };
 async function measure(
   locator: Locator,
   scope: "element" | "text",
+  skip: ContrastSkip = {},
 ): Promise<ContrastReading> {
-  return locator.evaluate((root, mode) => {
+  const options = { mode: scope, skipped: skip };
+  return locator.evaluate((root, { mode, skipped }) => {
     type Colour = { red: number; green: number; blue: number; alpha: number };
     const channels = (value: string): Colour | null => {
       const match = /rgba?\(([^)]+)\)/.exec(value);
@@ -99,11 +121,17 @@ async function measure(
       );
     };
 
+    const isSkipped = (element: Element): boolean =>
+      (skipped.inactive &&
+        element.closest(':disabled, [aria-disabled="true"]') !== null) ||
+      (skipped.selector !== undefined &&
+        element.closest(skipped.selector) !== null);
+
     const elements =
       mode === "element"
         ? [root]
         : [root, ...Array.from(root.querySelectorAll("*"))].filter(
-            hasOwnVisibleText,
+            (element) => hasOwnVisibleText(element) && !isSkipped(element),
           );
     let worst: ContrastReading = {
       ratio: Infinity,
@@ -124,7 +152,7 @@ async function measure(
       }
     }
     return worst;
-  }, scope);
+  }, options);
 }
 
 /** The WCAG contrast of one element's text against what is actually behind it. */
@@ -135,10 +163,12 @@ export async function textContrast(locator: Locator): Promise<number> {
 /**
  * The lowest contrast among all the text under `locator` (and on it), so a test
  * can say "no text here is below 4.5:1" instead of sampling a few elements and
- * missing the one that is. `text` names the offender.
+ * missing the one that is. `text` names the offender. `skip` leaves out
+ * disabled controls or a narrowly named piece (see {@link ContrastSkip}).
  */
 export async function lowestTextContrast(
   locator: Locator,
+  skip: ContrastSkip = {},
 ): Promise<ContrastReading> {
-  return measure(locator, "text");
+  return measure(locator, "text", skip);
 }

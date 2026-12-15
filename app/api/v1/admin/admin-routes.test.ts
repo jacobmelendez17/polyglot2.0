@@ -165,6 +165,8 @@ describe("GET /api/v1/admin/me — payload", () => {
           // no users at all: those are absent, not empty.
           dictionary: ["list", "edit"],
           conjugations: ["list", "edit"],
+          // Spec 28 Unit 4: the lessons that teach the conjugations are authored on the same terms.
+          conjugationLessons: ["list", "edit"],
           decks: ["list"],
         },
       },

@@ -26,6 +26,8 @@ const mocks = vi.hoisted(() => ({
   listVerbCandidates: vi.fn(),
   listConjugationProgress: vi.fn(),
   getPublishedConjugationSummaries: vi.fn(),
+  listPublishedLessonIdentities: vi.fn(),
+  listCompletedLessonIdentities: vi.fn(),
   resolveUserNow: vi.fn(),
 }));
 
@@ -38,10 +40,14 @@ vi.mock(
     getPublishedConjugationSummaries: mocks.getPublishedConjugationSummaries,
   }),
 );
+vi.mock("@/domains/curriculum/conjugation/lesson-content-repository", () => ({
+  listPublishedLessonIdentities: mocks.listPublishedLessonIdentities,
+}));
 vi.mock("./conjugation-repository", () => ({
   countQualifyingVerbs: mocks.countQualifyingVerbs,
   listVerbCandidates: mocks.listVerbCandidates,
   listConjugationProgress: mocks.listConjugationProgress,
+  listCompletedLessonIdentities: mocks.listCompletedLessonIdentities,
 }));
 vi.mock("@/domains/users/user-clock", () => ({
   resolveUserNow: mocks.resolveUserNow,
@@ -74,6 +80,8 @@ const READS_AFTER_UNLOCK = [
   mocks.listVerbCandidates,
   mocks.getPublishedConjugationSummaries,
   mocks.listConjugationProgress,
+  mocks.listPublishedLessonIdentities,
+  mocks.listCompletedLessonIdentities,
 ];
 
 beforeEach(() => {
@@ -86,6 +94,8 @@ beforeEach(() => {
   });
   mocks.getPublishedConjugationSummaries.mockResolvedValue([]);
   mocks.listConjugationProgress.mockResolvedValue([]);
+  mocks.listPublishedLessonIdentities.mockResolvedValue([]);
+  mocks.listCompletedLessonIdentities.mockResolvedValue([]);
 });
 
 describe("getConjugationSetup — what it reads", () => {
@@ -137,6 +147,15 @@ describe("getConjugationSetup — what it reads", () => {
       db,
       expect.objectContaining({ languageId: LANGUAGE_ID }),
     );
+    // The lessons that can be taken are the language's; the ones completed are this learner's.
+    expect(mocks.listPublishedLessonIdentities).toHaveBeenCalledWith(
+      db,
+      LANGUAGE_ID,
+    );
+    expect(mocks.listCompletedLessonIdentities).toHaveBeenCalledWith(db, {
+      userId: USER_ID,
+      languageId: LANGUAGE_ID,
+    });
   });
 
   it("reads nothing about verbs for a language with no conjugation system", async () => {

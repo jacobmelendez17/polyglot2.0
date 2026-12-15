@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
 import type { ConjugationSessionPreviewView } from "@/domains/practice/conjugation";
 
@@ -6,9 +8,11 @@ import type { ConjugationSessionPreviewView } from "@/domains/practice/conjugati
  * to practice". The sentence is the server's answer for the mode and filters
  * in the URL.
  *
- * Start is disabled, with the reason beside it: practice sessions are a later
- * unit of spec 28, and a button that did nothing — or linked to a page that
- * does not exist — would be worse than one that says so.
+ * Start is a link to the session whenever the server says a lesson is waiting,
+ * and otherwise a disabled button with the reason beside it: practice
+ * exercises are a later part of spec 28, so with no lesson ahead there is
+ * nothing to start, and a button that did nothing would be worse than one that
+ * says so.
  */
 export function ConjugationPreview({
   preview,
@@ -19,7 +23,7 @@ export function ConjugationPreview({
     <section
       aria-labelledby="conjugation-preview-heading"
       data-practice-tone="grammar"
-      className="practice-sketch flex flex-col gap-3 border-t-4 border-t-(--c) bg-card p-4 lg:sticky lg:top-20"
+      className="practice-sketch flex flex-col gap-3 border-t-4 border-t-(--c) bg-card p-4"
     >
       <h2
         id="conjugation-preview-heading"
@@ -52,18 +56,24 @@ export function ConjugationPreview({
         </dl>
       ) : null}
 
-      <div className="flex flex-col items-start gap-1.5">
-        <Button
-          type="button"
-          disabled
-          aria-describedby="conjugation-start-reason"
-        >
-          Start session
+      {preview.startHref ? (
+        <Button asChild variant="secondary" className="self-start">
+          <Link href={preview.startHref}>Start session</Link>
         </Button>
-        <p id="conjugation-start-reason" className="text-sm text-foreground">
-          {preview.startUnavailableReason}
-        </p>
-      </div>
+      ) : (
+        <div className="flex flex-col items-start gap-1.5">
+          <Button
+            type="button"
+            disabled
+            aria-describedby="conjugation-start-reason"
+          >
+            Start session
+          </Button>
+          <p id="conjugation-start-reason" className="text-sm text-foreground">
+            {preview.startUnavailableReason}
+          </p>
+        </div>
+      )}
     </section>
   );
 }

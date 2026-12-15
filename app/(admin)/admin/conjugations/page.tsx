@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { forbidden } from "next/navigation";
 
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
@@ -84,6 +85,19 @@ export default async function AdminConjugationsPage({
         title="Conjugations"
         description="Author and publish verb conjugations for Grammar Practice, and see where coverage is incomplete."
       />
+      {/* Spec 28 Unit 4: a learner takes a lesson before a verb's first practice, and the
+          lessons are written apart from the forms. */}
+      <p className="-mt-3 mb-6 text-sm text-muted-foreground">
+        Learners take a lesson before they practice a verb. Write the lessons
+        under{" "}
+        <Link
+          href={`/admin/conjugations/lessons?${new URLSearchParams({ language: language.id })}`}
+          className="text-foreground underline underline-offset-4"
+        >
+          Conjugation lessons
+        </Link>
+        .
+      </p>
 
       <AdminConjugationsListApp
         signInPath={env.NEXT_PUBLIC_CLERK_SIGN_IN_URL}

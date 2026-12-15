@@ -2,9 +2,11 @@ import { eq, inArray } from "drizzle-orm";
 
 import type { DbClient } from "@/db/client";
 import {
+  conjugationLessons,
   languages,
   learningItems,
   levels,
+  userConjugationLessonCompletions,
   userConjugationProgress,
   userItemProgress,
   userLevelProgress,
@@ -19,7 +21,10 @@ import type {
   ConjugationStage,
   curriculumStatusEnum,
 } from "@/db/schema";
-import { getConjugationConfig } from "@/domains/curriculum/conjugation";
+import {
+  getConjugationConfig,
+  type ConjugationLessonContent,
+} from "@/domains/curriculum/conjugation";
 import type { SrsStage } from "@/domains/srs";
 
 /**
@@ -145,6 +150,30 @@ export async function deleteLevelFixture(
     await db
       .delete(userConjugationProgress)
       .where(inArray(userConjugationProgress.learningItemId, itemIds));
+    // A verb's own (irregular) lesson and anyone's completion of it reference
+    // its conjugation, so they go first. Shared lessons belong to a language,
+    // not a level: a test that made one removes it with
+    // `deleteLessonFixtures`.
+    const conjugations = await db
+      .select({ id: verbConjugations.id })
+      .from(verbConjugations)
+      .where(inArray(verbConjugations.learningItemId, itemIds));
+    const conjugationIds = conjugations.map((conjugation) => conjugation.id);
+    if (conjugationIds.length > 0) {
+      const lessons = await db
+        .select({ id: conjugationLessons.id })
+        .from(conjugationLessons)
+        .where(inArray(conjugationLessons.conjugationId, conjugationIds));
+      const lessonIds = lessons.map((lesson) => lesson.id);
+      if (lessonIds.length > 0) {
+        await db
+          .delete(userConjugationLessonCompletions)
+          .where(inArray(userConjugationLessonCompletions.lessonId, lessonIds));
+        await db
+          .delete(conjugationLessons)
+          .where(inArray(conjugationLessons.id, lessonIds));
+      }
+    }
     // The forms go with their conjugation (ON DELETE CASCADE).
     await db
       .delete(verbConjugations)
@@ -276,7 +305,9 @@ export async function createLearnedVerb(
 /**
  * One verb's conjugation content for one tense. `subjectCodes` defaults to
  * every subject the language requires, i.e. complete content; pass fewer to
- * seed the incomplete case.
+ * seed the incomplete case. `forms` gives the text of the forms by subject
+ * code (a quiz needs real answers to type); a subject it leaves out gets a
+ * placeholder.
  */
 export async function createConjugation(
   db: DbClient,
@@ -287,6 +318,7 @@ export async function createConjugation(
     classification = "regular",
     status = "published",
     subjectCodes,
+    forms = {},
   }: {
     languageId: string;
     learningItemId: string;
@@ -294,6 +326,7 @@ export async function createConjugation(
     classification?: ConjugationClassification;
     status?: CurriculumStatus;
     subjectCodes?: readonly string[];
+    forms?: Readonly<Record<string, string>>;
   },
 ): Promise<string> {
   const codes =
@@ -308,12 +341,149 @@ export async function createConjugation(
       codes.map((subjectCode) => ({
         conjugationId: conjugation!.id,
         subjectCode,
-        form: `${subjectCode}-form`,
+        form: forms[subjectCode] ?? `${subjectCode}-form`,
         origin: "authored" as const,
       })),
     );
   }
   return conjugation!.id;
+}
+
+/** Every present-indicative form of `hablar`, by subject code. */
+export const HABLAR_FORMS = {
+  yo: "hablo",
+  tu: "hablas",
+  el: "habla",
+  nosotros: "hablamos",
+  ustedes: "hablan",
+  ellos: "hablan",
+} as const;
+
+/** Every present-indicative form of `tener`, by subject code. */
+export const TENER_FORMS = {
+  yo: "tengo",
+  tu: "tienes",
+  el: "tiene",
+  nosotros: "tenemos",
+  ustedes: "tienen",
+  ellos: "tienen",
+} as const;
+
+/** A lesson's text with everything publishing requires, and nothing more. */
+export const PUBLISHABLE_LESSON_CONTENT: ConjugationLessonContent = {
+  tenseUsage: "Use the present indicative for what is true now.",
+  explanation: "Drop the infinitive ending and add the ending for the subject.",
+  examples: [
+    { sentence: "Yo hablo español.", translation: "I speak Spanish." },
+  ],
+  commonMistakes: [],
+  usageNotes: [],
+  stemChanges: null,
+  spellingChanges: null,
+  irregularEndings: null,
+  similarPatterns: null,
+};
+
+type LessonSeed = {
+  languageId: string;
+  tenseCode?: string;
+  status?: CurriculumStatus;
+  content?: ConjugationLessonContent;
+  draft?: ConjugationLessonContent | null;
+};
+
+/** A shared lesson for one regular ending (`ar`) — the one lesson every regular verb of that ending is taught with. */
+export async function createSharedLesson(
+  db: DbClient,
+  {
+    languageId,
+    groupCode,
+    tenseCode = "present_indicative",
+    status = "published",
+    content = PUBLISHABLE_LESSON_CONTENT,
+    draft = null,
+  }: LessonSeed & { groupCode: string },
+): Promise<string> {
+  const [lesson] = await db
+    .insert(conjugationLessons)
+    .values({
+      languageId,
+      tenseCode,
+      kind: "shared",
+      groupCode,
+      status,
+      content,
+      draft,
+    })
+    .returning({ id: conjugationLessons.id });
+  return lesson!.id;
+}
+
+/** One verb's own lesson, for a verb whose conjugation is irregular. */
+export async function createIrregularLesson(
+  db: DbClient,
+  {
+    languageId,
+    conjugationId,
+    tenseCode = "present_indicative",
+    status = "published",
+    content = PUBLISHABLE_LESSON_CONTENT,
+    draft = null,
+  }: LessonSeed & { conjugationId: string },
+): Promise<string> {
+  const [lesson] = await db
+    .insert(conjugationLessons)
+    .values({
+      languageId,
+      tenseCode,
+      kind: "irregular",
+      conjugationId,
+      status,
+      content,
+      draft,
+    })
+    .returning({ id: conjugationLessons.id });
+  return lesson!.id;
+}
+
+/** That a learner has completed a lesson. */
+export async function recordLessonCompletion(
+  db: DbClient,
+  {
+    userId,
+    languageId,
+    lessonId,
+    completedAt = new Date(),
+  }: {
+    userId: string;
+    languageId: string;
+    lessonId: string;
+    completedAt?: Date;
+  },
+): Promise<void> {
+  await db
+    .insert(userConjugationLessonCompletions)
+    .values({ userId, languageId, lessonId, completedAt });
+}
+
+/**
+ * Removes the lessons a test made, by id, and every learner's completion of
+ * them. A shared lesson belongs to a language rather than a level, so
+ * `deleteLevelFixture` leaves it; the E2E database is not rolled back, and a
+ * lesson left behind would be the next run's. Only the ids it is given are
+ * touched, so a lesson an Admin made in the same database is safe.
+ */
+export async function deleteLessonFixtures(
+  db: DbClient,
+  lessonIds: readonly string[],
+): Promise<void> {
+  if (lessonIds.length === 0) return;
+  await db
+    .delete(userConjugationLessonCompletions)
+    .where(inArray(userConjugationLessonCompletions.lessonId, [...lessonIds]));
+  await db
+    .delete(conjugationLessons)
+    .where(inArray(conjugationLessons.id, [...lessonIds]));
 }
 
 export async function setConjugationProgress(

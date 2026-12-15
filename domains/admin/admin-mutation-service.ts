@@ -35,6 +35,14 @@ import type {
   RestoreConjugationServiceInput,
   SaveConjugationServiceInput,
 } from "./conjugation-content-service";
+import * as conjugationLessons from "./conjugation-lesson-service";
+import type {
+  ArchiveConjugationLessonServiceInput,
+  DiscardConjugationLessonDraftServiceInput,
+  PublishConjugationLessonServiceInput,
+  RestoreConjugationLessonServiceInput,
+  SaveConjugationLessonServiceInput,
+} from "./conjugation-lesson-service";
 import * as publication from "./publication-service";
 import type {
   ApplyDictionaryFieldsServiceInput,
@@ -260,6 +268,63 @@ export async function getConjugationEditor(input: {
 
 export async function getConjugationCoverage(input: ConjugationCoverageInput) {
   return conjugationContent.getConjugationCoverage(db, input);
+}
+
+/**
+ * Spec 28 Unit 4 — Grammar Practice lessons, the teaching text a learner reads
+ * before practising a pattern. The same lifecycle and the same rate limits as
+ * the conjugation content above: save and discard-an-edit are ordinary
+ * mutations, publishing is a publication. Who may run which is the route's
+ * check (`canManageCurriculum` / `canPublishCurriculum`).
+ */
+export async function saveConjugationLesson(
+  input: SaveConjugationLessonServiceInput,
+) {
+  await checkRateLimit("admin-mutation", input.actorUserId);
+  return conjugationLessons.saveConjugationLesson(db, input);
+}
+
+export async function publishConjugationLesson(
+  input: PublishConjugationLessonServiceInput,
+) {
+  await checkRateLimit("admin-publish", input.actorUserId);
+  return conjugationLessons.publishConjugationLesson(db, input);
+}
+
+export async function archiveConjugationLesson(
+  input: ArchiveConjugationLessonServiceInput,
+) {
+  await checkRateLimit("admin-mutation", input.actorUserId);
+  return conjugationLessons.archiveConjugationLesson(db, input);
+}
+
+export async function restoreConjugationLesson(
+  input: RestoreConjugationLessonServiceInput,
+) {
+  await checkRateLimit("admin-mutation", input.actorUserId);
+  return conjugationLessons.restoreConjugationLesson(db, input);
+}
+
+export async function discardConjugationLessonDraft(
+  input: DiscardConjugationLessonDraftServiceInput,
+) {
+  await checkRateLimit("admin-mutation", input.actorUserId);
+  return conjugationLessons.discardConjugationLessonDraft(db, input);
+}
+
+export async function getConjugationLessonEditor(input: {
+  languageId: string;
+  lessonKey: string;
+  tenseCode?: string;
+}) {
+  return conjugationLessons.getConjugationLessonEditor(db, input);
+}
+
+export async function getConjugationLessonCoverage(input: {
+  languageId: string;
+  tenseCode: string;
+}) {
+  return conjugationLessons.getConjugationLessonCoverage(db, input);
 }
 
 /**

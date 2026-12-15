@@ -12,6 +12,7 @@ import type {
  */
 
 export const VERB_ID = "0d6c6fb8-2d7c-4a08-9d3b-7b2bd2a3f0a1";
+export const LANGUAGE_ID = "11111111-1111-4111-8111-111111111111";
 export const TENSE = {
   code: "present_indicative",
   label: "Present indicative",
@@ -65,6 +66,7 @@ export function newEditor(
   return {
     id: VERB_ID,
     verb: {
+      languageId: LANGUAGE_ID,
       languageCode: "es-MX",
       term: "hablar",
       meaning: "to speak",

@@ -26,6 +26,12 @@ export const CONJUGATION_MINIMUM_VERB_STAGE: SrsStage = "familiar_1";
 
 export const CONJUGATION_SETUP_HREF = "/practice/conjugation";
 
+/** Where a session's lessons are taken (spec 28 §8). It sits in the focus layout: one lesson, nothing else on the screen. */
+export const CONJUGATION_SESSION_HREF = `${CONJUGATION_SETUP_HREF}/session`;
+
+/** Where a lesson the learner has already completed is read again; one segment more names the lesson. */
+export const CONJUGATION_LESSON_HREF = `${CONJUGATION_SETUP_HREF}/lessons`;
+
 /** The most verbs the setup list reads. The unlock count is exact regardless; this only bounds the list. */
 export const CONJUGATION_VERB_LIST_LIMIT = 200;
 

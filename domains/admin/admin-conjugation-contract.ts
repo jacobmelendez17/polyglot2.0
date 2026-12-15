@@ -195,6 +195,8 @@ export const adminConjugationEditorSchema = z.object({
   /** The verb's learning-item id. */
   id: z.string().min(1),
   verb: z.object({
+    /** The verb's language — what the verb's lesson is addressed by (the lesson's editor takes the language in its address). */
+    languageId: z.string().min(1),
     /** The language's code. The editor checks what is typed against the same rules the server does, and they are the language's. */
     languageCode: z.string().min(1),
     term: z.string(),

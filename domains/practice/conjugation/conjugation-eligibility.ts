@@ -11,6 +11,7 @@ import {
 } from "./conjugation-config";
 import type {
   ConjugationItemState,
+  ConjugationLessonStanding,
   ConjugationProgressEntry,
   ConjugationUnlockSummary,
 } from "./conjugation-types";
@@ -62,7 +63,13 @@ export function summarizeConjugationUnlock(
  *    later, so it is reported even when nothing can be practiced.
  * 3. With no published content the item is unavailable — never offered, and
  *    never advanced, with whatever progress the learner has (spec 28 §16.5).
- * 4. Otherwise it is in the progression (due or scheduled) or brand new.
+ * 4. An item the learner has not started is new only once the lesson that
+ *    teaches it can be taken or has been (spec 28 §8: a lesson comes before
+ *    first practice). With no published lesson and none completed it is
+ *    unavailable, for the same reason as a missing form: nothing approved to
+ *    show. The lesson never gates an item already in the progression — that
+ *    learner has been past the gate.
+ * 5. Otherwise it is in the progression (due or scheduled) or brand new.
  *
  * A stage-1/2/3 item with no `nextReviewAt` is treated as due: nothing has
  * told it to wait, and a review that can never be due would be unreachable.
@@ -70,18 +77,20 @@ export function summarizeConjugationUnlock(
 export function resolveConjugationItemState({
   isVerbEligible,
   hasContent,
+  lesson,
   progress,
   now,
 }: {
   isVerbEligible: boolean;
   hasContent: boolean;
+  lesson: ConjugationLessonStanding;
   progress: Pick<ConjugationProgressEntry, "stage" | "nextReviewAt"> | null;
   now: Date;
 }): ConjugationItemState {
   if (!isVerbEligible) return "locked";
   if (progress?.stage === "mastered") return "mastered";
   if (!hasContent) return "unavailable";
-  if (!progress) return "new";
+  if (!progress) return lesson === "not_ready" ? "unavailable" : "new";
   return progress.nextReviewAt !== null &&
     progress.nextReviewAt.getTime() > now.getTime()
     ? "scheduled"

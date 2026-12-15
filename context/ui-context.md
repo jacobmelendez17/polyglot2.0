@@ -614,6 +614,34 @@ not from a second palette:
     theme, so every contained button in the console has it; the E2E leaves Publish
     out of its measurement with the reason written beside it, and the progress
     tracker records the numbers.
+- **The Conjugation lessons screens** (spec 28 Unit 4, 2026-12-14/15). "Conjugation
+  lessons" sits in the sidebar and the phone menu right after "Conjugations", for
+  the same people, and the Conjugations page links to it. The screens are the
+  Conjugations screens' twins and keep every rule above; only what differs is here.
+  - **The list** (`/admin/conjugations/lessons`) shows each _shared_ lesson of one
+    language and tense — one row per regular ending ("Regular -AR verbs · Present
+    indicative") with the same coverage badge and counts — and changes nothing. A
+    verb that is not regular has its own lesson, so the list says to open it from
+    the verb: the verb's editor shows the lesson it needs (the group's, or its own)
+    and a link to it, and a regular verb whose infinitive fits no group says so
+    instead of linking to nothing.
+  - **The editor** (`/admin/conjugations/lessons/<group or verb id>?tense=`) reads:
+    a status panel; a "Shown with this lesson" region (the endings, or the
+    verb's forms, which learners see beside the text but nobody types here); then
+    the form — "When this tense is used" and "How the endings work" (an irregular
+    lesson: "What makes it irregular", plus stem changes, spelling changes,
+    irregular endings and similar patterns), "Examples" with a sentence and its
+    English translation each, "Common mistakes" and "Usage notes and exceptions"
+    as lists with Add and Remove — then Save, Revert edits and the same Publishing
+    section. A lesson can be saved a section at a time; the status panel lists what
+    is missing ("To publish, fix:") and Publish stays disabled until it is ready.
+    Publish, "Publish changes" (dialog: "Publish these changes?"), Discard, Archive
+    and Restore each confirm in a dialog, exactly as for forms.
+  - **Same words, same contrast rules.** Text is primary text, a status is a badge
+    with an icon and words, and the page's E2E measures it at 4.5:1 in both themes
+    and checks 390 px for sideways scroll. The contained Save and Publish buttons
+    carry the same known theme gap; the E2E skips disabled controls (WCAG exempts
+    them) and contained buttons, and measures everything else in each region.
 
 ---
 
@@ -1059,7 +1087,21 @@ Incorrect feedback should educate, not merely flash red.
 - **A state is never color alone.** Every verb and tense carries a badge with an icon and words: Locked, No content yet, New, Review due, Scheduled, Mastered. They use existing tokens only (tints and outlines of `--muted`, `--primary`, `--state-warning`, `--secondary` and `--srs-master`), with primary text on each, and a locked verb says what unlocks it.
 - **Text contrast.** Every sentence on the page is primary text, never `--text-muted`, because the words are the content (see Accessibility). The page's E2E measures every text region at 4.5:1 or better, in both themes.
 - **Specific items** is a GET form: a native checkbox for each verb that can be practiced (none for locked or content-less ones), an "Update selection" button, and the ticked ids in the address. The boxes are re-created whenever the address changes (their `key` follows the server's answer), because a checkbox the browser has touched ignores a later `defaultChecked`, which left Back and Forward showing boxes that disagreed with the preview.
-- **Start session is disabled**, with the reason beside it, until the practice sessions of later spec 28 units exist. The stage names ("Stage 1", "Stage 2", "Stage 3", "Mastered") are provisional until the owner decides the wording (spec 28 §23, "Stage labels"), and they live in one constant.
+- **Start session** is a link to the lesson session once a lesson can be taken (and the secondary variant, for the reason above); until then it is a disabled button with the reason beside it. A new verb's row says "Lesson first" or "Lesson done" beside its state, and the preview's sentence counts the lessons ("You'll begin with a short lesson that ends with a quiz." or "…N short lessons, each ending with a quiz."). Practice sessions themselves are later spec 28 units, so once every lesson is done the preview says "You've finished the lessons for these conjugations. Practice sessions aren't available yet." A "Your lessons" region (shown only once there is a completed lesson) links each one to its replay. The stage names ("Stage 1", "Stage 2", "Stage 3", "Mastered") are provisional until the owner decides the wording (spec 28 §23, "Stage labels"), and they live in one constant.
+
+---
+
+## Grammar Practice Lessons (spec 28 Unit 4, 2026-12-14/15)
+
+A lesson is a focus screen, outside the app shell like the vocabulary lessons: `/practice/conjugation/session` (the same address teaches the next lesson on each visit), with a completed lesson re-read at `/practice/conjugation/lessons/<group or verb id>?tense=` inside the ordinary shell. Nothing is written until the quiz is finished and the server confirms it; leaving or reloading mid-lesson records nothing, and the lesson starts again from the reading.
+
+- **Reading.** A header with the exit control and the lesson's title ("Regular -AR verbs · Present indicative", or "tener — to have" for an irregular verb's own), then the lesson in the order a learner needs it: when the tense is used, how the endings work (or what makes the verb irregular), the chart (every form split into stem and ending, with the pronunciation control beside each form), the examples with their translations, common mistakes, and usage notes and exceptions. The footer holds **Start quiz** — always one tap away, with nothing to tick first — and a sentence saying every form will be typed and accents matter.
+- **A change is never color alone.** In the chart the ending is bold and underlined; where a form departs from the regular pattern the underline is wavy **and** the row says so in words. A form no pattern applies to is shown whole rather than split by a guess.
+- **Quiz.** One form at a time, typed, in the chromeless layout the vocabulary quiz uses: the prompt (verb, tense, subject) and the answer box stay put, and the feedback sits in a separate region so nothing moves when it appears. The Spanish character helpers are offered beside the box. A wrong answer says "Not quite", shows exactly what was expected — accents included — and says the form comes back later; a right one says so with an icon and words. The header's tally ("1 / 6 · 50%": forms answered right so far, and correct answers over all answers) and the next question are held back until the feedback has been seen, so the screen never changes under the learner's eyes. An empty answer does nothing: it is not an attempt and shows no error.
+- **Done.** "Lesson complete" with the accuracy (correct answers over all answers, so one slip in seven reads 86%), how many lessons are still waiting in this session, and the way on: **Next lesson** when one is waiting (with "Back to Grammar Practice" beside it), otherwise **Back to Grammar Practice** with "Return to Dashboard". It never promises practice, which is a later unit. While the completion is being saved the screen says so; if saving fails it says that too, and that nothing was kept.
+- **Not available.** No lesson to teach (all done, or none published): "No lessons waiting" and the way back. A failure a retry may fix offers **Try again**; any other offers to start the lesson again.
+- **Replay** is the lesson alone: the same body under "Lesson you've completed", a "← Grammar Practice" link back to the setup page, no quiz, nothing recorded. A lesson the learner has not completed or that is not published is the ordinary Not Found page.
+- **Primary actions are the secondary variant** (Start quiz, Continue, Next lesson, Back to Grammar Practice, Try again), so every label reaches 4.5:1 in both themes — see the setup page above. The screens' E2E measures the reading, the wrong-answer feedback and the completion screen at 4.5:1 in both themes and checks 390 px for sideways scroll.
 
 ---
 

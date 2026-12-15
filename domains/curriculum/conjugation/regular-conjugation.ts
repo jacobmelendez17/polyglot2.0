@@ -142,3 +142,26 @@ export function generateRegularForms({
   }
   return { ok: true, forms };
 }
+
+/**
+ * The ending each subject takes in one regular group and tense — the table
+ * {@link generateRegularForms} builds a form from, for showing a lesson's
+ * stem-and-ending breakdown (spec 28 §8.3). `null` when the language has no
+ * regular rules for the tense, or no such group. A table of endings says what a
+ * *regular* verb does; it does not say that any particular verb is regular.
+ */
+export function getRegularEndings({
+  languageCode,
+  tenseCode,
+  groupCode,
+}: {
+  languageCode: string;
+  tenseCode: string;
+  groupCode: string;
+}): Readonly<Record<string, string>> | null {
+  return (
+    RULES_BY_LANGUAGE_AND_TENSE[languageCode]?.[tenseCode]?.endings[
+      groupCode
+    ] ?? null
+  );
+}

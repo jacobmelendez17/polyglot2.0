@@ -2,13 +2,20 @@ import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
 
 import type { DbClient } from "@/db/client";
 import {
+  conjugationLessons,
   learningItems,
   levels,
+  userConjugationLessonCompletions,
   userConjugationProgress,
   userItemProgress,
   userLevelProgress,
+  verbConjugations,
   vocabularyItems,
 } from "@/db/schema";
+import {
+  lessonIdentityColumns,
+  type ConjugationLessonIdentity,
+} from "@/domains/curriculum/conjugation/lesson-content-repository";
 import type { SrsStage } from "@/domains/srs";
 
 import type {
@@ -171,4 +178,91 @@ export async function listConjugationProgress(
         inArray(userConjugationProgress.learningItemId, [...learningItemIds]),
       ),
     );
+}
+
+/**
+ * One verb this learner can see, by id — the same definition of "visible" as
+ * the setup list (see {@link visibleVerbs}), or `null` when it is not one:
+ * another language's, unpublished, in a level the learner has not reached, an
+ * NSFW word they did not opt into, or not a verb at all. Used to check, when a
+ * lesson is finished, that the verb it was taught with is still one they may
+ * practice.
+ */
+export async function getVerbCandidate(
+  db: DbClient,
+  scope: ConjugationVerbScope,
+  learningItemId: string,
+): Promise<ConjugationVerbCandidate | null> {
+  const verbs = visibleVerbs(db, scope);
+  const [row] = await db
+    .with(verbs)
+    .select()
+    .from(verbs)
+    .where(eq(verbs.learningItemId, learningItemId))
+    .limit(1);
+  return row
+    ? {
+        learningItemId: row.learningItemId,
+        infinitive: row.infinitive,
+        meaning: row.meaning,
+        levelNumber: row.levelNumber,
+        highestSrsStageReached: row.highestStage,
+      }
+    : null;
+}
+
+/**
+ * Every lesson this learner has completed in the language, whatever has become
+ * of the lesson since (published, archived, even withdrawn): a completion is a
+ * fact about the learner. Bounded by what exists to complete — a few shared
+ * lessons per tense and one per irregular verb.
+ */
+export async function listCompletedLessonIdentities(
+  db: DbClient,
+  { userId, languageId }: { userId: string; languageId: string },
+): Promise<ConjugationLessonIdentity[]> {
+  return db
+    .select(lessonIdentityColumns)
+    .from(userConjugationLessonCompletions)
+    .innerJoin(
+      conjugationLessons,
+      eq(conjugationLessons.id, userConjugationLessonCompletions.lessonId),
+    )
+    .leftJoin(
+      verbConjugations,
+      eq(verbConjugations.id, conjugationLessons.conjugationId),
+    )
+    .where(
+      and(
+        eq(userConjugationLessonCompletions.userId, userId),
+        eq(userConjugationLessonCompletions.languageId, languageId),
+      ),
+    );
+}
+
+/**
+ * Records that a learner completed a lesson. `true` when this call recorded it,
+ * `false` when it was already on record — completing twice (two tabs, a retry
+ * under a new key) is not an error and never moves the first date.
+ */
+export async function insertLessonCompletion(
+  db: DbClient,
+  {
+    userId,
+    languageId,
+    lessonId,
+    completedAt,
+  }: {
+    userId: string;
+    languageId: string;
+    lessonId: string;
+    completedAt: Date;
+  },
+): Promise<boolean> {
+  const inserted = await db
+    .insert(userConjugationLessonCompletions)
+    .values({ userId, languageId, lessonId, completedAt })
+    .onConflictDoNothing()
+    .returning({ lessonId: userConjugationLessonCompletions.lessonId });
+  return inserted.length > 0;
 }

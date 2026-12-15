@@ -4,6 +4,7 @@ import {
   type ConjugationLanguageConfig,
 } from "@/domains/curriculum/conjugation";
 import { getPublishedConjugationSummaries } from "@/domains/curriculum/conjugation/conjugation-content-repository";
+import { listPublishedLessonIdentities } from "@/domains/curriculum/conjugation/lesson-content-repository";
 import { getLanguageById } from "@/domains/curriculum/curriculum-repository";
 import { resolveUserNow } from "@/domains/users/user-clock";
 
@@ -14,11 +15,15 @@ import {
 } from "./conjugation-eligibility";
 import {
   countQualifyingVerbs,
+  listCompletedLessonIdentities,
   listConjugationProgress,
   listVerbCandidates,
   type ConjugationVerbScope,
 } from "./conjugation-repository";
-import { buildConjugationSetupView } from "./conjugation-setup-view";
+import {
+  buildConjugationSetupView,
+  type ConjugationSetupInput,
+} from "./conjugation-setup-view";
 import type {
   ConjugationSetupParams,
   ConjugationSetupView,
@@ -30,7 +35,7 @@ export type ConjugationFeatureState = {
   unlock: ConjugationUnlockSummary;
 };
 
-type LearnerScope = {
+export type LearnerScope = {
   userId: string;
   languageId: string;
   /** The learner's NSFW preference, resolved at the server binding (spec 20). */
@@ -67,22 +72,30 @@ export async function getConjugationFeatureState(
   return { config, unlock: summarizeConjugationUnlock(qualifyingVerbCount) };
 }
 
+/** What the setup page and a lesson session are both built from, or why there is none. */
+export type ConjugationSetupData =
+  | { status: "unsupported_language" }
+  | { status: "locked"; unlock: ConjugationUnlockSummary }
+  | { status: "ready"; input: ConjugationSetupInput };
+
 /**
- * The Grammar Practice setup page's read model. Reads only: it never writes
- * progress, never touches core vocabulary SRS, and returns no unlock or stage
- * value a client could be tempted to trust.
+ * Reads everything the setup read model — and a lesson session — is composed
+ * from, for one learner: their verbs, the published content, their progress,
+ * and the lessons on record. Reads only: it never writes progress, never
+ * touches core vocabulary SRS, and returns no unlock or stage value a client
+ * could be tempted to trust.
  *
- * A learner who has not unlocked the feature gets the locked view *before* any
- * verb, content or progress is read, so visiting the URL directly reveals
+ * A learner who has not unlocked the feature gets `locked` *before* any verb,
+ * content, lesson or progress is read, so visiting a URL directly reveals
  * nothing the hub did not.
  *
- * `now` goes through `resolveUserNow`, so a sandbox persona sees its own
+ * `now` defaults to `resolveUserNow`, so a sandbox persona sees its own
  * simulated clock, like every other time-sensitive read.
  */
-export async function getConjugationSetup(
+export async function loadConjugationSetupInput(
   db: DbClient,
-  scope: LearnerScope & { params: ConjugationSetupParams },
-): Promise<ConjugationSetupView> {
+  scope: LearnerScope & { params: ConjugationSetupParams; now?: Date },
+): Promise<ConjugationSetupData> {
   const feature = await getConjugationFeatureState(db, scope);
   if (!feature) return { status: "unsupported_language" };
   if (!feature.unlock.isUnlocked) {
@@ -97,7 +110,7 @@ export async function getConjugationSetup(
     includeNsfw: scope.includeNsfw,
   };
 
-  const now = await resolveUserNow(db, scope.userId);
+  const now = scope.now ?? (await resolveUserNow(db, scope.userId));
   const { verbs, isTruncated } = await listVerbCandidates(
     db,
     verbScope,
@@ -105,7 +118,7 @@ export async function getConjugationSetup(
   );
   const learningItemIds = verbs.map((verb) => verb.learningItemId);
 
-  const [content, progress] = await Promise.all([
+  const [content, progress, published, completed] = await Promise.all([
     getPublishedConjugationSummaries(db, {
       languageId: scope.languageId,
       learningItemIds,
@@ -116,16 +129,36 @@ export async function getConjugationSetup(
       languageId: scope.languageId,
       learningItemIds,
     }),
+    listPublishedLessonIdentities(db, scope.languageId),
+    listCompletedLessonIdentities(db, {
+      userId: scope.userId,
+      languageId: scope.languageId,
+    }),
   ]);
 
-  return buildConjugationSetupView({
-    config,
-    unlock,
-    verbs,
-    isVerbListTruncated: isTruncated,
-    content,
-    progress,
-    params: scope.params,
-    now,
-  });
+  return {
+    status: "ready",
+    input: {
+      config,
+      unlock,
+      verbs,
+      isVerbListTruncated: isTruncated,
+      content,
+      progress,
+      lessons: { published, completed },
+      params: scope.params,
+      now,
+    },
+  };
+}
+
+/** The Grammar Practice setup page's read model (spec 28 §7). */
+export async function getConjugationSetup(
+  db: DbClient,
+  scope: LearnerScope & { params: ConjugationSetupParams },
+): Promise<ConjugationSetupView> {
+  const data = await loadConjugationSetupInput(db, scope);
+  if (data.status === "unsupported_language") return data;
+  if (data.status === "locked") return data;
+  return buildConjugationSetupView(data.input);
 }

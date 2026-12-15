@@ -8,6 +8,7 @@ import type { AdminConjugationEditor } from "@/domains/admin";
 
 import { ConjugationCoverageBadge } from "./conjugation-coverage-badge";
 import { coverageOfEditor } from "./conjugation-edit-model";
+import { ConjugationLessonLink } from "./conjugation-lesson-link";
 
 /** What the state means for a learner, in a sentence. */
 function describeState(editor: AdminConjugationEditor): string {
@@ -150,6 +151,8 @@ export function ConjugationStatusPanel({
           </Box>
         </Box>
       ) : null}
+
+      <ConjugationLessonLink editor={editor} />
     </Box>
   );
 }

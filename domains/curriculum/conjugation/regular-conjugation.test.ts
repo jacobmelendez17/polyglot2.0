@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { getConjugationConfig } from "./conjugation-config";
-import { generateRegularForms } from "./regular-conjugation";
+import { generateRegularForms, getRegularEndings } from "./regular-conjugation";
 
 const ES = "es-MX";
 const PRESENT = "present_indicative";
@@ -172,5 +172,65 @@ describe("generateRegularForms — Mexican Spanish present indicative", () => {
         infinitive: "parler",
       }),
     ).toEqual({ ok: false, reason: "unsupported_tense" });
+  });
+});
+
+describe("getRegularEndings", () => {
+  it("gives the endings of one group for every subject, the same table the forms are built from", () => {
+    const config = getConjugationConfig(ES)!;
+    for (const group of config.regularGroups) {
+      const endings = getRegularEndings({
+        languageCode: ES,
+        tenseCode: PRESENT,
+        groupCode: group.code,
+      });
+      expect(Object.keys(endings ?? {}).sort()).toEqual(
+        config.subjects.map((subject) => subject.code).sort(),
+      );
+    }
+  });
+
+  it("agrees with the forms generateRegularForms produces", () => {
+    const endings = getRegularEndings({
+      languageCode: ES,
+      tenseCode: PRESENT,
+      groupCode: "ar",
+    })!;
+
+    expect(endings).toEqual({
+      yo: "o",
+      nosotros: "amos",
+      tu: "as",
+      ustedes: "an",
+      el: "a",
+      ellos: "an",
+    });
+    for (const [subject, form] of Object.entries(formsOf("hablar"))) {
+      expect(form).toBe(`habl${endings[subject]}`);
+    }
+  });
+
+  it("is null for a group, tense or language that has no regular rules", () => {
+    expect(
+      getRegularEndings({
+        languageCode: ES,
+        tenseCode: PRESENT,
+        groupCode: "xx",
+      }),
+    ).toBeNull();
+    expect(
+      getRegularEndings({
+        languageCode: ES,
+        tenseCode: "future",
+        groupCode: "ar",
+      }),
+    ).toBeNull();
+    expect(
+      getRegularEndings({
+        languageCode: "fr-FR",
+        tenseCode: PRESENT,
+        groupCode: "ar",
+      }),
+    ).toBeNull();
   });
 });

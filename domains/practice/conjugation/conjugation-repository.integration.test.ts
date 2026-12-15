@@ -2,8 +2,10 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 
 import {
+  conjugationLessons,
   learningItems,
   levels,
+  userConjugationLessonCompletions,
   userConjugationProgress,
   userItemProgress,
   userLevelProgress,
@@ -27,12 +29,15 @@ import {
 } from "./conjugation-repository";
 import {
   createConjugation,
+  createIrregularLesson,
   createLearnedVerb,
   createLearner,
   createLevel,
+  createSharedLesson,
   createUnsupportedLanguage,
   createVocabularyItem,
   deleteLevelFixture,
+  recordLessonCompletion,
   setConjugationProgress,
   setCoreProgress,
   unlockLevelFor,
@@ -794,7 +799,7 @@ describe("conjugation schema integrity", () => {
 });
 
 describe("deleteLevelFixture (E2E cleanup)", () => {
-  it("removes a level with its verbs, content and every learner's progress, and nothing else", async () => {
+  it("removes a level with its verbs, content, lessons and every learner's progress, and nothing else", async () => {
     await withTestTransaction(async (tx) => {
       const w = await world(tx);
       const other = await createLevel(tx, {
@@ -806,15 +811,36 @@ describe("deleteLevelFixture (E2E cleanup)", () => {
         term: "doomed",
         stage: "master",
       });
-      await createConjugation(tx, {
+      const doomedConjugation = await createConjugation(tx, {
         languageId: w.languageId,
         learningItemId: verb,
+        classification: "irregular",
       });
       await setConjugationProgress(tx, {
         userId: w.userId,
         languageId: w.languageId,
         learningItemId: verb,
         stage: "stage_2",
+      });
+      // The doomed verb's own lesson, completed by the learner; and a shared
+      // lesson, which belongs to the language and so must be left alone.
+      const ownLesson = await createIrregularLesson(tx, {
+        languageId: w.languageId,
+        conjugationId: doomedConjugation,
+      });
+      await recordLessonCompletion(tx, {
+        userId: w.userId,
+        languageId: w.languageId,
+        lessonId: ownLesson,
+      });
+      const sharedLesson = await createSharedLesson(tx, {
+        languageId: w.languageId,
+        groupCode: "ar",
+      });
+      await recordLessonCompletion(tx, {
+        userId: w.userId,
+        languageId: w.languageId,
+        lessonId: sharedLesson,
       });
       const kept = await createLearnedVerb(tx, {
         ...w,
@@ -871,6 +897,32 @@ describe("deleteLevelFixture (E2E cleanup)", () => {
           .from(userItemProgress)
           .where(eq(userItemProgress.learningItemId, verb)),
       ).toEqual([]);
+      // The verb's own lesson and the completion of it went with it...
+      expect(
+        await tx
+          .select()
+          .from(conjugationLessons)
+          .where(eq(conjugationLessons.id, ownLesson)),
+      ).toEqual([]);
+      expect(
+        await tx
+          .select()
+          .from(userConjugationLessonCompletions)
+          .where(eq(userConjugationLessonCompletions.lessonId, ownLesson)),
+      ).toEqual([]);
+      // ...and the shared lesson, which no level owns, is still there with its completion.
+      expect(
+        await tx
+          .select()
+          .from(conjugationLessons)
+          .where(eq(conjugationLessons.id, sharedLesson)),
+      ).toHaveLength(1);
+      expect(
+        await tx
+          .select()
+          .from(userConjugationLessonCompletions)
+          .where(eq(userConjugationLessonCompletions.lessonId, sharedLesson)),
+      ).toHaveLength(1);
 
       // The other level, its verb, content and the learner's progress are intact.
       expect(await idsIn(other.levelId)).toEqual([kept]);

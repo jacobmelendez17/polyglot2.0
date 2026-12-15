@@ -20,6 +20,7 @@ import {
 import { lowestTextContrast } from "../support/contrast";
 import { getE2EAdminUserId, setE2EAdminRole } from "../support/e2e-admin";
 import { withE2EDb } from "../support/e2e-db";
+import { removeLessons, seedSharedLessons } from "../support/e2e-lessons";
 import {
   ensureLearnerOnboarded,
   getFixtureIds,
@@ -49,8 +50,12 @@ import {
  * Every level, verb and conjugation this file needs is inserted directly, in a
  * level of its own that is removed afterwards (a conjugation's forms and draft go
  * with it). The learner is given the seven verbs at Familiar 1 that open
- * Grammar Practice, so the page under test is the real one. The Admin's
- * *database* role is flipped for the Writer test and restored after every test.
+ * Grammar Practice, so the page under test is the real one. A new regular verb
+ * is practiced only after the lesson for its ending, so the published -AR lesson
+ * is staged too: these tests are about a verb's forms, and the lesson is not
+ * what they change (`admin-conjugation-lessons.spec.ts` writes one). The
+ * Admin's *database* role is flipped for the Writer test and restored after
+ * every test.
  */
 
 const ADMIN_AUTH = "playwright/.auth/admin.json";
@@ -83,6 +88,8 @@ type Seed = {
   levelId: string;
   levelNumber: number;
   ids: Record<string, string>;
+  /** The shared lessons staged beside the verbs. */
+  lessonIds: string[];
 };
 
 let seed: Seed | null = null;
@@ -118,8 +125,10 @@ test.beforeAll(async () => {
       levelId: level.levelId,
       levelNumber: level.levelNumber,
       ids,
+      lessonIds: [],
     };
   });
+  seed.lessonIds = await seedSharedLessons(languageId, ["ar"]);
 });
 
 test.afterEach(async () => {
@@ -129,9 +138,10 @@ test.afterEach(async () => {
 test.afterAll(async () => {
   await setE2EAdminRole("admin");
   if (!seed) return;
-  const { levelId } = seed;
+  const { levelId, lessonIds } = seed;
   seed = null;
   await withE2EDb((db) => deleteLevelFixture(db, levelId));
+  await removeLessons(lessonIds);
 });
 
 /* -------------------------------------------------------------------------- */

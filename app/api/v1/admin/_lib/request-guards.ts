@@ -38,6 +38,15 @@ export const MAX_BULK_COMMAND_BODY_BYTES = 8192;
  */
 export const MAX_CONJUGATION_SAVE_BODY_BYTES = 16384;
 
+/**
+ * The cap for saving a Grammar Practice lesson (spec 28 Unit 4). A lesson's
+ * honest maximum is a few thousand characters of explanation, up to eight
+ * examples and two lists of short notes — tens of KiB only in the worst case of
+ * accented text, since the request schema allows each text twice its saved
+ * limit so that the service can say exactly which one is too long.
+ */
+export const MAX_CONJUGATION_LESSON_SAVE_BODY_BYTES = 65536;
+
 export type OriginVerdict =
   | { ok: true }
   | { ok: false; reason: "cross-site" | "origin-mismatch" | "missing" };

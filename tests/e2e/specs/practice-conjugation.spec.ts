@@ -1,7 +1,11 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { and, asc, eq } from "drizzle-orm";
 
-import { userConjugationProgress, userItemProgress } from "@/db/schema";
+import {
+  userConjugationLessonCompletions,
+  userConjugationProgress,
+  userItemProgress,
+} from "@/db/schema";
 import {
   createConjugation,
   createLearnedVerb,
@@ -13,6 +17,7 @@ import type { SrsStage } from "@/domains/srs";
 
 import { lowestTextContrast } from "../support/contrast";
 import { withE2EDb } from "../support/e2e-db";
+import { removeLessons, seedSharedLessons } from "../support/e2e-lessons";
 import {
   ensureLearnerOnboarded,
   getFixtureIds,
@@ -22,9 +27,10 @@ import {
 
 /**
  * Spec 28 Units 1 + 3 — Grammar conjugations: the unlock rule and the setup
- * page. There is no admin screen for conjugation content yet (Unit 2), so the
- * learner's verbs, their content and their progress are staged straight in the
- * database, in a level of their own that is removed afterwards.
+ * page. The learner's verbs, their content, the lessons they are taught with
+ * and their progress are staged straight in the database (the admin screens
+ * have their own specs), in a level of their own that is removed afterwards.
+ * Taking a lesson is `practice-conjugation-lessons.spec.ts`.
  *
  * What these tests are for: the unlock follows what the learner has actually
  * reached (the hub and the page's own address agree), a locked learner is shown
@@ -50,26 +56,35 @@ type PlannedVerb = {
 };
 
 let seededLevelId: string | null = null;
+let seededLessonIds: string[] = [];
 
 async function removeSeed(): Promise<void> {
-  if (!seededLevelId) return;
-  const levelId = seededLevelId;
-  seededLevelId = null;
-  await withE2EDb((db) => deleteLevelFixture(db, levelId));
+  const lessonIds = seededLessonIds;
+  seededLessonIds = [];
+  if (seededLevelId) {
+    const levelId = seededLevelId;
+    seededLevelId = null;
+    await withE2EDb((db) => deleteLevelFixture(db, levelId));
+  }
+  await removeLessons(lessonIds);
 }
 
 /**
  * Starts from a learner with no vocabulary progress, then gives them one fresh
- * level they have unlocked and the verbs in `plan`. Returns each verb's id by
+ * level they have unlocked and the verbs in `plan`, and the published shared
+ * lessons for the endings in `sharedLessons` — a new regular verb can only be
+ * practiced once the lesson for its ending exists. Returns each verb's id by
  * its word.
  */
 async function seed(
   plan: readonly PlannedVerb[],
+  { sharedLessons = [] }: { sharedLessons?: readonly string[] } = {},
 ): Promise<Record<string, string>> {
   await removeSeed();
   await resetLearnerItemProgress();
   const userId = await getLearnerId();
   const { languageId } = await getFixtureIds();
+  seededLessonIds = await seedSharedLessons(languageId, sharedLessons);
 
   return withE2EDb(async (db) => {
     const level = await createLevel(db, { languageId, unlockedFor: [userId] });
@@ -125,6 +140,11 @@ async function readEarnedProgress(userId: string) {
         asc(userConjugationProgress.learningItemId),
         asc(userConjugationProgress.tenseCode),
       ),
+    lessonCompletions: await db
+      .select()
+      .from(userConjugationLessonCompletions)
+      .where(eq(userConjugationLessonCompletions.userId, userId))
+      .orderBy(asc(userConjugationLessonCompletions.lessonId)),
   }));
 }
 
@@ -160,9 +180,10 @@ const stat = (page: Page, state: string) =>
   page.locator(`dt:has([data-state="${state}"]) + dd`);
 
 /**
- * Every region of the setup page that holds text a learner reads. The disabled
- * "Start session" button is left out: WCAG exempts inactive controls, and its
- * reason sits in a paragraph that is measured.
+ * Every region of the setup page that holds text a learner reads, for a choice
+ * with a lesson ahead (so "Start session" is a link, an active control that is
+ * measured). A disabled "Start session" button would be left out — WCAG exempts
+ * inactive controls, and its reason sits in a paragraph.
  */
 function setupRegions(page: Page): [string, Locator][] {
   return [
@@ -172,7 +193,10 @@ function setupRegions(page: Page): [string, Locator][] {
     ["preview heading", preview(page).getByRole("heading")],
     ["preview summary", preview(page).locator("p").nth(0)],
     ["preview counts", preview(page).locator("dl")],
-    ["preview reason", preview(page).locator("p").nth(1)],
+    [
+      "start session",
+      preview(page).getByRole("link", { name: "Start session" }),
+    ],
   ];
 }
 
@@ -341,33 +365,39 @@ test.describe("Grammar conjugations", () => {
     page,
   }) => {
     const learnerId = await getLearnerId();
-    const ids = await seed([
-      { term: "hablar", stage: "familiar_1", content: "regular" },
-      {
-        term: "comer",
-        stage: "familiar_2",
-        content: "regular",
-        progress: { stage: "stage_2", dueIn: -DAY },
-      },
-      {
-        term: "vivir",
-        stage: "master",
-        content: "regular",
-        progress: { stage: "stage_1", dueIn: 3 * DAY },
-      },
-      {
-        term: "tener",
-        stage: "intermediate",
-        content: "irregular",
-        progress: { stage: "mastered", dueIn: null },
-      },
-      // Reached Familiar 1, but no practice content has been published for them.
-      { term: "caminar", stage: "familiar_1" },
-      { term: "beber", stage: "familiar_1" },
-      { term: "correr", stage: "familiar_1" },
-      // Learned, below Familiar 1.
-      { term: "escribir", stage: "beginner_2" },
-    ]);
+    // `hablar` is the one new verb, so it is the one whose lesson matters: the
+    // -AR lesson is published. The other regular verbs are already in the
+    // progression, which a lesson never gates.
+    const ids = await seed(
+      [
+        { term: "hablar", stage: "familiar_1", content: "regular" },
+        {
+          term: "comer",
+          stage: "familiar_2",
+          content: "regular",
+          progress: { stage: "stage_2", dueIn: -DAY },
+        },
+        {
+          term: "vivir",
+          stage: "master",
+          content: "regular",
+          progress: { stage: "stage_1", dueIn: 3 * DAY },
+        },
+        {
+          term: "tener",
+          stage: "intermediate",
+          content: "irregular",
+          progress: { stage: "mastered", dueIn: null },
+        },
+        // Reached Familiar 1, but no practice content has been published for them.
+        { term: "caminar", stage: "familiar_1" },
+        { term: "beber", stage: "familiar_1" },
+        { term: "correr", stage: "familiar_1" },
+        // Learned, below Familiar 1.
+        { term: "escribir", stage: "beginner_2" },
+      ],
+      { sharedLessons: ["ar"] },
+    );
     const earnedBefore = await readEarnedProgress(learnerId);
 
     // The hub opens onto the page.
@@ -432,12 +462,18 @@ test.describe("Grammar conjugations", () => {
     await expect(
       preview(page).getByText("Practice 1 new conjugation from 1 verb."),
     ).toBeVisible();
+    // The new verb has a lesson ahead, so a session can begin: with that lesson.
     await expect(
-      preview(page).getByRole("button", { name: "Start session" }),
-    ).toBeDisabled();
-    await expect(
-      preview(page).getByText("Practice sessions aren't available yet."),
+      preview(page).getByText(
+        "You'll begin with a short lesson that ends with a quiz.",
+      ),
     ).toBeVisible();
+    await expect(
+      preview(page).getByRole("link", { name: "Start session" }),
+    ).toHaveAttribute("href", `${SETUP}/session`);
+    await expect(verbRow(page, "hablar")).toContainText("Lesson first");
+    // Only a new verb has a lesson still to show: the rest are already in the progression.
+    await expect(verbRow(page, "comer")).not.toContainText("Lesson");
     // One tense so far, so there is nothing to filter by.
     await expect(page.getByRole("navigation", { name: "Tense" })).toHaveCount(
       0,
@@ -462,6 +498,14 @@ test.describe("Grammar conjugations", () => {
       .click();
     await expect(
       preview(page).getByText("Practice 1 mastered conjugation from 1 verb."),
+    ).toBeVisible();
+    // No lesson is ahead of a mastered verb, and practice sessions come later:
+    // Start says so instead of linking to a page with nothing to do.
+    await expect(
+      preview(page).getByRole("button", { name: "Start session" }),
+    ).toBeDisabled();
+    await expect(
+      preview(page).getByText("Practice sessions aren't available yet."),
     ).toBeVisible();
     const types = page.getByRole("navigation", { name: "Verb type" });
     await types.getByRole("link", { name: "Irregular verbs" }).click();

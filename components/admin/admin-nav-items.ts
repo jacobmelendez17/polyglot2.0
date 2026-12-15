@@ -52,6 +52,14 @@ const NAV: NavEntry[] = [
     href: "/admin/conjugations",
     resource: "conjugations",
   },
+  // Spec 28 Unit 4 — the lessons that teach them. Nested under /admin/conjugations
+  // like Levels/Groups under Curriculum, so the longest-prefix rule highlights this
+  // one on /admin/conjugations/lessons and its editors, and "Conjugations" on a verb.
+  {
+    label: "Conjugation lessons",
+    href: "/admin/conjugations/lessons",
+    resource: "conjugationLessons",
+  },
   // Spec 14 — official Polyglot decks. A writer may see them (the owner's
   // decision of 2026-10-14); an Admin creates and manages them.
   { label: "Decks", href: "/admin/decks", resource: "decks" },

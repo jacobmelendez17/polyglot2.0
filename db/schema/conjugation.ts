@@ -16,6 +16,7 @@ import {
 
 import { timestamps } from "./columns";
 import { curriculumStatusEnum, learningItems } from "./curriculum";
+import { languages } from "./languages";
 import { users } from "./users";
 
 /**
@@ -261,6 +262,144 @@ export const userConjugationProgress = pgTable(
       t.userId,
       t.languageId,
       t.nextReviewAt,
+    ),
+  ],
+);
+
+/**
+ * Which of the two lesson shapes spec 28 §8 describes a lesson is: `shared`
+ * (§8.1 — one regular lesson per ending and tense, taught once with the first
+ * eligible verb of that ending as the example) or `irregular` (§8.2 — one
+ * dedicated lesson per irregular verb and tense).
+ */
+export const conjugationLessonKindEnum = pgEnum("conjugation_lesson_kind", [
+  "shared",
+  "irregular",
+]);
+export type ConjugationLessonKind =
+  (typeof conjugationLessonKindEnum.enumValues)[number];
+
+/**
+ * One authored conjugation lesson (spec 28 §8, §16.3), the official teaching
+ * content a learner reads before the comprehension quiz. It carries no learner
+ * state, and it is not a learning item.
+ *
+ * - A **shared** lesson is addressed by `(language, tense, group_code)`, where
+ *   the group is a regular ending configured for the language (`ar`, `er`,
+ *   `ir`). Which verb is the lesson's example is decided per learner at
+ *   session time, never stored here.
+ * - An **irregular** lesson belongs to one verb's conjugation
+ *   (`conjugation_id`), so irregularity is classified per tense (§8.2).
+ *
+ * `content` is what learners read; `draft` is an unpublished edit to a lesson
+ * that is already live (the owner's "old version stays live" rule, the same one
+ * `verb_conjugation_drafts` applies to forms). A lesson is one document, so its
+ * draft is a second document on the same row rather than a second table. A
+ * lesson that has never been published has no draft: it is edited in place.
+ *
+ * `status` reuses the curriculum publication enum and defaults to `pending`:
+ * nothing is learner-visible until an Admin publishes it. `version` moves on
+ * every change (content, draft, status) and is the Admin editor's concurrency
+ * token.
+ *
+ * `(id, language_id)` is unique only so a completion can carry the language and
+ * have the database keep it honest, the way `user_conjugation_progress` does.
+ */
+export const conjugationLessons = pgTable(
+  "conjugation_lessons",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    languageId: uuid("language_id")
+      .notNull()
+      .references(() => languages.id, { onDelete: "restrict" }),
+    tenseCode: text("tense_code").notNull(),
+    kind: conjugationLessonKindEnum("kind").notNull(),
+    /** Shared lessons only: the regular ending group (`ar`). */
+    groupCode: text("group_code"),
+    /** Irregular lessons only: the conjugation this lesson teaches. */
+    conjugationId: uuid("conjugation_id").references(
+      () => verbConjugations.id,
+      { onDelete: "restrict" },
+    ),
+    status: curriculumStatusEnum("status").notNull().default("pending"),
+    content: jsonb("content").notNull(),
+    draft: jsonb("draft"),
+    version: integer("version").notNull().default(1),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("conjugation_lessons_id_language_key").on(t.id, t.languageId),
+    // One shared lesson per language, tense and group. A NULL group (an
+    // irregular lesson) never collides, so this constrains shared lessons only.
+    unique("conjugation_lessons_shared_key").on(
+      t.languageId,
+      t.tenseCode,
+      t.groupCode,
+    ),
+    // One lesson per conjugation; NULL (a shared lesson) never collides.
+    unique("conjugation_lessons_conjugation_key").on(t.conjugationId),
+    check(
+      "conjugation_lessons_kind_target",
+      sql`(${t.kind} = 'shared' and ${t.groupCode} is not null and ${t.conjugationId} is null)
+        or (${t.kind} = 'irregular' and ${t.conjugationId} is not null and ${t.groupCode} is null)`,
+    ),
+    check(
+      "conjugation_lessons_tense_code_not_blank",
+      sql`length(btrim(${t.tenseCode})) > 0`,
+    ),
+    check(
+      "conjugation_lessons_group_code_not_blank",
+      sql`${t.groupCode} is null or length(btrim(${t.groupCode})) > 0`,
+    ),
+    check(
+      "conjugation_lessons_content_is_object",
+      sql`jsonb_typeof(${t.content}) = 'object'`,
+    ),
+    check(
+      "conjugation_lessons_draft_is_object",
+      sql`${t.draft} is null or jsonb_typeof(${t.draft}) = 'object'`,
+    ),
+    check("conjugation_lessons_version_positive", sql`${t.version} > 0`),
+  ],
+);
+
+/**
+ * That one learner finished one lesson's comprehension quiz (spec 28 §8.4).
+ * Lesson completion is tracked apart from any verb's progression (§8.1: "Regular
+ * lesson completion must be tracked separately from individual verb
+ * progression"), so completing the shared -AR lesson does not enroll any verb
+ * and a later replay never touches this row (§7.4).
+ *
+ * The row is the proof; there is nothing to update. It references the lesson
+ * with `RESTRICT`, so a lesson somebody has completed cannot be deleted from
+ * under them — an Admin archives it instead, and the learner keeps their
+ * completion. `user_id` cascades with the account.
+ */
+export const userConjugationLessonCompletions = pgTable(
+  "user_conjugation_lesson_completions",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    lessonId: uuid("lesson_id").notNull(),
+    languageId: uuid("language_id").notNull(),
+    completedAt: timestamp("completed_at", { withTimezone: true }).notNull(),
+    ...timestamps(),
+  },
+  (t) => [
+    primaryKey({
+      name: "user_conjugation_lesson_completions_pkey",
+      columns: [t.userId, t.lessonId],
+    }),
+    foreignKey({
+      name: "user_conjugation_lesson_completions_lesson_language_fk",
+      columns: [t.lessonId, t.languageId],
+      foreignColumns: [conjugationLessons.id, conjugationLessons.languageId],
+    }).onDelete("restrict"),
+    // The setup page's read: every lesson one learner has completed in one language.
+    index("user_conjugation_lesson_completions_user_language_idx").on(
+      t.userId,
+      t.languageId,
     ),
   ],
 );

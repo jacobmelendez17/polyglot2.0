@@ -83,6 +83,7 @@ export function buildAdminConjugationEditor(
   return {
     id: model.verb.learningItemId,
     verb: {
+      languageId: model.verb.languageId,
       languageCode: model.verb.languageCode,
       term: model.verb.term,
       meaning: model.verb.meaning,
