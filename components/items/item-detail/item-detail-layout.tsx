@@ -5,6 +5,7 @@ import { InfoSummary } from "./info-summary";
 import { ItemDetailSection } from "./item-detail-section";
 import { ItemDetailShell } from "./item-detail-shell";
 import { ItemHero } from "./item-hero";
+import { GrammarPracticeProgress } from "./grammar-practice-progress";
 import { ProgressSection } from "./progress-section";
 import { ResourcesSection } from "./resources-section";
 import type { ReactNode } from "react";
@@ -16,6 +17,7 @@ import type {
   ItemDetailView,
   ItemNavigationView,
 } from "@/domains/curriculum";
+import type { VerbGrammarProgressView } from "@/domains/practice/conjugation";
 import type { ItemProgress } from "@/domains/progress";
 
 type ItemDetailLayoutProps = {
@@ -28,6 +30,12 @@ type ItemDetailLayoutProps = {
   /** Item page only — required whenever `mode` is `page`. */
   progress?: ItemProgress | null;
   levelUnlockedAt?: Date | null;
+  /**
+   * A verb's Grammar Practice progress (spec 28 §18), shown beneath its
+   * vocabulary progress. `null`/absent for everything that is not a verb the
+   * learner has a Grammar Practice standing in.
+   */
+  grammarProgress?: VerbGrammarProgressView | null;
   timeZone?: string;
   now?: Date;
   hrefForItem?: (itemId: string) => string;
@@ -74,6 +82,7 @@ export function ItemDetailLayout({
   status,
   progress = null,
   levelUnlockedAt = null,
+  grammarProgress = null,
   timeZone = "UTC",
   now,
   hrefForItem,
@@ -138,12 +147,17 @@ export function ItemDetailLayout({
 
       {mode === "page" ? (
         <ItemDetailSection id="progress" title="Your Progress">
-          <ProgressSection
-            progress={progress}
-            levelUnlockedAt={levelUnlockedAt}
-            timeZone={timeZone}
-            now={now ?? new Date()}
-          />
+          <div className="flex flex-col gap-8">
+            <ProgressSection
+              progress={progress}
+              levelUnlockedAt={levelUnlockedAt}
+              timeZone={timeZone}
+              now={now ?? new Date()}
+            />
+            {grammarProgress ? (
+              <GrammarPracticeProgress view={grammarProgress} />
+            ) : null}
+          </div>
         </ItemDetailSection>
       ) : null}
 

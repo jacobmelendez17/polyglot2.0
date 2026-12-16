@@ -57,6 +57,8 @@ export function ConjugationSetup({ view }: { view: ConjugationSetupView }) {
           <ConjugationFilters
             tenseOptions={view.tenseOptions}
             typeOptions={view.typeOptions}
+            sizeOptions={view.sizeOptions}
+            exerciseOptions={view.exerciseOptions}
           />
           <ConjugationVerbList
             verbs={view.verbs}

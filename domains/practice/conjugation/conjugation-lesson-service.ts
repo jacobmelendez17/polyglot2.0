@@ -63,7 +63,11 @@ import {
   type LearnerScope,
 } from "./conjugation-service";
 import { buildConjugationSessionHref } from "./conjugation-setup-params";
-import { planConjugationLessonSession } from "./conjugation-setup-view";
+import {
+  planConjugationExerciseSession,
+  planConjugationLessonSession,
+  type ConjugationSetupInput,
+} from "./conjugation-setup-view";
 import type { ConjugationSetupParams } from "./conjugation-types";
 
 /**
@@ -183,7 +187,6 @@ export async function startConjugationLessonSession(
   db: DbClient,
   input: StartConjugationLessonSessionInput,
 ): Promise<ConjugationLessonStartResult> {
-  const nowMs = input.nowMs ?? Date.now();
   const data = await loadConjugationSetupInput(db, {
     userId: input.userId,
     languageId: input.languageId,
@@ -193,11 +196,24 @@ export async function startConjugationLessonSession(
   if (data.status !== "ready") {
     return { kind: "unavailable", reason: data.status };
   }
+  return startLessonFromSetupInput(db, data.input, input);
+}
 
-  const { config } = data.input;
+/**
+ * The same, from a setup read that has already been made — so a visit that
+ * goes on to plan exercises when no lesson is ahead reads the learner's data
+ * once, not twice.
+ */
+export async function startLessonFromSetupInput(
+  db: DbClient,
+  setupInput: ConjugationSetupInput,
+  input: StartConjugationLessonSessionInput,
+): Promise<ConjugationLessonStartResult> {
+  const nowMs = input.nowMs ?? Date.now();
+  const { config } = setupInput;
   const requiredSubjectCodes = config.subjects.map((subject) => subject.code);
 
-  for (const entry of planConjugationLessonSession(data.input)) {
+  for (const entry of planConjugationLessonSession(setupInput)) {
     const lesson = await getPublishedLesson(db, {
       languageId: input.languageId,
       tenseCode: entry.ref.tenseCode,
@@ -566,6 +582,11 @@ export async function completeConjugationLesson(
             next.status === "ready"
               ? planConjugationLessonSession(next.input).length
               : 0;
+          // With no lesson left, the session goes on to its exercises.
+          const exerciseCount =
+            next.status === "ready"
+              ? planConjugationExerciseSession(next.input).length
+              : 0;
 
           // Safe identifiers and counts only — never the lesson's text or an answer.
           logger.info({
@@ -585,8 +606,14 @@ export async function completeConjugationLesson(
             accuracy: accuracyOf(state),
             alreadyCompleted: !recorded,
             remainingLessonCount,
-            nextHref:
+            nextStep:
               remainingLessonCount > 0
+                ? "lesson"
+                : exerciseCount > 0
+                  ? "exercises"
+                  : null,
+            nextHref:
+              remainingLessonCount > 0 || exerciseCount > 0
                 ? buildConjugationSessionHref(state.params)
                 : null,
           } satisfies ConjugationLessonCompletionResult;

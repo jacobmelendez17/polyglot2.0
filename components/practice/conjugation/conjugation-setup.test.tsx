@@ -113,6 +113,11 @@ function view(
       },
     ],
     lessons: { published: PUBLISHED_LESSONS, completed: [] },
+    // Stage 2 is practiced with simple sentences; without a published set the
+    // due item would wait instead of being reviewable.
+    sentenceSets: [
+      { learningItemId: id(2), tenseCode: PRESENT, kind: "simple" },
+    ],
     params: { ...DEFAULT_PARAMS, ...params },
     ...overrides,
   });
@@ -282,7 +287,9 @@ describe("ConjugationSetup — verbs and states", () => {
 
     expect(within(row("beber")).getByText("Irregular")).toBeInTheDocument();
     expect(within(row("hablar")).getByText("Regular")).toBeInTheDocument();
-    expect(within(row("comer")).getByText("Stage 2")).toBeInTheDocument();
+    expect(
+      within(row("comer")).getByText("Stage 2 · Simple sentences"),
+    ).toBeInTheDocument();
     expect(
       within(row("vivir")).getByText("Next review in 3 days"),
     ).toBeInTheDocument();
@@ -484,7 +491,7 @@ describe("ConjugationSetup — session preview", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("disables Start with the reason once every lesson is done", () => {
+  it("keeps Start open once every lesson is done, leading on to the practice", () => {
     renderSetup(
       { mode: "mixed" },
       {
@@ -496,13 +503,41 @@ describe("ConjugationSetup — session preview", () => {
     );
 
     const preview = screen.getByRole("region", { name: "Session preview" });
+    expect(
+      within(preview).getByText(
+        "Practice 1 new conjugation and 1 review from 2 verbs.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(preview).queryByText(/lesson/)).not.toBeInTheDocument();
+    expect(
+      within(preview).getByRole("link", { name: "Start session" }),
+    ).toHaveAttribute("href", "/practice/conjugation/session?mode=mixed");
+  });
+
+  it("opens Start for reviews, which have their exercise but no lesson", () => {
+    renderSetup({ mode: "review" });
+
+    const preview = screen.getByRole("region", { name: "Session preview" });
+    expect(
+      within(preview).getByRole("link", { name: "Start session" }),
+    ).toHaveAttribute("href", "/practice/conjugation/session?mode=review");
+    expect(
+      within(preview).queryByRole("button", { name: "Start session" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("disables Start with the reason when the pool has nothing to practice with", () => {
+    // Mastered items, practiced with sentences nobody has written yet.
+    renderSetup({ mode: "mastered", exercise: "complex" });
+
+    const preview = screen.getByRole("region", { name: "Session preview" });
     const start = within(preview).getByRole("button", {
       name: "Start session",
     });
     expect(start).toBeDisabled();
     expect(
       within(preview).getByText(
-        "You've finished the lessons for these conjugations. Practice sessions aren't available yet.",
+        "There is nothing to practice with these settings yet.",
       ),
     ).toBeInTheDocument();
     expect(start).toHaveAttribute(
@@ -512,18 +547,6 @@ describe("ConjugationSetup — session preview", () => {
     expect(
       within(preview).queryByRole("link", { name: "Start session" }),
     ).not.toBeInTheDocument();
-  });
-
-  it("disables Start for a pool with nothing to start, such as reviews", () => {
-    renderSetup({ mode: "review" });
-
-    const preview = screen.getByRole("region", { name: "Session preview" });
-    expect(
-      within(preview).getByRole("button", { name: "Start session" }),
-    ).toBeDisabled();
-    expect(
-      within(preview).getByText("Practice sessions aren't available yet."),
-    ).toBeInTheDocument();
   });
 
   it("tells a new item's lesson apart in the verb list", () => {
@@ -618,5 +641,84 @@ describe("ConjugationSetup — empty states", () => {
     expect(
       screen.queryByText("No verbs match these filters."),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("ConjugationSetup — practice sessions (spec 28 Unit 5)", () => {
+  it("tells an item waiting for content apart in words — never as locked — and keeps its stage", () => {
+    renderSetup({ mode: "review" }, { sentenceSets: [] });
+
+    const waiting = within(row("comer"));
+    expect(waiting.getByText("Content not available yet")).toBeInTheDocument();
+    expect(waiting.queryByText("Locked")).not.toBeInTheDocument();
+    expect(waiting.getByText("Stage 2 · Simple sentences")).toBeInTheDocument();
+
+    const overview = screen.getByRole("region", { name: "Where you stand" });
+    expect(
+      within(overview).getByText("Content not available yet"),
+    ).toBeInTheDocument();
+  });
+
+  it("shows no waiting count when nothing is waiting", () => {
+    renderSetup();
+
+    const overview = screen.getByRole("region", { name: "Where you stand" });
+    expect(
+      within(overview).queryByText("Content not available yet"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("offers the session sizes, and what Mastered items are practiced with where they can be chosen", () => {
+    renderSetup({ mode: "mastered" });
+
+    const size = screen.getByRole("navigation", { name: "Session size" });
+    expect(
+      within(size).getByRole("link", { name: "10 items" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(within(size).getByRole("link", { name: "5 items" })).toHaveAttribute(
+      "href",
+      "/practice/conjugation?mode=mastered&size=5",
+    );
+    const exercise = screen.getByRole("navigation", {
+      name: "Practice mastered items with",
+    });
+    expect(
+      within(exercise).getByRole("link", { name: "Chart" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(
+      within(exercise).getByRole("link", { name: "All three" }),
+    ).toHaveAttribute(
+      "href",
+      "/practice/conjugation?mode=mastered&exercise=all",
+    );
+  });
+
+  it("leaves out the Mastered choice where no Mastered item can be practiced", () => {
+    renderSetup({ mode: "new" });
+
+    expect(
+      screen.getByRole("navigation", { name: "Session size" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("navigation", {
+        name: "Practice mastered items with",
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("carries the chosen size and exercise through Specific mode's form", () => {
+    renderSetup({ mode: "specific", size: 20, exercise: "all" });
+
+    const form = screen
+      .getByRole("button", { name: "Update selection" })
+      .closest("form")!;
+    expect(form.querySelector('input[name="size"]')).toHaveAttribute(
+      "value",
+      "20",
+    );
+    expect(form.querySelector('input[name="exercise"]')).toHaveAttribute(
+      "value",
+      "all",
+    );
   });
 });

@@ -517,31 +517,36 @@ test.describe("Grammar conjugation lessons", () => {
     await expect(page.getByRole("link", { name: "Next lesson" })).toHaveCount(
       0,
     );
+    // What follows the last lesson is the practice it was for.
+    await expect(
+      page.getByRole("link", { name: "Start practice" }),
+    ).toHaveCount(1);
     expect(await readCompletions()).toHaveLength(2);
 
     // ---- The setup page has moved on ---------------------------------------
     await page.getByRole("link", { name: "Back to Grammar Practice" }).click();
     await expect(page).toHaveURL(new RegExp(`${SETUP}$`));
+    // No lesson is left, so what is ahead is each new verb's first chart.
     await expect(
-      preview(page).getByText(
-        "You've finished the lessons for these conjugations. Practice sessions aren't available yet.",
-      ),
+      preview(page).getByText("Practice 2 new conjugations from 2 verbs."),
     ).toBeVisible(SLOW);
+    await expect(preview(page).getByText(/short lessons?/)).toHaveCount(0);
     await expect(
-      preview(page).getByRole("button", { name: "Start session" }),
-    ).toBeDisabled();
+      preview(page).getByRole("link", { name: "Start session" }),
+    ).toHaveAttribute("href", SESSION);
     await expect(verbRow(page, "hablar")).toContainText("Lesson done");
     await expect(verbRow(page, "tener")).toContainText("Lesson done");
 
     const lessons = page.getByRole("region", { name: "Your lessons" });
     await expect(lessons.getByRole("link")).toHaveCount(2);
 
-    // ---- A session with nothing left says so -------------------------------
+    // ---- A session with no lesson left begins with the practice ------------
     await page.goto(SESSION);
+    await expect(page.getByText("Exercise 1 of 2")).toBeVisible(SLOW);
     await expect(
-      page.getByRole("heading", { level: 1, name: "No lessons waiting" }),
-    ).toBeVisible(SLOW);
-    await page.getByRole("link", { name: "Back to Grammar Practice" }).click();
+      page.getByRole("heading", { level: 1, name: "hablar" }),
+    ).toBeVisible();
+    await page.goto(SETUP);
     await expect(page).toHaveURL(new RegExp(`${SETUP}$`));
 
     // ---- Reading a lesson again: the lesson only, nothing recorded ---------

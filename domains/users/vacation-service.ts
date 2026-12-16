@@ -1,4 +1,5 @@
 import { db } from "@/db/client";
+import { applyConjugationVacationSchedulingAdjustment } from "@/domains/practice/conjugation/conjugation-attempt-repository";
 import { applyVacationSchedulingAdjustment } from "@/domains/progress/repository";
 import { applyGhostVacationSchedulingAdjustment } from "@/domains/srs/ghost-repository";
 import { getRateLimiter } from "@/providers/rate-limit";
@@ -45,10 +46,10 @@ export async function enableVacationMode(
  * actually gets applied to real progress rows. Closing the vacation period
  * and reconciling every affected `next_review_at` — both normal items and,
  * per spec 20's "Vacation and Ghosts" ("Apply equivalent freeze behavior to
- * Ghost Review due dates"), due Ghost reviews — happen in one transaction:
- * "schedule adjustment at vacation end must happen exactly once" requires
- * all three to commit together or not at all, not writes a crash between
- * them could split.
+ * Ghost Review due dates"), due Ghost reviews, and (spec 28) Grammar Practice
+ * review dates — happen in one transaction: "schedule adjustment at vacation
+ * end must happen exactly once" requires all of them to commit together or
+ * not at all, not writes a crash between them could split.
  *
  * Returns `null` when there was nothing active to close (already off);
  * the reconciliation steps are skipped entirely in that case, which is what
@@ -66,6 +67,13 @@ export async function disableVacationMode(
 
     await applyVacationSchedulingAdjustment(tx, userId, closed.startedAt, now);
     await applyGhostVacationSchedulingAdjustment(
+      tx,
+      userId,
+      closed.startedAt,
+      now,
+    );
+    // Grammar Practice review dates freeze the same way (spec 28 §23).
+    await applyConjugationVacationSchedulingAdjustment(
       tx,
       userId,
       closed.startedAt,

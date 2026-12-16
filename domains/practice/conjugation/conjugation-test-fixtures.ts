@@ -3,9 +3,11 @@ import { eq, inArray } from "drizzle-orm";
 import type { DbClient } from "@/db/client";
 import {
   conjugationLessons,
+  conjugationSentences,
   languages,
   learningItems,
   levels,
+  userConjugationAttempts,
   userConjugationLessonCompletions,
   userConjugationProgress,
   userItemProgress,
@@ -147,6 +149,14 @@ export async function deleteLevelFixture(
   const itemIds = items.map((item) => item.id);
 
   if (itemIds.length > 0) {
+    // Exercises (their answers go with them) and sentences reference the
+    // verb with `restrict`, like the progress below.
+    await db
+      .delete(userConjugationAttempts)
+      .where(inArray(userConjugationAttempts.learningItemId, itemIds));
+    await db
+      .delete(conjugationSentences)
+      .where(inArray(conjugationSentences.learningItemId, itemIds));
     await db
       .delete(userConjugationProgress)
       .where(inArray(userConjugationProgress.learningItemId, itemIds));
@@ -512,4 +522,94 @@ export async function setConjugationProgress(
     stage,
     nextReviewAt,
   });
+}
+
+/** One practice sentence for a verb, tense and subject. `text` must carry exactly one `___`. */
+export async function createSentence(
+  db: DbClient,
+  {
+    languageId,
+    learningItemId,
+    tenseCode = "present_indicative",
+    subjectCode,
+    kind,
+    status = "published",
+    text,
+    translation = `${subjectCode} translated`,
+    answer,
+    acceptedVariations = [],
+    availableFromLevel = 1,
+  }: {
+    languageId: string;
+    learningItemId: string;
+    tenseCode?: string;
+    subjectCode: string;
+    kind: "simple" | "complex";
+    status?: CurriculumStatus;
+    text?: string;
+    translation?: string;
+    answer: string;
+    acceptedVariations?: readonly string[];
+    availableFromLevel?: number;
+  },
+): Promise<string> {
+  const [row] = await db
+    .insert(conjugationSentences)
+    .values({
+      languageId,
+      learningItemId,
+      tenseCode,
+      subjectCode,
+      kind,
+      status,
+      text: text ?? `${subjectCode} ___ ahora.`,
+      translation,
+      answer,
+      acceptedVariations: [...acceptedVariations],
+      availableFromLevel,
+    })
+    .returning({ id: conjugationSentences.id });
+  return row!.id;
+}
+
+/**
+ * One sentence per subject — the set a Stage 2 or 3 exercise is built from.
+ * `forms` gives the answer for each subject, so a test can type the right ones.
+ */
+export async function createSentenceSet(
+  db: DbClient,
+  {
+    languageId,
+    learningItemId,
+    kind,
+    forms,
+    status = "published",
+    availableFromLevel = 1,
+    tenseCode = "present_indicative",
+  }: {
+    languageId: string;
+    learningItemId: string;
+    kind: "simple" | "complex";
+    forms: Readonly<Record<string, string>>;
+    status?: CurriculumStatus;
+    availableFromLevel?: number;
+    tenseCode?: string;
+  },
+): Promise<string[]> {
+  const ids: string[] = [];
+  for (const subject of getConjugationConfig(SPANISH_CODE)!.subjects) {
+    ids.push(
+      await createSentence(db, {
+        languageId,
+        learningItemId,
+        tenseCode,
+        subjectCode: subject.code,
+        kind,
+        status,
+        answer: forms[subject.code] ?? `${subject.code}-form`,
+        availableFromLevel,
+      }),
+    );
+  }
+  return ids;
 }

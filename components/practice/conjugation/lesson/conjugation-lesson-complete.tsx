@@ -12,14 +12,14 @@ type ConjugationLessonCompleteProps = {
 /**
  * The lesson is done and recorded (spec 28 §8). Plain and short: what was
  * learned, how the quiz went, and what is next — another lesson when one is
- * waiting, otherwise the way back. It does not promise practice: practice
- * sessions are a later part of Grammar Practice, and the setup page says so.
+ * waiting, the session's exercises once the lessons are done (a new item's
+ * first chart comes straight after its lesson), otherwise the way back.
  */
 export function ConjugationLessonComplete({
   completion,
   setupHref,
 }: ConjugationLessonCompleteProps) {
-  const { remainingLessonCount: remaining, nextHref } = completion;
+  const { remainingLessonCount: remaining, nextHref, nextStep } = completion;
 
   return (
     <div className="mx-auto flex min-h-svh max-w-md flex-col items-center justify-center gap-6 px-4 py-10 text-center">
@@ -47,14 +47,18 @@ export function ConjugationLessonComplete({
       <p className="text-sm text-foreground" aria-live="polite">
         {remaining > 0
           ? `${remaining} more ${remaining === 1 ? "lesson is" : "lessons are"} waiting in this session.`
-          : "That was the last lesson in this session."}
+          : nextStep === "exercises"
+            ? "That was the last lesson in this session. Time to practice what you learned."
+            : "That was the last lesson in this session."}
       </p>
 
       <div className="flex w-full flex-col gap-2">
         {nextHref ? (
           <>
             <Button asChild size="lg" variant="secondary" className="w-full">
-              <Link href={nextHref}>Next lesson</Link>
+              <Link href={nextHref}>
+                {nextStep === "exercises" ? "Start practice" : "Next lesson"}
+              </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="w-full">
               <Link href={setupHref}>Back to Grammar Practice</Link>

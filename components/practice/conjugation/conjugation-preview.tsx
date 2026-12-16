@@ -8,11 +8,10 @@ import type { ConjugationSessionPreviewView } from "@/domains/practice/conjugati
  * to practice". The sentence is the server's answer for the mode and filters
  * in the URL.
  *
- * Start is a link to the session whenever the server says a lesson is waiting,
- * and otherwise a disabled button with the reason beside it: practice
- * exercises are a later part of spec 28, so with no lesson ahead there is
- * nothing to start, and a button that did nothing would be worse than one that
- * says so.
+ * Start is a link to the session whenever the server says a lesson or an
+ * exercise is waiting, and otherwise a disabled button with the reason beside
+ * it: with nothing to practice there is nothing to start, and a button that did
+ * nothing would be worse than one that says so.
  */
 export function ConjugationPreview({
   preview,

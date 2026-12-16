@@ -12,6 +12,7 @@ import {
   resetContentTypeReviews,
   resetDismissedWarnings,
   resetEntireAccount,
+  resetGrammarPractice,
   resetToLevel,
   setManualStreak,
 } from "@/domains/danger-zone/server";
@@ -73,6 +74,52 @@ export async function resetContentTypeReviewsAction(
       error: {
         code: "UNKNOWN",
         message: "Could not complete the reset. Please try again.",
+      },
+    };
+  }
+}
+
+const resetGrammarPracticeInputSchema = z.object({
+  idempotencyKey: z.string().min(1),
+});
+
+/** Spec 28 §19 — Reset Grammar Practice, for the learner's active language. */
+export async function resetGrammarPracticeAction(
+  input: z.infer<typeof resetGrammarPracticeInputSchema>,
+): Promise<ActionResult<{ affectedItemCount: number }>> {
+  try {
+    const parsed = resetGrammarPracticeInputSchema.parse(input);
+    const user = await requireUser();
+
+    const result = await resetGrammarPractice({
+      userId: user.id,
+      languageId: user.activeLanguageId,
+      idempotencyKey: parsed.idempotencyKey,
+    });
+
+    revalidatePath("/settings/danger");
+    revalidatePath("/practice", "layout");
+
+    return { ok: true, data: result };
+  } catch (error) {
+    if (error instanceof AppError) {
+      return { ok: false, error: { code: error.code, message: error.message } };
+    }
+    if (error instanceof z.ZodError) {
+      return {
+        ok: false,
+        error: {
+          code: "VALIDATION_FAILED",
+          message: error.issues[0]?.message ?? "That request isn't valid.",
+        },
+      };
+    }
+    console.error("Unexpected reset grammar practice action error", error);
+    return {
+      ok: false,
+      error: {
+        code: "UNKNOWN",
+        message: "Could not reset Grammar Practice. Please try again.",
       },
     };
   }

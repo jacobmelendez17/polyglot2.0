@@ -161,6 +161,7 @@ export const COMPLETION: ConjugationLessonCompletionResult = {
   accuracy: 83,
   alreadyCompleted: false,
   remainingLessonCount: 0,
+  nextStep: null,
   nextHref: null,
 };
 

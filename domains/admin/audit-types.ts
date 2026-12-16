@@ -108,6 +108,14 @@ export const ADMIN_AUDIT_ACTIONS = [
   "CONJUGATION_LESSON_ARCHIVED",
   "CONJUGATION_LESSON_RESTORED",
   "CONJUGATION_LESSON_DRAFT_DISCARDED",
+  // Spec 28 — Grammar Practice practice sentences (§16.4): the learner-facing
+  // sentences a Stage 2 or 3 exercise is built from. A sentence is edited in
+  // place (there is no draft layer), so each event records what it was before.
+  "CONJUGATION_SENTENCE_SAVED",
+  "CONJUGATION_SENTENCE_PUBLISHED",
+  "CONJUGATION_SENTENCE_ARCHIVED",
+  "CONJUGATION_SENTENCE_RESTORED",
+  "CONJUGATION_SENTENCE_DELETED",
 ] as const;
 
 export type AdminAuditAction = (typeof ADMIN_AUDIT_ACTIONS)[number];

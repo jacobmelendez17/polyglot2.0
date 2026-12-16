@@ -5,6 +5,7 @@ import { DeleteAccountPanel } from "@/components/settings/danger/delete-account-
 import { ManualStreakPanel } from "@/components/settings/danger/manual-streak-panel";
 import { ResetDismissedWarningsPanel } from "@/components/settings/danger/reset-dismissed-warnings-panel";
 import { ResetEntireAccountPanel } from "@/components/settings/danger/reset-entire-account-panel";
+import { ResetGrammarPracticePanel } from "@/components/settings/danger/reset-grammar-practice-panel";
 import { ResetToLevelPanel } from "@/components/settings/danger/reset-to-level-panel";
 import { getLevelsByLanguage } from "@/domains/curriculum/server";
 import {
@@ -57,6 +58,15 @@ export default async function DangerZoneSettingsPage() {
         <div className="mt-4">
           <ContentTypeResetPanel contentType="grammar" />
           <ContentTypeResetPanel contentType="vocabulary" />
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-destructive/40 bg-card p-6">
+        <h2 className="font-heading text-lg font-semibold text-destructive">
+          Grammar Practice
+        </h2>
+        <div className="mt-4">
+          <ResetGrammarPracticePanel />
         </div>
       </div>
 

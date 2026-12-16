@@ -70,6 +70,11 @@ export function summarizeConjugationUnlock(
  *    show. The lesson never gates an item already in the progression — that
  *    learner has been past the gate.
  * 5. Otherwise it is in the progression (due or scheduled) or brand new.
+ * 6. An item that is due but whose stage asks for an exercise with no
+ *    published content (sentences for Stage 2 or 3) is `waiting`: it stays at
+ *    its stage, is never skipped or mastered for want of content, and is
+ *    practiced as soon as the content exists. An item still scheduled is simply
+ *    scheduled — it is not due, so nothing is waiting yet.
  *
  * A stage-1/2/3 item with no `nextReviewAt` is treated as due: nothing has
  * told it to wait, and a review that can never be due would be unreachable.
@@ -80,19 +85,25 @@ export function resolveConjugationItemState({
   lesson,
   progress,
   now,
+  nextExerciseAvailable = true,
 }: {
   isVerbEligible: boolean;
   hasContent: boolean;
   lesson: ConjugationLessonStanding;
   progress: Pick<ConjugationProgressEntry, "stage" | "nextReviewAt"> | null;
   now: Date;
+  /** Whether the exercise this item's stage asks for has published content. The chart always does once `hasContent` is true. */
+  nextExerciseAvailable?: boolean;
 }): ConjugationItemState {
   if (!isVerbEligible) return "locked";
   if (progress?.stage === "mastered") return "mastered";
   if (!hasContent) return "unavailable";
   if (!progress) return lesson === "not_ready" ? "unavailable" : "new";
-  return progress.nextReviewAt !== null &&
+  if (
+    progress.nextReviewAt !== null &&
     progress.nextReviewAt.getTime() > now.getTime()
-    ? "scheduled"
-    : "reviewable";
+  ) {
+    return "scheduled";
+  }
+  return nextExerciseAvailable ? "reviewable" : "waiting";
 }

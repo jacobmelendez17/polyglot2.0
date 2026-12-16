@@ -1026,6 +1026,7 @@ describe("completeConjugationLesson", () => {
       alreadyCompleted: false,
       // `er` and the verb with its own lesson are still ahead.
       remainingLessonCount: 2,
+      nextStep: "lesson",
       nextHref: buildConjugationSessionHref(PARAMS),
     });
     expect(mocks.insertLessonCompletion).toHaveBeenCalledTimes(1);
@@ -1095,7 +1096,7 @@ describe("completeConjugationLesson", () => {
     expect(result.accuracy).toBe(86);
   });
 
-  it("offers no next session when no lesson is left", async () => {
+  it("goes on to the session's exercises when no lesson is left", async () => {
     mocks.loadConjugationSetupInput.mockImplementation(
       async (client: DbClient) =>
         ready(
@@ -1109,7 +1110,35 @@ describe("completeConjugationLesson", () => {
 
     const result = await complete((await quizToTheEnd()).token);
 
-    expect(result).toMatchObject({ remainingLessonCount: 0, nextHref: null });
+    // Each new verb's first chart comes straight after its lesson.
+    expect(result).toMatchObject({
+      remainingLessonCount: 0,
+      nextStep: "exercises",
+      nextHref: buildConjugationSessionHref(PARAMS),
+    });
+  });
+
+  it("offers no next session when neither a lesson nor an exercise is left", async () => {
+    mocks.loadConjugationSetupInput.mockImplementation(
+      async (client: DbClient) =>
+        ready(
+          client === TX
+            ? setupInput({
+                verbs: [],
+                content: [],
+                lessons: { published: POOL_LESSONS, completed: POOL_LESSONS },
+              })
+            : setupInput(),
+        ),
+    );
+
+    const result = await complete((await quizToTheEnd()).token);
+
+    expect(result).toMatchObject({
+      remainingLessonCount: 0,
+      nextStep: null,
+      nextHref: null,
+    });
   });
 
   it("offers no next session when Grammar Practice is no longer open to the learner", async () => {
@@ -1122,7 +1151,11 @@ describe("completeConjugationLesson", () => {
 
     const result = await complete((await quizToTheEnd()).token);
 
-    expect(result).toMatchObject({ remainingLessonCount: 0, nextHref: null });
+    expect(result).toMatchObject({
+      remainingLessonCount: 0,
+      nextStep: null,
+      nextHref: null,
+    });
   });
 
   it("says so, and keeps the first date, when the lesson was already on record", async () => {

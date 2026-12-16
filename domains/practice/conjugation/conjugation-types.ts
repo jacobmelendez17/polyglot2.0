@@ -40,6 +40,33 @@ export type ConjugationTypeFilter = (typeof CONJUGATION_TYPE_FILTERS)[number];
 export const ALL_TENSES = "all";
 
 /**
+ * The three exercises a stage asks for (spec 28 §9): the chart for Stage 1,
+ * simple sentences for Stage 2, complex sentences for Stage 3. Mirrors the
+ * `conjugation_exercise_kind` database enum, like the stages above.
+ */
+export const CONJUGATION_EXERCISE_KINDS = [
+  "chart",
+  "simple",
+  "complex",
+] as const;
+export type ConjugationExerciseKind =
+  (typeof CONJUGATION_EXERCISE_KINDS)[number];
+
+/** How many items (a verb in a tense) one session practices. The presets of spec 28 §7; 10 is the default and is left out of URLs. */
+export const CONJUGATION_SESSION_SIZES = [5, 10, 20] as const;
+export type ConjugationSessionSize = (typeof CONJUGATION_SESSION_SIZES)[number];
+
+/** What a Mastered item is practiced with: one exercise, or all three. Mastered practice is supplemental and changes nothing. */
+export const CONJUGATION_MASTERED_EXERCISES = [
+  "chart",
+  "simple",
+  "complex",
+  "all",
+] as const;
+export type ConjugationMasteredExercise =
+  (typeof CONJUGATION_MASTERED_EXERCISES)[number];
+
+/**
  * Where one verb in one tense stands for a learner. Spec 28 §7.3 requires the
  * interface to distinguish "unavailable, locked, new, reviewable, and
  * mastered"; `scheduled` is the sixth, unavoidable state — in the progression
@@ -57,6 +84,13 @@ export type ConjugationItemState =
   | "reviewable"
   /** In the progression, not due yet. */
   | "scheduled"
+  /**
+   * In the progression and due, but the exercise its stage asks for has no
+   * published content yet (sentences for Stage 2 or 3). It waits at its stage —
+   * never skipped, never mastered for want of content — and is shown as
+   * "Content not available yet", not "Locked".
+   */
+  | "waiting"
   /** Completed all three stages. */
   | "mastered";
 
@@ -114,6 +148,10 @@ export type ConjugationSetupParams = {
   type: ConjugationTypeFilter;
   /** The verbs ticked in Specific mode: UUIDs, lower-cased, de-duplicated, in the order given. */
   verbIds: string[];
+  /** Items per session. Absent means the default of 10: a default is never written into a URL or a parsed value. */
+  size?: ConjugationSessionSize;
+  /** What Mastered items are practiced with. Absent means the default, the chart. */
+  exercise?: ConjugationMasteredExercise;
 };
 
 export type ConjugationItemView = {
@@ -157,6 +195,8 @@ export type ConjugationOverviewView = {
   newCount: number;
   reviewCount: number;
   scheduledCount: number;
+  /** In the progression and due, but waiting for practice sentences to be written. */
+  waitingCount: number;
   lockedCount: number;
   masteredCount: number;
   tenseLabels: string[];
@@ -190,13 +230,14 @@ export type ConjugationSessionPreviewView = {
   verbCount: number;
   /** One plain sentence: what the session would contain, or why there is nothing to practice. */
   summary: string;
-  /** How many lessons the session would begin with: one per pattern or irregular verb among its new items that the learner has not taken yet. */
+  /** How many lessons the session would begin with: one per pattern or irregular verb among its selected new items that the learner has not taken yet. */
   lessonCount: number;
+  /** How many items the session would practice: the pool, cut to the chosen session size. */
+  sessionItemCount: number;
   /**
-   * Where Start goes, or `null` when there is nothing to start. Today a
-   * session is its lessons: practice exercises are a later unit of spec 28, so
-   * only a session with a lesson ahead can start. Exactly one of this and
-   * `startUnavailableReason` is set.
+   * Where Start goes, or `null` when there is nothing to start. A session is
+   * its lessons first and then its exercises, so Start is offered whenever
+   * either is ahead. Exactly one of this and `startUnavailableReason` is set.
    */
   startHref: string | null;
   /** Why Start is disabled; `null` when `startHref` is set. */
@@ -222,6 +263,10 @@ export type ConjugationReadyView = {
   modes: ConjugationModeOptionView[];
   tenseOptions: ConjugationFilterOptionView[];
   typeOptions: ConjugationFilterOptionView[];
+  /** How many items one session practices, as links. The learner's choice is never saved: it lives in the URL. */
+  sizeOptions: ConjugationFilterOptionView[];
+  /** What Mastered items are practiced with, as links; empty when the mode has no Mastered items to practice. */
+  exerciseOptions: ConjugationFilterOptionView[];
   verbs: ConjugationVerbRowView[];
   /** The verb list was cut at its limit, so the overview counts cover the listed verbs only. */
   isVerbListTruncated: boolean;

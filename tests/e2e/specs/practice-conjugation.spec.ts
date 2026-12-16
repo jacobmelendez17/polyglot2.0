@@ -10,6 +10,7 @@ import {
   createConjugation,
   createLearnedVerb,
   createLevel,
+  createSentenceSet,
   deleteLevelFixture,
   setConjugationProgress,
 } from "@/domains/practice/conjugation/conjugation-test-fixtures";
@@ -49,6 +50,8 @@ type PlannedVerb = {
   term: string;
   stage: SrsStage;
   content?: "regular" | "irregular";
+  /** A complete published set of practice sentences of this kind — what a Stage 2 or 3 verb needs to be practiced rather than wait. */
+  sentences?: "simple" | "complex";
   progress?: {
     stage: "stage_1" | "stage_2" | "stage_3" | "mastered";
     dueIn: number | null;
@@ -105,6 +108,14 @@ async function seed(
           languageId,
           learningItemId,
           classification: verb.content,
+        });
+      }
+      if (verb.sentences) {
+        await createSentenceSet(db, {
+          languageId,
+          learningItemId,
+          kind: verb.sentences,
+          forms: {},
         });
       }
       if (verb.progress) {
@@ -375,6 +386,7 @@ test.describe("Grammar conjugations", () => {
           term: "comer",
           stage: "familiar_2",
           content: "regular",
+          sentences: "simple",
           progress: { stage: "stage_2", dueIn: -DAY },
         },
         {
@@ -499,14 +511,16 @@ test.describe("Grammar conjugations", () => {
     await expect(
       preview(page).getByText("Practice 1 mastered conjugation from 1 verb."),
     ).toBeVisible();
-    // No lesson is ahead of a mastered verb, and practice sessions come later:
-    // Start says so instead of linking to a page with nothing to do.
+    // No lesson is ahead of a mastered verb, but it can be practiced again
+    // (the chart, unless another exercise is chosen): Start is open.
     await expect(
-      preview(page).getByRole("button", { name: "Start session" }),
-    ).toBeDisabled();
+      preview(page).getByRole("link", { name: "Start session" }),
+    ).toHaveAttribute("href", `${SETUP}/session?mode=mastered`);
     await expect(
-      preview(page).getByText("Practice sessions aren't available yet."),
-    ).toBeVisible();
+      page
+        .getByRole("navigation", { name: "Practice mastered items with" })
+        .getByRole("link", { name: "Chart", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
     const types = page.getByRole("navigation", { name: "Verb type" });
     await types.getByRole("link", { name: "Irregular verbs" }).click();
     await expect(page.locator('ul[aria-label="Your verbs"] > li')).toHaveCount(

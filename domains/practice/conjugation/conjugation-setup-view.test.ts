@@ -9,7 +9,9 @@ import type { SrsStage } from "@/domains/srs";
 
 import {
   buildConjugationSetupView,
+  planConjugationExerciseSession,
   planConjugationLessonSession,
+  resolveConjugationItems,
   type ConjugationSetupInput,
 } from "./conjugation-setup-view";
 import type {
@@ -166,6 +168,11 @@ function ready(view: ConjugationSetupView): ConjugationReadyView {
   return view;
 }
 
+/** A complete set of published practice sentences (one per subject) a learner may be given. */
+function sentenceSet(n: number, kind: "simple" | "complex") {
+  return { learningItemId: id(n), tenseCode: PRESENT, kind };
+}
+
 /** A learner with one verb in every state, in one tense. */
 function everyState() {
   return {
@@ -184,6 +191,9 @@ function everyState() {
       progress(3, "stage_1", IN_THREE_DAYS),
       progress(4, "mastered", null),
     ],
+    // Stage 2 is practiced with simple sentences, so the item that is due has a
+    // complete set of them: without one it would be waiting, not reviewable.
+    sentenceSets: [sentenceSet(2, "simple")],
   };
 }
 
@@ -448,24 +458,50 @@ describe("buildConjugationSetupView — modes and the session preview", () => {
     );
   });
 
-  it("offers Start only when a lesson is ahead, and says why otherwise", () => {
+  it("offers Start when a lesson or an exercise is ahead, and says why otherwise", () => {
     expect(preview("new")).toMatchObject({
       lessonCount: 1,
+      sessionItemCount: 1,
       startHref: "/practice/conjugation/session",
       startUnavailableReason: null,
     });
-    // Reviews have no lesson to take, and practice exercises are a later unit.
+    // A review has no lesson to take, but it has its exercise.
     expect(preview("review")).toMatchObject({
       lessonCount: 0,
-      startHref: null,
-      startUnavailableReason: "Practice sessions aren't available yet.",
+      sessionItemCount: 1,
+      startHref: "/practice/conjugation/session?mode=review",
+      startUnavailableReason: null,
     });
     expect(
       ready(build({ verbs: [verb(1, "hablar", "beginner_1")] })).preview,
     ).toMatchObject({
+      sessionItemCount: 0,
       startHref: null,
       startUnavailableReason:
         "There is nothing to practice with these settings.",
+    });
+  });
+
+  it("offers no Start for mastered items that have no exercise of the kind chosen", () => {
+    // Mastered practice is the chart unless the learner picks sentences, and a
+    // verb with no published set of them has nothing to give.
+    const mastered = (exercise: "chart" | "simple") =>
+      ready(
+        build({
+          ...everyState(),
+          params: { mode: "mastered", exercise },
+        }),
+      ).preview;
+
+    expect(mastered("chart")).toMatchObject({
+      totalCount: 1,
+      startHref: "/practice/conjugation/session?mode=mastered",
+    });
+    expect(mastered("simple")).toMatchObject({
+      totalCount: 1,
+      startHref: null,
+      startUnavailableReason:
+        "There is nothing to practice with these settings yet.",
     });
   });
 
@@ -815,7 +851,7 @@ describe("buildConjugationSetupView — lessons before first practice", () => {
     ]);
   });
 
-  it("offers no Start once every lesson is done, and says so", () => {
+  it("offers Start for the practice once every lesson is done, with no lesson in front of it", () => {
     const view = ready(
       build({
         ...twoAr,
@@ -826,13 +862,15 @@ describe("buildConjugationSetupView — lessons before first practice", () => {
       }),
     );
 
+    // No lesson is left, so what Start leads to is each new verb's first chart.
     expect(view.preview).toMatchObject({
       newCount: 3,
       lessonCount: 0,
-      startHref: null,
-      startUnavailableReason:
-        "You've finished the lessons for these conjugations. Practice sessions aren't available yet.",
+      sessionItemCount: 3,
+      startHref: "/practice/conjugation/session",
+      startUnavailableReason: null,
     });
+    expect(view.preview.summary).not.toContain("lesson");
   });
 
   it("gives a verb an administrator classified irregular its own lesson, whatever its ending", () => {
@@ -1087,5 +1125,162 @@ describe("planConjugationLessonSession", () => {
         },
       }),
     ).toEqual([]);
+  });
+});
+
+describe("buildConjugationSetupView — exercises (spec 28 Unit 5)", () => {
+  const OLDER = new Date("2026-10-18T12:00:00.000Z");
+  /** Two verbs at Stage 3 and due. Only `comer` has the complex sentences Stage 3 is practiced with. */
+  const dueAtStageThree = {
+    verbs: [verb(1, "hablar", "familiar_1"), verb(2, "comer", "familiar_1")],
+    content: [content(1), content(2)],
+    progress: [progress(1, "stage_3", PAST), progress(2, "stage_3", PAST)],
+    sentenceSets: [sentenceSet(2, "complex")],
+  };
+
+  it("holds an item whose next stage has no sentences at its stage, as waiting — never practiced, never skipped", () => {
+    const view = ready(
+      build({ ...dueAtStageThree, params: { mode: "review" } }),
+    );
+
+    expect(stateOf(view, 1)).toBe("waiting");
+    expect(stateOf(view, 2)).toBe("reviewable");
+    expect(view.overview).toMatchObject({
+      waitingCount: 1,
+      reviewCount: 1,
+      trackedCount: 2,
+    });
+    // It keeps its stage, and a session practices only what can be practiced.
+    expect(view.verbs[0]!.items[0]).toMatchObject({ stage: "stage_3" });
+    expect(view.preview).toMatchObject({ reviewCount: 1, totalCount: 1 });
+  });
+
+  it("plans the exercise each item is due for: the chart for a new item, the sentences its stage asks for for a review", () => {
+    const steps = planConjugationExerciseSession(
+      input({
+        ...dueAtStageThree,
+        verbs: [verb(3, "vivir", "familiar_1"), ...dueAtStageThree.verbs],
+        content: [content(3), ...dueAtStageThree.content],
+        // `vivir` is new and its lesson is done; the two others are due.
+        lessons: {
+          published: [
+            sharedLesson("ir"),
+            sharedLesson("ar"),
+            sharedLesson("er"),
+          ],
+          completed: [sharedLesson("ir")],
+        },
+        params: { mode: "mixed" },
+      }),
+    );
+
+    // Due items first (oldest first, then curriculum order), then new ones.
+    expect(steps.map((step) => [step.learningItemId, step.kind])).toEqual([
+      [id(2), "complex"],
+      [id(3), "chart"],
+    ]);
+    expect(steps.every((step) => !step.isSupplemental)).toBe(true);
+  });
+
+  it("practices a new item only after its lesson, and Mastered items as supplemental practice", () => {
+    const newItem = {
+      verbs: [verb(1, "hablar", "familiar_1")],
+      content: [content(1)],
+    };
+    // Its lesson is still ahead, so there is no exercise yet.
+    expect(planConjugationExerciseSession(input(newItem))).toEqual([]);
+
+    const mastered = planConjugationExerciseSession(
+      input({
+        ...newItem,
+        progress: [progress(1, "mastered", null)],
+        params: { mode: "mastered" },
+      }),
+    );
+    expect(mastered).toHaveLength(1);
+    expect(mastered[0]).toMatchObject({ kind: "chart", isSupplemental: true });
+  });
+
+  it("cuts a session to the size the learner chose, and says how many will wait", () => {
+    const AR_VERBS = [
+      "hablar",
+      "cantar",
+      "bailar",
+      "nadar",
+      "pintar",
+      "saltar",
+      "mirar",
+    ];
+    const seven = Array.from({ length: 7 }, (_, index) => index + 1);
+    const view = ready(
+      build({
+        verbs: seven.map((n) => verb(n, AR_VERBS[n - 1]!, "familiar_1")),
+        content: seven.map((n) => content(n)),
+        // Every lesson is done, so only the cut is being tested.
+        lessons: {
+          published: [sharedLesson("ar")],
+          completed: [sharedLesson("ar")],
+        },
+        params: { mode: "new", size: 5 },
+      }),
+    );
+
+    expect(view.preview).toMatchObject({ totalCount: 7, sessionItemCount: 5 });
+    expect(view.preview.summary).toContain(
+      "2 more conjugations will wait for a later session.",
+    );
+  });
+
+  it("offers the session sizes, and what Mastered items are practiced with only where they can be chosen", () => {
+    const options = (params: Partial<ConjugationSetupParams>) =>
+      ready(build({ ...everyState(), params }));
+    const summary = (list: readonly { label: string; isActive: boolean }[]) =>
+      list.map((option) => [option.label, option.isActive]);
+
+    expect(summary(options({ mode: "new" }).sizeOptions)).toEqual([
+      ["5 items", false],
+      ["10 items", true],
+      ["20 items", false],
+    ]);
+    expect(options({ mode: "new" }).exerciseOptions).toEqual([]);
+    expect(options({ mode: "review" }).exerciseOptions).toEqual([]);
+
+    expect(
+      summary(
+        options({ mode: "mastered", size: 20, exercise: "simple" })
+          .exerciseOptions,
+      ),
+    ).toEqual([
+      ["Chart", false],
+      ["Simple sentences", true],
+      ["Complex sentences", false],
+      ["All three", false],
+    ]);
+    expect(
+      summary(options({ mode: "specific", size: 20 }).sizeOptions),
+    ).toEqual([
+      ["5 items", false],
+      ["10 items", false],
+      ["20 items", true],
+    ]);
+  });
+
+  it("resolves every item from the same rules the page uses, so a start cannot disagree with what was offered", () => {
+    const resolved = resolveConjugationItems(
+      input({
+        ...dueAtStageThree,
+        progress: [progress(1, "stage_3", OLDER), progress(2, "stage_3", PAST)],
+      }),
+    );
+    const byId = Object.fromEntries(
+      resolved.map((item) => [item.learningItemId, item]),
+    );
+
+    expect(byId[id(1)]).toMatchObject({ state: "waiting", stage: "stage_3" });
+    expect(byId[id(2)]).toMatchObject({
+      state: "reviewable",
+      stage: "stage_3",
+    });
+    expect([...byId[id(2)]!.sentenceKinds]).toEqual(["complex"]);
   });
 });

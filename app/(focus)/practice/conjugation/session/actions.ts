@@ -3,12 +3,17 @@
 import { z } from "zod";
 
 import type {
+  ConjugationExerciseSubmitResult,
+  ConjugationExerciseView,
   ConjugationLessonCompletionResult,
   ConjugationLessonQuizResult,
 } from "@/domains/practice/conjugation";
 import {
   completeConjugationLesson,
+  recordConjugationSession,
+  startConjugationExercise,
   startConjugationLessonQuiz,
+  submitConjugationExerciseAnswers,
   submitConjugationLessonAnswer,
 } from "@/domains/practice/conjugation/server";
 import { requireUser } from "@/domains/users/server";
@@ -127,5 +132,74 @@ export async function completeConjugationLessonAction(
       languageId,
       idempotencyKey,
     });
+  });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Exercises (spec 28 §9)                                                     */
+/* -------------------------------------------------------------------------- */
+
+const startExerciseInputSchema = z.object({
+  learningItemId: z.string().uuid(),
+  tenseCode: z.string().regex(/^[a-z][a-z0-9_]{0,63}$/),
+  /** Practice of a Mastered item only. A graded exercise is decided by the item's stage, never by the browser. */
+  supplementalKind: z.enum(["chart", "simple", "complex"]).optional(),
+});
+
+/**
+ * Begins the exercise an item is due, or picks up the unfinished one. The
+ * payload names only the item: which exercise it gets, which sentences, and
+ * whether it may be practiced at all are decided on the server.
+ */
+export async function startConjugationExerciseAction(
+  input: z.infer<typeof startExerciseInputSchema>,
+): Promise<ActionResult<ConjugationExerciseView>> {
+  return runLessonAction(async () => {
+    const parsed = startExerciseInputSchema.parse(input);
+    const { userId, languageId } = await requireLearner();
+    return startConjugationExercise({ ...parsed, userId, languageId });
+  });
+}
+
+const submitExerciseInputSchema = z.object({
+  attemptId: z.string().uuid(),
+  /** A chart is checked a few cells at a time; a sentence one at a time. Twelve is more than any language has subjects. */
+  answers: z
+    .array(
+      z.object({
+        subjectCode: z.string().min(1).max(64),
+        /** The try the browser is making: one more than the tries it has seen. */
+        tryNumber: z.number().int().min(1).max(1000),
+        /** A form is a word or two; this only keeps a hostile payload from being graded at length. */
+        answer: z.string().max(200),
+      }),
+    )
+    .min(1)
+    .max(12),
+});
+
+export async function submitConjugationExerciseAnswersAction(
+  input: z.infer<typeof submitExerciseInputSchema>,
+): Promise<ActionResult<ConjugationExerciseSubmitResult>> {
+  return runLessonAction(async () => {
+    const parsed = submitExerciseInputSchema.parse(input);
+    const { userId, languageId } = await requireLearner();
+    return submitConjugationExerciseAnswers({ ...parsed, userId, languageId });
+  });
+}
+
+const recordSessionInputSchema = z.object({
+  sessionId: z.string().uuid(),
+  attemptIds: z.array(z.string().uuid()).min(1).max(200),
+});
+
+/** The session reached its summary: log it once. A repeat is the same row. */
+export async function recordConjugationSessionAction(
+  input: z.infer<typeof recordSessionInputSchema>,
+): Promise<ActionResult<{ recorded: boolean }>> {
+  return runLessonAction(async () => {
+    const parsed = recordSessionInputSchema.parse(input);
+    const { userId, languageId } = await requireLearner();
+    return recordConjugationSession({ ...parsed, userId, languageId });
   });
 }

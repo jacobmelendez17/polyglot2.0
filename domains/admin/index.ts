@@ -225,6 +225,14 @@ export {
   buildAdminConjugationPage,
 } from "./admin-conjugation-views";
 export {
+  adminConjugationSentenceCommandSchema,
+  adminConjugationSentenceSaveSchema,
+} from "./admin-conjugation-sentence-contract";
+export type {
+  AdminConjugationSentenceCommandInput,
+  AdminConjugationSentenceSaveInput,
+} from "./admin-conjugation-sentence-contract";
+export {
   CONJUGATION_LESSON_RECORD_STATUSES,
   adminConjugationLessonArchiveRequestSchema,
   adminConjugationLessonCommandResultSchema,

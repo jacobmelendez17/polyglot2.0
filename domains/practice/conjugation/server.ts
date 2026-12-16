@@ -6,6 +6,16 @@ import {
 import { LessonError } from "@/lib/errors/lesson-errors";
 import { getRateLimiter } from "@/providers/rate-limit";
 
+import * as exercises from "./conjugation-exercise-service";
+import type {
+  StartConjugationExerciseInput,
+  SubmitConjugationExerciseAnswersInput,
+} from "./conjugation-exercise-service";
+import type {
+  ConjugationExerciseSubmitResult,
+  ConjugationExerciseView,
+  ConjugationSessionStartResult,
+} from "./conjugation-exercise-types";
 import * as lessons from "./conjugation-lesson-service";
 import type {
   CompleteConjugationLessonInput,
@@ -18,7 +28,11 @@ import type {
   ConjugationLessonReplay,
   ConjugationLessonStartResult,
 } from "./conjugation-lesson-types";
-import { getConjugationSetup as getConjugationSetupInjectable } from "./conjugation-service";
+import type { VerbGrammarProgressView } from "./conjugation-item-progress";
+import {
+  getConjugationSetup as getConjugationSetupInjectable,
+  getVerbGrammarProgress as getVerbGrammarProgressInjectable,
+} from "./conjugation-service";
 import type {
   ConjugationSetupParams,
   ConjugationSetupView,
@@ -46,6 +60,21 @@ export async function getConjugationSetup(input: {
   params: ConjugationSetupParams;
 }): Promise<ConjugationSetupView> {
   return getConjugationSetupInjectable(db, {
+    ...input,
+    includeNsfw: await includeNsfwFor(input.userId),
+  });
+}
+
+/**
+ * A verb's Grammar Practice progress for its item page (spec 28 §18), or `null`
+ * when the word has none to show. Reads the learner's own NSFW preference here,
+ * like every other binding, so a hidden verb stays hidden.
+ */
+export async function getVerbGrammarProgress(input: {
+  userId: string;
+  learningItemId: string;
+}): Promise<VerbGrammarProgressView | null> {
+  return getVerbGrammarProgressInjectable(db, {
     ...input,
     includeNsfw: await includeNsfwFor(input.userId),
   });
@@ -117,6 +146,79 @@ export async function getConjugationLessonReplay(input: {
 }): Promise<ConjugationLessonReplay | null> {
   return lessons.getConjugationLessonReplay(db, {
     ...input,
+    includeNsfw: await includeNsfwFor(input.userId),
+  });
+}
+
+/**
+ * What a visit to the session address finds: the first lesson still ahead, or
+ * the session's exercises once none is (spec 28 §8, §9).
+ */
+export async function startConjugationSession(
+  input: WithoutNsfw<StartConjugationLessonSessionInput>,
+): Promise<ConjugationSessionStartResult> {
+  return exercises.startConjugationSession(db, {
+    ...input,
+    includeNsfw: await includeNsfwFor(input.userId),
+  });
+}
+
+/**
+ * Beginning an exercise and answering it write learner state, so both go
+ * through the fail-closed `conjugation-exercise` policy before any work
+ * happens — at the binding, for the same reason as lesson completion above.
+ */
+async function enforceExerciseRateLimit(userId: string): Promise<void> {
+  const decision = await getRateLimiter().check({
+    policy: "conjugation-exercise",
+    subject: userId,
+  });
+  if (!decision.allowed) {
+    throw new LessonError(
+      "RATE_LIMITED",
+      `Please slow down and try again in ${decision.retryAfterSeconds}s.`,
+    );
+  }
+}
+
+export async function startConjugationExercise(
+  input: WithoutNsfw<Omit<StartConjugationExerciseInput, "now" | "random">>,
+): Promise<ConjugationExerciseView> {
+  await enforceExerciseRateLimit(input.userId);
+  // The sandbox clock decides when an exercise counts as started and when an
+  // item is due, so a persona simulating a future date never contradicts itself.
+  const now = await resolveUserNow(db, input.userId);
+  return exercises.startConjugationExercise(db, {
+    ...input,
+    now,
+    includeNsfw: await includeNsfwFor(input.userId),
+  });
+}
+
+export async function submitConjugationExerciseAnswers(
+  input: WithoutNsfw<Omit<SubmitConjugationExerciseAnswersInput, "now">>,
+): Promise<ConjugationExerciseSubmitResult> {
+  await enforceExerciseRateLimit(input.userId);
+  const now = await resolveUserNow(db, input.userId);
+  return exercises.submitConjugationExerciseAnswers(db, {
+    ...input,
+    now,
+    includeNsfw: await includeNsfwFor(input.userId),
+  });
+}
+
+/** Logs that a session reached its summary, once (the Practice hub's activity). */
+export async function recordConjugationSession(input: {
+  userId: string;
+  languageId: string;
+  sessionId: string;
+  attemptIds: string[];
+}): Promise<{ recorded: boolean }> {
+  await enforceExerciseRateLimit(input.userId);
+  const now = await resolveUserNow(db, input.userId);
+  return exercises.recordConjugationSession(db, {
+    ...input,
+    now,
     includeNsfw: await includeNsfwFor(input.userId),
   });
 }

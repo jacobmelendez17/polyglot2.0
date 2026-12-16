@@ -16,6 +16,7 @@ import * as schema from "@/db/schema";
 import {
   acceptedAnswers,
   conjugationLessons,
+  conjugationSentences,
   curriculumItemDrafts,
   deckItems,
   grammarItems,
@@ -24,6 +25,7 @@ import {
   learningItems,
   levels,
   reviewEvents,
+  userConjugationAttempts,
   userConjugationLessonCompletions,
   userConjugationProgress,
   userItemProgress,
@@ -226,6 +228,15 @@ async function main(): Promise<void> {
       await tx
         .delete(userConjugationProgress)
         .where(inArray(userConjugationProgress.learningItemId, itemIds));
+      // Grammar Practice exercises (their answers cascade) and the authored
+      // practice sentences (spec 28 Units 5-6) reference a verb with RESTRICT
+      // too.
+      await tx
+        .delete(userConjugationAttempts)
+        .where(inArray(userConjugationAttempts.learningItemId, itemIds));
+      await tx
+        .delete(conjugationSentences)
+        .where(inArray(conjugationSentences.learningItemId, itemIds));
       // An irregular verb's own lesson (spec 28 Unit 4) references its
       // conjugation with RESTRICT, and a learner's completion references the
       // lesson the same way: completions first, then the lessons. Shared

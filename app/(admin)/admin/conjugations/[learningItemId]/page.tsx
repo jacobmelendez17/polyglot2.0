@@ -106,6 +106,14 @@ export default async function AdminConjugationPage({
         title={`${model.verb.term} — ${model.tense.label}`}
         description={`${model.verb.meaning} · Level ${model.verb.levelNumber}`}
       />
+      <p className="-mt-3 mb-6 text-sm">
+        <Link
+          href={`/admin/conjugations/${model.verb.learningItemId}/sentences?${new URLSearchParams({ tense: model.tense.code })}`}
+          className="text-foreground underline underline-offset-4"
+        >
+          Practice sentences for Stage 2 and 3
+        </Link>
+      </p>
       {/* `key` remounts the editor when navigating to another verb: Next reuses
           this page component across two `[learningItemId]` routes, and the editor
           keeps the previous verb's form in its own state. */}

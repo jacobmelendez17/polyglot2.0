@@ -185,6 +185,12 @@ export function ConjugationVerbList({
       {params.type !== "all" ? (
         <input type="hidden" name="type" value={params.type} />
       ) : null}
+      {params.size !== undefined ? (
+        <input type="hidden" name="size" value={params.size} />
+      ) : null}
+      {params.exercise !== undefined ? (
+        <input type="hidden" name="exercise" value={params.exercise} />
+      ) : null}
       {list}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" variant="outline" size="sm">

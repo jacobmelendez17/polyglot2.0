@@ -148,6 +148,11 @@ describe("InMemoryRateLimiter", () => {
           maxRequests: 5,
           failOpen: true,
         },
+        "conjugation-exercise": {
+          windowSeconds: 60,
+          maxRequests: 5,
+          failOpen: true,
+        },
         "onboarding-complete": {
           windowSeconds: 60,
           maxRequests: 5,

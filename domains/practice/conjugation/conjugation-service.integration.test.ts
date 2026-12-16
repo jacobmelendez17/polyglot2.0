@@ -23,6 +23,7 @@ import {
   createLearnedVerb,
   createLearner,
   createLevel,
+  createSentenceSet,
   createSharedLesson,
   createUnsupportedLanguage,
   ensureSpanish,
@@ -259,6 +260,14 @@ describe("getConjugationSetup", () => {
           nextReviewAt,
         });
       await progress(comer, "stage_2", new Date(now - 60 * 60 * 1000));
+      // Stage 2 is practiced with simple sentences; without a published set the
+      // review would wait ("Content not available yet") instead of being due.
+      await createSentenceSet(tx, {
+        languageId: learner.languageId,
+        learningItemId: comer,
+        kind: "simple",
+        forms: {},
+      });
       await progress(vivir, "stage_1", new Date(now + 3 * 24 * 60 * 60 * 1000));
       await progress(tener, "mastered", null);
 
@@ -628,7 +637,7 @@ describe("getConjugationSetup — lessons come before first practice (spec 28 §
     });
   });
 
-  it("remembers a completed lesson, so its verbs stay available if the lesson is later withdrawn — and Start is not offered", async () => {
+  it("remembers a completed lesson, so its verbs stay available if the lesson is later withdrawn — and Start goes on to the exercise", async () => {
     await withTestTransaction(async (tx) => {
       const learner = await unlockedLearner(tx);
       await learner.verb("hablar");
@@ -652,11 +661,11 @@ describe("getConjugationSetup — lessons come before first practice (spec 28 §
         state: "new",
         lesson: "done",
       });
+      // No lesson is left to take, but the verb's first chart is waiting, so
+      // Start goes straight to the exercise (spec 28 Unit 5).
       expect(view.preview.lessonCount).toBe(0);
-      expect(view.preview.startHref).toBeNull();
-      expect(view.preview.startUnavailableReason).toContain(
-        "finished the lessons",
-      );
+      expect(view.preview.startHref).toContain("/practice/conjugation/session");
+      expect(view.preview.startUnavailableReason).toBeNull();
       // Withdrawn, so there is nothing to read again.
       expect(view.replayLessons).toEqual([]);
     });

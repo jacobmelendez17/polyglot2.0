@@ -102,6 +102,32 @@ export {
   describeSharedLesson,
 } from "./lesson-presentation";
 export type { ConjugationFormBreakdown } from "./lesson-presentation";
+export {
+  CONJUGATION_SENTENCE_KINDS,
+  CONJUGATION_SENTENCE_LIMITS,
+  SENTENCE_BLANK,
+  conjugationSentenceContentSchema,
+  normalizeSentenceContent,
+  normalizeSentenceLine,
+  sentenceContentsEqual,
+  splitSentenceAtBlank,
+  validateSentenceContent,
+} from "./sentence-content-rules";
+export type {
+  ConjugationSentenceContent,
+  ConjugationSentenceField,
+  ConjugationSentenceIssue,
+  ConjugationSentenceIssueCode,
+  ConjugationSentenceKind,
+} from "./sentence-content-rules";
+export { buildConjugationSentenceEditorModel } from "./sentence-editor-model";
+export type {
+  ConjugationSentenceCoverage,
+  ConjugationSentenceEditorInput,
+  ConjugationSentenceEditorModel,
+  ConjugationSentenceEditorSentence,
+  ConjugationSentenceEditorStatus,
+} from "./sentence-editor-model";
 export { isKnownIrregularVerb } from "./known-irregular-verbs";
 export { generateRegularForms, getRegularEndings } from "./regular-conjugation";
 export type {
@@ -114,3 +140,4 @@ export type {
   PublishedConjugationForms,
   PublishedConjugationLesson,
 } from "./lesson-content-repository";
+export type { PublishedSentence } from "./sentence-content-repository";

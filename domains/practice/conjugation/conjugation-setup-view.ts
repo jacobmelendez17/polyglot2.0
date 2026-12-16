@@ -9,12 +9,21 @@ import { formatRelativeTime } from "@/lib/time/format-relative-time";
 
 import {
   CONJUGATION_MINIMUM_VERB_STAGE,
+  CONJUGATION_MASTERED_EXERCISE_LABELS,
   CONJUGATION_MODE_DEFINITIONS,
 } from "./conjugation-config";
 import {
   isVerbEligibleForConjugation,
   resolveConjugationItemState,
 } from "./conjugation-eligibility";
+import {
+  buildStepId,
+  exercisesForItem,
+  selectSessionItems,
+  type ConjugationSessionStep,
+  type SessionPoolItem,
+} from "./conjugation-exercise-plan";
+import { exerciseKindForStage } from "./conjugation-schedule";
 import {
   buildLessonSets,
   lessonRefFromIdentity,
@@ -30,11 +39,16 @@ import {
   buildConjugationLessonHref,
   buildConjugationSessionHref,
   buildConjugationSetupHref,
+  resolveMasteredExercise,
+  resolveSessionSize,
 } from "./conjugation-setup-params";
 import {
   ALL_TENSES,
+  CONJUGATION_MASTERED_EXERCISES,
   CONJUGATION_SESSION_MODES,
+  CONJUGATION_SESSION_SIZES,
   type ConjugationContentEntry,
+  type ConjugationExerciseKind,
   type ConjugationFilterOptionView,
   type ConjugationItemState,
   type ConjugationItemView,
@@ -48,6 +62,7 @@ import {
   type ConjugationSessionPreviewView,
   type ConjugationSetupParams,
   type ConjugationSetupView,
+  type ConjugationStage,
   type ConjugationTypeFilter,
   type ConjugationUnlockSummary,
   type ConjugationVerbCandidate,
@@ -63,6 +78,16 @@ export type ConjugationSetupInput = {
   progress: readonly ConjugationProgressEntry[];
   /** The lessons that can be taken, and the ones this learner has completed. */
   lessons: ConjugationLessonRecords;
+  /**
+   * The verbs, tenses and sentence kinds that have a complete set of published
+   * sentences this learner may be given (one per subject). Left out, nothing
+   * has sentences — every Stage 2 and 3 item then waits.
+   */
+  sentenceSets?: readonly {
+    learningItemId: string;
+    tenseCode: string;
+    kind: Exclude<ConjugationExerciseKind, "chart">;
+  }[];
   params: ConjugationSetupParams;
   /** Used only to decide what is due and to word "in 3 days"; never to change anything. */
   now: Date;
@@ -70,6 +95,10 @@ export type ConjugationSetupInput = {
 
 type WorkingItem = ConjugationItemView & {
   hasContent: boolean;
+  /** When the item is next due. Stays inside this module: the learner sees `nextReviewLabel`. */
+  nextReviewAt: Date | null;
+  /** The sentence exercises this learner could be given for the item now. */
+  sentenceKinds: ReadonlySet<Exclude<ConjugationExerciseKind, "chart">>;
   /** The lesson this item needs, or `null` when none can teach it. Stays inside this module. */
   lessonRef: ConjugationLessonRef | null;
   lessonStanding: ConjugationLessonStanding;
@@ -161,6 +190,16 @@ function toWorkingRows(input: ConjugationSetupInput): WorkingRow[] {
     ]),
   );
   const lessonSets = buildLessonSets(lessons);
+  const sentenceKindsByKey = new Map<
+    string,
+    Set<Exclude<ConjugationExerciseKind, "chart">>
+  >();
+  for (const set of input.sentenceSets ?? []) {
+    const key = itemKey(set.learningItemId, set.tenseCode);
+    const kinds = sentenceKindsByKey.get(key) ?? new Set();
+    kinds.add(set.kind);
+    sentenceKindsByKey.set(key, kinds);
+  }
 
   return verbs.map((candidate) => {
     const isEligible = isVerbEligibleForConjugation(
@@ -179,15 +218,28 @@ function toWorkingRows(input: ConjugationSetupInput): WorkingRow[] {
           })
         : null;
       const lessonStanding = resolveLessonStanding(lessonRef, lessonSets);
+      const sentenceKinds = sentenceKindsByKey.get(key) ?? new Set();
+      // The chart needs nothing beyond the conjugation itself; a sentence
+      // stage needs a complete published set of its kind.
+      const neededKind = progressEntry
+        ? exerciseKindForStage(progressEntry.stage)
+        : null;
       const state = resolveConjugationItemState({
         isVerbEligible: isEligible,
         hasContent: contentEntry !== undefined,
         lesson: lessonStanding,
         progress: progressEntry,
         now,
+        nextExerciseAvailable:
+          neededKind === null ||
+          neededKind === "chart" ||
+          sentenceKinds.has(neededKind),
       });
       const hasStage =
-        state === "reviewable" || state === "scheduled" || state === "mastered";
+        state === "reviewable" ||
+        state === "scheduled" ||
+        state === "waiting" ||
+        state === "mastered";
       return {
         tenseCode: tense.code,
         tenseLabel: tense.label,
@@ -207,6 +259,8 @@ function toWorkingRows(input: ConjugationSetupInput): WorkingRow[] {
               : "needed"
             : null,
         hasContent: contentEntry !== undefined,
+        nextReviewAt: progressEntry?.nextReviewAt ?? null,
+        sentenceKinds,
         lessonRef,
         lessonStanding,
       };
@@ -225,13 +279,18 @@ function buildOverview(
     new: 0,
     reviewable: 0,
     scheduled: 0,
+    waiting: 0,
     mastered: 0,
   };
   for (const row of rows) {
     for (const item of row.items) counts[item.state] += 1;
   }
   const trackedCount =
-    counts.new + counts.reviewable + counts.scheduled + counts.mastered;
+    counts.new +
+    counts.reviewable +
+    counts.scheduled +
+    counts.waiting +
+    counts.mastered;
 
   return {
     eligibleVerbCount: rows.filter((row) => row.isEligible).length,
@@ -239,6 +298,7 @@ function buildOverview(
     newCount: counts.new,
     reviewCount: counts.reviewable,
     scheduledCount: counts.scheduled,
+    waitingCount: counts.waiting,
     lockedCount: counts.locked,
     masteredCount: counts.mastered,
     tenseLabels: config.tenses.map((tense) => tense.label),
@@ -280,26 +340,34 @@ type PoolEntry = { row: WorkingRow; item: WorkingItem };
 function buildPreview({
   mode,
   pool,
+  selected,
   lessonCount,
+  exerciseCount,
   params,
   hasTickedVerbs,
   isNarrowed,
 }: {
   mode: ConjugationSessionMode;
+  /** Everything the mode and filters allow. */
   pool: readonly PoolEntry[];
-  /** How many lessons the pool's new items still need. */
+  /** What one session practices: the pool, cut to the chosen session size. */
+  selected: readonly PoolEntry[];
+  /** How many lessons the selected new items still need. */
   lessonCount: number;
+  /** How many exercises the selected items can be practiced with once their lessons are done. */
+  exerciseCount: number;
   params: ConjugationSetupParams;
   hasTickedVerbs: boolean;
   isNarrowed: boolean;
 }): ConjugationSessionPreviewView {
   const countIn = (state: ConjugationItemState) =>
-    pool.filter(({ item }) => item.state === state).length;
+    selected.filter(({ item }) => item.state === state).length;
   const newCount = countIn("new");
   const reviewCount = countIn("reviewable");
   const masteredCount = countIn("mastered");
-  const verbCount = new Set(pool.map(({ row }) => row.candidate.learningItemId))
-    .size;
+  const verbCount = new Set(
+    selected.map(({ row }) => row.candidate.learningItemId),
+  ).size;
 
   if (pool.length === 0) {
     return {
@@ -310,6 +378,7 @@ function buildPreview({
       verbCount: 0,
       summary: describeEmptyPreview({ mode, hasTickedVerbs, isNarrowed }),
       lessonCount: 0,
+      sessionItemCount: 0,
       startHref: null,
       startUnavailableReason:
         "There is nothing to practice with these settings.",
@@ -329,24 +398,32 @@ function buildPreview({
     style: "long",
     type: "conjunction",
   }).format(parts);
-  const practice = `Practice ${list} from ${verbCount} ${plural(verbCount, "verb")}.`;
+  const later = pool.length - selected.length;
+  const sentences = [
+    `Practice ${list} from ${verbCount} ${plural(verbCount, "verb")}.`,
+    later > 0
+      ? `${later} more ${plural(later, "conjugation")} will wait for a later session.`
+      : null,
+    lessonCount === 1
+      ? "You'll begin with a short lesson that ends with a quiz."
+      : lessonCount > 1
+        ? `You'll begin with ${lessonCount} short lessons, each ending with a quiz.`
+        : null,
+  ].filter((sentence): sentence is string => sentence !== null);
+  const summary = sentences.join(" ");
 
-  // A session is its lessons for now: practice exercises are a later unit of
-  // spec 28. So Start is offered exactly when a lesson is ahead, and says what
-  // is true when none is, rather than linking to a page that has nothing to do.
-  if (lessonCount > 0) {
+  // A session is its lessons first and then its exercises, so Start is
+  // offered whenever either is ahead.
+  if (lessonCount > 0 || exerciseCount > 0) {
     return {
       newCount,
       reviewCount,
       masteredCount,
       totalCount: pool.length,
       verbCount,
-      summary: `${practice} ${
-        lessonCount === 1
-          ? "You'll begin with a short lesson that ends with a quiz."
-          : `You'll begin with ${lessonCount} short lessons, each ending with a quiz.`
-      }`,
+      summary,
       lessonCount,
+      sessionItemCount: selected.length,
       startHref: buildConjugationSessionHref(params),
       startUnavailableReason: null,
     };
@@ -358,13 +435,12 @@ function buildPreview({
     masteredCount,
     totalCount: pool.length,
     verbCount,
-    summary: practice,
+    summary,
     lessonCount: 0,
+    sessionItemCount: selected.length,
     startHref: null,
     startUnavailableReason:
-      newCount > 0
-        ? "You've finished the lessons for these conjugations. Practice sessions aren't available yet."
-        : "Practice sessions aren't available yet.",
+      "There is nothing to practice with these settings yet.",
   };
 }
 
@@ -522,11 +598,29 @@ function prepareSetup(input: ConjugationSetupInput) {
         .map((item) => ({ row, item })),
     );
 
-  /** The lessons a pool's new items still need, as the lessons a session would begin with. */
-  const lessonPlanFor = (pool: readonly PoolEntry[]) =>
+  /**
+   * What one session practices out of a pool: due items first, oldest first,
+   * then new items in curriculum order, cut to the chosen size. Lessons and
+   * exercises are both planned from this selection, so the lessons a session
+   * begins with are only those its own items need.
+   */
+  const selectFor = (pool: readonly PoolEntry[]): PoolEntry[] =>
+    selectSessionItems(
+      pool.map((entry) => ({
+        entry,
+        // Every pool entry's state is one of the three a pool can hold.
+        state: entry.item.state as SessionPoolItem["state"],
+        stage: entry.item.stage,
+        nextReviewAt: entry.item.nextReviewAt,
+      })),
+      resolveSessionSize(params),
+    ).map(({ entry }) => entry);
+
+  /** The lessons a selection's new items still need, as the lessons a session would begin with. */
+  const lessonPlanFor = (selected: readonly PoolEntry[]) =>
     planPendingLessons({
       config,
-      needed: pool.flatMap(({ item }) =>
+      needed: selected.flatMap(({ item }) =>
         item.state === "new" &&
         item.lessonStanding === "needed" &&
         item.lessonRef
@@ -535,6 +629,29 @@ function prepareSetup(input: ConjugationSetupInput) {
       ),
       verbs: input.verbs,
       content: input.content,
+    });
+
+  /** The exercises a selection is practiced with, in order. A new item waits for its lesson. */
+  const exerciseStepsFor = (
+    selected: readonly PoolEntry[],
+  ): ConjugationSessionStep[] =>
+    selected.flatMap(({ row, item }) => {
+      if (item.state === "new" && item.lessonStanding !== "done") return [];
+      return exercisesForItem(
+        {
+          state: item.state as SessionPoolItem["state"],
+          stage: item.stage,
+          nextReviewAt: item.nextReviewAt,
+        },
+        resolveMasteredExercise(params),
+        item.sentenceKinds,
+      ).map((kind) => ({
+        stepId: buildStepId(row.candidate.learningItemId, item.tenseCode, kind),
+        learningItemId: row.candidate.learningItemId,
+        tenseCode: item.tenseCode,
+        kind,
+        isSupplemental: item.state === "mastered",
+      }));
     });
 
   return {
@@ -546,7 +663,9 @@ function prepareSetup(input: ConjugationSetupInput) {
     rows,
     rowViews,
     poolFor,
+    selectFor,
     lessonPlanFor,
+    exerciseStepsFor,
   };
 }
 
@@ -560,7 +679,60 @@ export function planConjugationLessonSession(
 ): ConjugationLessonPlanEntry[] {
   if (!input.unlock.isUnlocked) return [];
   const prepared = prepareSetup(input);
-  return prepared.lessonPlanFor(prepared.poolFor(prepared.params.mode));
+  return prepared.lessonPlanFor(
+    prepared.selectFor(prepared.poolFor(prepared.params.mode)),
+  );
+}
+
+/**
+ * The exercises a session for these filters practices once its lessons are
+ * done, in order — or none when the learner has not unlocked Grammar Practice.
+ * The same selection the setup page's preview counts, from the same rows, so
+ * what Start promises and what the session runs cannot disagree.
+ */
+export function planConjugationExerciseSession(
+  input: ConjugationSetupInput,
+): ConjugationSessionStep[] {
+  if (!input.unlock.isUnlocked) return [];
+  const prepared = prepareSetup(input);
+  return prepared.exerciseStepsFor(
+    prepared.selectFor(prepared.poolFor(prepared.params.mode)),
+  );
+}
+
+/** Where one verb in one tense stands for a learner, as the exercise service needs it. */
+export type ResolvedConjugationItem = {
+  learningItemId: string;
+  tenseCode: string;
+  state: ConjugationItemState;
+  stage: ConjugationStage | null;
+  nextReviewAt: Date | null;
+  classification: ConjugationItemView["classification"];
+  lessonStanding: ConjugationLessonStanding;
+  sentenceKinds: ReadonlySet<Exclude<ConjugationExerciseKind, "chart">>;
+};
+
+/**
+ * The state of every listed verb in every tense, from the same rows and the same
+ * rules as the setup page. An exercise is started from this — never from what a
+ * browser says about the item — so the screen that offered it and the server
+ * that begins it agree by construction.
+ */
+export function resolveConjugationItems(
+  input: ConjugationSetupInput,
+): ResolvedConjugationItem[] {
+  return toWorkingRows(input).flatMap((row) =>
+    row.items.map((item) => ({
+      learningItemId: row.candidate.learningItemId,
+      tenseCode: item.tenseCode,
+      state: item.state,
+      stage: item.stage,
+      nextReviewAt: item.nextReviewAt,
+      classification: item.classification,
+      lessonStanding: item.lessonStanding,
+      sentenceKinds: item.sentenceKinds,
+    })),
+  );
 }
 
 /**
@@ -654,6 +826,29 @@ export function buildConjugationSetupView(
   );
 
   const pool = prepared.poolFor(params.mode);
+  const selected = prepared.selectFor(pool);
+
+  const sizeOptions = CONJUGATION_SESSION_SIZES.map((value) =>
+    filterOption(
+      String(value),
+      `${value} items`,
+      { ...params, size: value },
+      resolveSessionSize(params) === value,
+    ),
+  );
+  // Only a mode that can hold Mastered items has anything to choose.
+  const exerciseOptions =
+    params.mode === "mastered" || params.mode === "specific"
+      ? CONJUGATION_MASTERED_EXERCISES.map((value) =>
+          filterOption(
+            value,
+            CONJUGATION_MASTERED_EXERCISE_LABELS[value],
+            { ...params, exercise: value },
+            resolveMasteredExercise(params) === value,
+          ),
+        )
+      : [];
+
   const view: ConjugationReadyView = {
     status: "ready",
     unlock,
@@ -662,13 +857,17 @@ export function buildConjugationSetupView(
     modes,
     tenseOptions,
     typeOptions,
+    sizeOptions,
+    exerciseOptions,
     verbs,
     isVerbListTruncated: input.isVerbListTruncated,
     unfilteredVerbCount: allRows.length,
     preview: buildPreview({
       mode: params.mode,
       pool,
-      lessonCount: prepared.lessonPlanFor(pool).length,
+      selected,
+      lessonCount: prepared.lessonPlanFor(selected).length,
+      exerciseCount: prepared.exerciseStepsFor(selected).length,
       params,
       hasTickedVerbs: isSpecific && params.verbIds.length > 0,
       isNarrowed,

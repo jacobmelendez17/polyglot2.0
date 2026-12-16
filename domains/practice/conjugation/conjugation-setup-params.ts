@@ -3,12 +3,18 @@ import {
   CONJUGATION_MAX_SELECTED_VERBS,
   CONJUGATION_SESSION_HREF,
   CONJUGATION_SETUP_HREF,
+  DEFAULT_CONJUGATION_MASTERED_EXERCISE,
   DEFAULT_CONJUGATION_MODE,
+  DEFAULT_CONJUGATION_SESSION_SIZE,
 } from "./conjugation-config";
 import {
   ALL_TENSES,
+  CONJUGATION_MASTERED_EXERCISES,
   CONJUGATION_SESSION_MODES,
+  CONJUGATION_SESSION_SIZES,
   CONJUGATION_TYPE_FILTERS,
+  type ConjugationMasteredExercise,
+  type ConjugationSessionSize,
   type ConjugationSetupParams,
 } from "./conjugation-types";
 
@@ -20,6 +26,8 @@ export type RawConjugationSearchParams = {
   tense?: RawParam;
   type?: RawParam;
   verb?: RawParam;
+  size?: RawParam;
+  exercise?: RawParam;
 };
 
 const TENSE_CODE_PATTERN = /^[a-z][a-z0-9_]{0,63}$/;
@@ -72,7 +80,44 @@ export function parseConjugationSetupParams(
     if (verbIds.length >= CONJUGATION_MAX_SELECTED_VERBS) break;
   }
 
-  return { mode, tense, type, verbIds };
+  // A default is never written into the result: `size` and `exercise` are
+  // present only when the learner chose something else, so the common value
+  // stays `{ mode, tense, type, verbIds }` and the common URL stays short.
+  const sizeValue = Number(first(raw.size));
+  const size = CONJUGATION_SESSION_SIZES.find(
+    (candidate) => candidate === sizeValue,
+  );
+  const exercise = CONJUGATION_MASTERED_EXERCISES.find(
+    (candidate) => candidate === first(raw.exercise),
+  );
+
+  return {
+    mode,
+    tense,
+    type,
+    verbIds,
+    ...(size !== undefined && size !== DEFAULT_CONJUGATION_SESSION_SIZE
+      ? { size }
+      : {}),
+    ...(exercise !== undefined &&
+    exercise !== DEFAULT_CONJUGATION_MASTERED_EXERCISE
+      ? { exercise }
+      : {}),
+  };
+}
+
+/** How many items one session practices: the learner's choice, or the default. */
+export function resolveSessionSize(
+  params: Pick<ConjugationSetupParams, "size">,
+): ConjugationSessionSize {
+  return params.size ?? DEFAULT_CONJUGATION_SESSION_SIZE;
+}
+
+/** What Mastered items are practiced with: the learner's choice, or the default. */
+export function resolveMasteredExercise(
+  params: Pick<ConjugationSetupParams, "exercise">,
+): ConjugationMasteredExercise {
+  return params.exercise ?? DEFAULT_CONJUGATION_MASTERED_EXERCISE;
 }
 
 /**
@@ -113,6 +158,14 @@ function withParams(path: string, params: ConjugationSetupParams): string {
   if (params.type !== "all") query.set("type", params.type);
   if (params.mode === "specific") {
     for (const verbId of params.verbIds) query.append("verb", verbId);
+  }
+  if (resolveSessionSize(params) !== DEFAULT_CONJUGATION_SESSION_SIZE) {
+    query.set("size", String(resolveSessionSize(params)));
+  }
+  if (
+    resolveMasteredExercise(params) !== DEFAULT_CONJUGATION_MASTERED_EXERCISE
+  ) {
+    query.set("exercise", resolveMasteredExercise(params));
   }
   const queryString = query.toString();
   return queryString ? `${path}?${queryString}` : path;

@@ -4,7 +4,10 @@
  * in `./server.ts` (see that file for why).
  */
 export {
+  CONJUGATION_ANSWER_MAX_LENGTH,
+  CONJUGATION_EXERCISE_LABELS,
   CONJUGATION_LESSON_HREF,
+  CONJUGATION_MASTERED_EXERCISE_LABELS,
   CONJUGATION_MINIMUM_VERB_STAGE,
   CONJUGATION_SESSION_HREF,
   CONJUGATION_SETUP_HREF,
@@ -19,6 +22,16 @@ export {
   parseConjugationSetupParams,
 } from "./conjugation-setup-params";
 export type {
+  ConjugationAnswerResult,
+  ConjugationExerciseCellView,
+  ConjugationExerciseOutcomeView,
+  ConjugationExerciseSessionView,
+  ConjugationExerciseSubmitResult,
+  ConjugationExerciseView,
+  ConjugationSessionStartResult,
+  ConjugationSessionStepView,
+} from "./conjugation-exercise-types";
+export type {
   ConjugationLessonChartRow,
   ConjugationLessonCompletionResult,
   ConjugationLessonEndingRow,
@@ -31,10 +44,17 @@ export type {
   ConjugationLessonStartResult,
   ConjugationLessonStudyView,
 } from "./conjugation-lesson-types";
+export type {
+  VerbGrammarProgressView,
+  VerbGrammarTenseView,
+} from "./conjugation-item-progress";
 export type { RawConjugationSearchParams } from "./conjugation-setup-params";
 export { ALL_TENSES } from "./conjugation-types";
 export type {
   ConjugationClassification,
+  ConjugationExerciseKind,
+  ConjugationMasteredExercise,
+  ConjugationSessionSize,
   ConjugationFilterOptionView,
   ConjugationItemState,
   ConjugationItemView,

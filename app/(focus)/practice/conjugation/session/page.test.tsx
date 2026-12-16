@@ -4,14 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
 const requireUser = vi.hoisted(() => vi.fn());
-const startConjugationLessonSession = vi.hoisted(() => vi.fn());
+const startConjugationSession = vi.hoisted(() => vi.fn());
 const redirect = vi.hoisted(() => vi.fn());
 const mounted = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({ redirect }));
 vi.mock("@/domains/users/server", () => ({ requireUser }));
 vi.mock("@/domains/practice/conjugation/server", () => ({
-  startConjugationLessonSession,
+  startConjugationSession,
 }));
 // The session and the empty state have their own tests; here they only have to
 // show what they were handed.
@@ -30,6 +30,27 @@ vi.mock(
       return (
         <div
           data-testid="session"
+          data-session={props.initial.sessionId}
+          data-setup={props.setupHref}
+          data-address={props.sessionHref}
+        />
+      );
+    },
+  }),
+);
+vi.mock(
+  "@/components/practice/conjugation/exercise/conjugation-exercise-session",
+  () => ({
+    ConjugationExerciseSession: (props: {
+      initial: { sessionId: string };
+      setupHref: string;
+      sessionHref: string;
+    }) => {
+      const firstSession = useRef(props.initial.sessionId);
+      useEffect(() => mounted(firstSession.current), []);
+      return (
+        <div
+          data-testid="exercises"
           data-session={props.initial.sessionId}
           data-setup={props.setupHref}
           data-address={props.sessionHref}
@@ -58,18 +79,19 @@ const SESSION = {
   characterHelpers: [],
   languageCode: "es-MX",
 };
+const EXERCISES = {
+  kind: "exercises",
+  sessionId: "exercises-1",
+  steps: [],
+  characterHelpers: [],
+};
 
 beforeEach(() => {
-  for (const fn of [
-    requireUser,
-    startConjugationLessonSession,
-    redirect,
-    mounted,
-  ]) {
+  for (const fn of [requireUser, startConjugationSession, redirect, mounted]) {
     fn.mockReset();
   }
   requireUser.mockResolvedValue({ id: "user-1", activeLanguageId: "lang-1" });
-  startConjugationLessonSession.mockResolvedValue(SESSION);
+  startConjugationSession.mockResolvedValue(SESSION);
   // Like Next's, `redirect` never returns.
   redirect.mockImplementation((href: string) => {
     throw new Error(`NEXT_REDIRECT ${href}`);
@@ -82,12 +104,12 @@ async function pageFor(searchParams: Record<string, string | string[]> = {}) {
   });
 }
 
-describe("Grammar lesson session page", () => {
+describe("Grammar Practice session page", () => {
   it("builds the session from the signed-in learner's own account, in the language they are learning", async () => {
     render(await pageFor());
 
-    expect(startConjugationLessonSession).toHaveBeenCalledTimes(1);
-    expect(startConjugationLessonSession).toHaveBeenCalledWith({
+    expect(startConjugationSession).toHaveBeenCalledTimes(1);
+    expect(startConjugationSession).toHaveBeenCalledWith({
       userId: "user-1",
       languageId: "lang-1",
       params: { mode: "new", tense: "all", type: "all", verbIds: [] },
@@ -99,7 +121,7 @@ describe("Grammar lesson session page", () => {
       await pageFor({ mode: "specific", type: "irregular", verb: VERB_A }),
     );
 
-    expect(startConjugationLessonSession).toHaveBeenCalledWith(
+    expect(startConjugationSession).toHaveBeenCalledWith(
       expect.objectContaining({
         params: {
           mode: "specific",
@@ -116,7 +138,7 @@ describe("Grammar lesson session page", () => {
       await pageFor({ mode: "bogus", tense: "Not A Tense!", verb: "nope" }),
     );
 
-    expect(startConjugationLessonSession).toHaveBeenCalledWith(
+    expect(startConjugationSession).toHaveBeenCalledWith(
       expect.objectContaining({
         params: { mode: "new", tense: "all", type: "all", verbIds: [] },
       }),
@@ -127,10 +149,10 @@ describe("Grammar lesson session page", () => {
     requireUser.mockRejectedValue(new Error("Not signed in"));
 
     await expect(pageFor()).rejects.toThrow("Not signed in");
-    expect(startConjugationLessonSession).not.toHaveBeenCalled();
+    expect(startConjugationSession).not.toHaveBeenCalled();
   });
 
-  it("shows the lesson, with the way back and the way to start again for the same choice", async () => {
+  it("shows the lesson first, with the way back and the way to start again for the same choice", async () => {
     render(await pageFor({ type: "irregular" }));
 
     const session = screen.getByTestId("session");
@@ -151,7 +173,7 @@ describe("Grammar lesson session page", () => {
     expect(mounted).toHaveBeenCalledTimes(1);
 
     // The same address, visited again after the lesson was finished.
-    startConjugationLessonSession.mockResolvedValue({
+    startConjugationSession.mockResolvedValue({
       ...SESSION,
       sessionId: "session-2",
     });
@@ -165,8 +187,41 @@ describe("Grammar lesson session page", () => {
     );
   });
 
-  it("says there is nothing to teach, and leads back to the same choice", async () => {
-    startConjugationLessonSession.mockResolvedValue({ kind: "empty" });
+  it("runs the session's exercises once no lesson is ahead, with the same way back and way to start again", async () => {
+    startConjugationSession.mockResolvedValue(EXERCISES);
+
+    render(await pageFor({ mode: "review" }));
+
+    const exercises = screen.getByTestId("exercises");
+    expect(exercises).toHaveAttribute("data-session", "exercises-1");
+    expect(exercises).toHaveAttribute(
+      "data-setup",
+      "/practice/conjugation?mode=review",
+    );
+    expect(exercises).toHaveAttribute(
+      "data-address",
+      "/practice/conjugation/session?mode=review",
+    );
+    expect(screen.queryByTestId("session")).not.toBeInTheDocument();
+  });
+
+  it("treats practicing again as a new session, so a finished one's answers are not kept", async () => {
+    startConjugationSession.mockResolvedValue(EXERCISES);
+    const view = render(await pageFor());
+    expect(mounted).toHaveBeenCalledTimes(1);
+
+    startConjugationSession.mockResolvedValue({
+      ...EXERCISES,
+      sessionId: "exercises-2",
+    });
+    view.rerender(await pageFor());
+
+    expect(mounted).toHaveBeenCalledTimes(2);
+    expect(mounted).toHaveBeenLastCalledWith("exercises-2");
+  });
+
+  it("says there is nothing to practice, and leads back to the same choice", async () => {
+    startConjugationSession.mockResolvedValue({ kind: "empty" });
 
     render(await pageFor({ mode: "specific", verb: VERB_A }));
 
@@ -180,7 +235,7 @@ describe("Grammar lesson session page", () => {
   it.each(["locked", "unsupported_language"])(
     "sends a learner Grammar Practice is closed to (%s) to the setup page, which says why",
     async (reason) => {
-      startConjugationLessonSession.mockResolvedValue({
+      startConjugationSession.mockResolvedValue({
         kind: "unavailable",
         reason,
       });
@@ -194,6 +249,6 @@ describe("Grammar lesson session page", () => {
   );
 
   it("has its own title", () => {
-    expect(metadata.title).toBe("Grammar lesson — Polyglot");
+    expect(metadata.title).toBe("Grammar Practice session — Polyglot");
   });
 });

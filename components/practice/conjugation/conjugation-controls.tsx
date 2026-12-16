@@ -57,13 +57,21 @@ export function ConjugationModeNav({
 function FilterGroup({
   label,
   options,
+  caption,
 }: {
   label: string;
   options: readonly ConjugationFilterOptionView[];
+  /** Words shown before the pills, for a choice whose pills do not explain themselves. */
+  caption?: string;
 }) {
   return (
     <nav aria-label={label}>
       <ul className="flex flex-wrap items-center gap-2">
+        {caption ? (
+          <li className="text-sm text-foreground" aria-hidden="true">
+            {caption}
+          </li>
+        ) : null}
         {options.map((option) => (
           <li key={option.value}>
             <Link
@@ -81,13 +89,21 @@ function FilterGroup({
   );
 }
 
-/** Tense and verb-type filters. The tense group is absent until the language has more than one tense. */
+/**
+ * Tense and verb-type filters, how many items a session practices, and — only
+ * when the mode can hold Mastered items — what they are practiced with. The tense
+ * group is absent until the language has more than one tense.
+ */
 export function ConjugationFilters({
   tenseOptions,
   typeOptions,
+  sizeOptions,
+  exerciseOptions,
 }: {
   tenseOptions: readonly ConjugationFilterOptionView[];
   typeOptions: readonly ConjugationFilterOptionView[];
+  sizeOptions: readonly ConjugationFilterOptionView[];
+  exerciseOptions: readonly ConjugationFilterOptionView[];
 }) {
   return (
     <div className="flex flex-col gap-2">
@@ -95,6 +111,14 @@ export function ConjugationFilters({
         <FilterGroup label="Tense" options={tenseOptions} />
       ) : null}
       <FilterGroup label="Verb type" options={typeOptions} />
+      <FilterGroup label="Session size" options={sizeOptions} />
+      {exerciseOptions.length > 0 ? (
+        <FilterGroup
+          label="Practice mastered items with"
+          caption="Mastered items:"
+          options={exerciseOptions}
+        />
+      ) : null}
     </div>
   );
 }

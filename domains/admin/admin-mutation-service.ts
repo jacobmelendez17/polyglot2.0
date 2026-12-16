@@ -35,6 +35,12 @@ import type {
   RestoreConjugationServiceInput,
   SaveConjugationServiceInput,
 } from "./conjugation-content-service";
+import * as conjugationSentences from "./conjugation-sentence-service";
+import type {
+  ConjugationSentenceCommandServiceInput,
+  DeleteConjugationSentenceServiceInput,
+  SaveConjugationSentenceServiceInput,
+} from "./conjugation-sentence-service";
 import * as conjugationLessons from "./conjugation-lesson-service";
 import type {
   ArchiveConjugationLessonServiceInput,
@@ -264,6 +270,54 @@ export async function getConjugationEditor(input: {
   tenseCode?: string;
 }) {
   return conjugationContent.getConjugationEditor(db, input);
+}
+
+/**
+ * Spec 28 — Grammar Practice practice sentences. Writing and deleting are
+ * ordinary admin mutations; approving one (publish) is rate limited as a
+ * publication. Who may run which is the caller's check (`canManageCurriculum` /
+ * `canPublishCurriculum`).
+ */
+export async function saveConjugationSentence(
+  input: SaveConjugationSentenceServiceInput,
+) {
+  await checkRateLimit("admin-mutation", input.actorUserId);
+  return conjugationSentences.saveConjugationSentence(db, input);
+}
+
+export async function publishConjugationSentence(
+  input: ConjugationSentenceCommandServiceInput,
+) {
+  await checkRateLimit("admin-publish", input.actorUserId);
+  return conjugationSentences.publishConjugationSentence(db, input);
+}
+
+export async function archiveConjugationSentence(
+  input: ConjugationSentenceCommandServiceInput,
+) {
+  await checkRateLimit("admin-mutation", input.actorUserId);
+  return conjugationSentences.archiveConjugationSentence(db, input);
+}
+
+export async function restoreConjugationSentence(
+  input: ConjugationSentenceCommandServiceInput,
+) {
+  await checkRateLimit("admin-mutation", input.actorUserId);
+  return conjugationSentences.restoreConjugationSentence(db, input);
+}
+
+export async function deleteConjugationSentence(
+  input: DeleteConjugationSentenceServiceInput,
+) {
+  await checkRateLimit("admin-mutation", input.actorUserId);
+  return conjugationSentences.deleteConjugationSentence(db, input);
+}
+
+export async function getConjugationSentenceEditor(input: {
+  learningItemId: string;
+  tenseCode?: string;
+}) {
+  return conjugationSentences.getConjugationSentenceEditor(db, input);
 }
 
 export async function getConjugationCoverage(input: ConjugationCoverageInput) {

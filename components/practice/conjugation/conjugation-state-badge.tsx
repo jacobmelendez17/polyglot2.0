@@ -2,6 +2,7 @@ import {
   CircleCheck,
   CircleDashed,
   Clock,
+  Hourglass,
   Lock,
   RotateCcw,
   Sparkles,
@@ -51,6 +52,11 @@ const STATE_PRESENTATION: Record<
     label: "Scheduled",
     Icon: Clock,
     className: "bg-secondary text-secondary-foreground",
+  },
+  waiting: {
+    label: "Content not available yet",
+    Icon: Hourglass,
+    className: "border border-border bg-secondary text-secondary-foreground",
   },
   mastered: {
     label: "Mastered",

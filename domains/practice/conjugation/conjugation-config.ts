@@ -2,7 +2,10 @@ import { SRS_STAGE_LABELS } from "@/domains/srs";
 import type { SrsStage } from "@/domains/srs";
 
 import type {
+  ConjugationExerciseKind,
+  ConjugationMasteredExercise,
   ConjugationSessionMode,
+  ConjugationSessionSize,
   ConjugationStage,
 } from "./conjugation-types";
 
@@ -68,17 +71,53 @@ export const CONJUGATION_MODE_DEFINITIONS: Record<
 };
 
 /**
- * How a stage is worded to a learner. These are the words spec 28 itself uses
- * in its examples (§6, §15.2, §18), kept in one place so they can be replaced
- * wholesale: the learner-facing stage names, and any language-specific labels,
- * are still an open decision (§23, "Stage labels"). Treat them as provisional.
+ * How a stage is worded to a learner (spec 28 §23 "Stage labels", owner
+ * decision 2026-12-15): the stage number and the exercise it asks for, the same
+ * for every language. Kept in one place so the words can be changed wholesale.
  */
 export const CONJUGATION_STAGE_LABELS: Record<ConjugationStage, string> = {
-  stage_1: "Stage 1",
-  stage_2: "Stage 2",
-  stage_3: "Stage 3",
+  stage_1: "Stage 1 · Chart",
+  stage_2: "Stage 2 · Simple sentences",
+  stage_3: "Stage 3 · Complex sentences",
   mastered: "Mastered",
 };
+
+/** The exercises by name, for a step in a session and for the Mastered choice. */
+export const CONJUGATION_EXERCISE_LABELS: Record<
+  ConjugationExerciseKind,
+  string
+> = {
+  chart: "Conjugation chart",
+  simple: "Simple sentences",
+  complex: "Complex sentences",
+};
+
+export const CONJUGATION_MASTERED_EXERCISE_LABELS: Record<
+  ConjugationMasteredExercise,
+  string
+> = {
+  chart: "Chart",
+  simple: "Simple sentences",
+  complex: "Complex sentences",
+  all: "All three",
+};
+
+/** Items per session when the URL says nothing (spec 28 §23 "Session size", owner decision 2026-12-15). */
+export const DEFAULT_CONJUGATION_SESSION_SIZE: ConjugationSessionSize = 10;
+
+/** What Mastered items are practiced with when the learner has not chosen: the quickest of the three. */
+export const DEFAULT_CONJUGATION_MASTERED_EXERCISE: ConjugationMasteredExercise =
+  "chart";
+
+/**
+ * How long an exercise left halfway keeps its answers. Come back inside a day
+ * and it carries on where it stopped; after that it starts again, so a stale
+ * half-finished exercise cannot haunt an item for weeks.
+ */
+export const CONJUGATION_ATTEMPT_RESUME_MS = 24 * 60 * 60 * 1000;
+
+/** The longest answer one cell takes. A conjugated form is a word or two; this only bounds a hostile payload. */
+export const CONJUGATION_ANSWER_MAX_LENGTH = 200;
 
 const NUMBER_WORDS = [
   "zero",

@@ -1,4 +1,11 @@
-import { index, pgEnum, pgTable, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  index,
+  pgEnum,
+  pgTable,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 import { languages } from "./languages";
 import { users } from "./users";
@@ -24,8 +31,11 @@ export const practiceTypeEnum = pgEnum("practice_type", [
  * so it can never affect curriculum progress (code-standards.md's Practice
  * Standards). Skill progression, when it is specified, gets its own tables.
  *
- * Rows are written by each practice's own completion flow, not by the hub —
- * no writer exists until the first practice ships.
+ * Rows are written by each practice's own completion flow, not by the hub.
+ * Grammar Practice writes one when a session reaches its summary (spec 28
+ * Unit 7); `source_session_id` is that session's id, so a summary that is
+ * submitted twice is one row. Other practices leave it null, and a null never
+ * collides.
  */
 export const practiceSessions = pgTable(
   "practice_sessions",
@@ -39,6 +49,7 @@ export const practiceSessions = pgTable(
       .references(() => languages.id, { onDelete: "restrict" }),
     practiceType: practiceTypeEnum("practice_type").notNull(),
     completedAt: timestamp("completed_at", { withTimezone: true }).notNull(),
+    sourceSessionId: uuid("source_session_id"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -50,6 +61,10 @@ export const practiceSessions = pgTable(
       t.userId,
       t.languageId,
       t.completedAt,
+    ),
+    uniqueIndex("practice_sessions_user_source_session_key").on(
+      t.userId,
+      t.sourceSessionId,
     ),
   ],
 );

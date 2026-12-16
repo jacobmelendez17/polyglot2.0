@@ -16,6 +16,7 @@ const STAT_STATES = [
   { state: "new", key: "newCount" },
   { state: "reviewable", key: "reviewCount" },
   { state: "scheduled", key: "scheduledCount" },
+  { state: "waiting", key: "waitingCount" },
   { state: "mastered", key: "masteredCount" },
   { state: "locked", key: "lockedCount" },
 ] as const;
@@ -71,8 +72,13 @@ export function ConjugationOverview({
             Conjugation progress
           </h3>
 
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-            {STAT_STATES.map(({ state, key }) => (
+          <dl
+            className={`grid grid-cols-2 gap-3 ${overview.waitingCount > 0 ? "sm:grid-cols-3" : "sm:grid-cols-5"}`}
+          >
+            {STAT_STATES.filter(
+              // Waiting is an edge, not a standing: shown only while something is.
+              ({ key }) => key !== "waitingCount" || overview.waitingCount > 0,
+            ).map(({ state, key }) => (
               <div key={state} className="flex flex-col items-start gap-1">
                 <dt>
                   <ConjugationStateBadge state={state} />

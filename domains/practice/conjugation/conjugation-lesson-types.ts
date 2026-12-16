@@ -104,7 +104,9 @@ export type ConjugationLessonCompletionResult = {
   alreadyCompleted: boolean;
   /** Lessons still waiting in the same session settings. */
   remainingLessonCount: number;
-  /** The session to continue with, or `null` when no lesson is left. */
+  /** What the session goes on to: another lesson, the exercises once the lessons are done, or nothing. */
+  nextStep: "lesson" | "exercises" | null;
+  /** The session to continue with, or `null` when nothing is left to do. */
   nextHref: string | null;
 };
 

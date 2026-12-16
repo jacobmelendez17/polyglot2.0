@@ -2,7 +2,9 @@ import { z } from "zod";
 
 import { CONJUGATION_MAX_SELECTED_VERBS } from "./conjugation-config";
 import {
+  CONJUGATION_MASTERED_EXERCISES,
   CONJUGATION_SESSION_MODES,
+  CONJUGATION_SESSION_SIZES,
   CONJUGATION_TYPE_FILTERS,
 } from "./conjugation-types";
 
@@ -32,6 +34,14 @@ const setupParamsSchema = z.object({
   verbIds: z
     .array(z.string().min(1).max(64))
     .max(CONJUGATION_MAX_SELECTED_VERBS),
+  size: z
+    .number()
+    .refine((value) =>
+      (CONJUGATION_SESSION_SIZES as readonly number[]).includes(value),
+    )
+    .transform((value) => value as (typeof CONJUGATION_SESSION_SIZES)[number])
+    .optional(),
+  exercise: z.enum(CONJUGATION_MASTERED_EXERCISES).optional(),
 });
 
 const quizQuestionSchema = z.object({

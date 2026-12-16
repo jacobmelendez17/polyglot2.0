@@ -14,6 +14,7 @@ export {
   resetContentTypeReviews,
   resetDismissedWarnings,
   resetEntireAccount,
+  resetGrammarPractice,
   resetToLevel,
   setManualStreak,
 } from "./binding";
@@ -26,6 +27,7 @@ export type {
   SetManualStreakInput,
 } from "./streak-service";
 export type { ResetDismissedWarningsInput } from "./notices-service";
+export type { ResetGrammarPracticeInput } from "./grammar-practice-reset-service";
 export type { ResetEntireAccountInput } from "./account-reset-service";
 export type {
   AccountDeletionStatus,

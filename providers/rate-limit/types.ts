@@ -8,6 +8,7 @@ export type RateLimitPolicyName =
   | "sandbox-mutation"
   | "deck-mutation"
   | "deck-practice-answer"
+  | "conjugation-exercise"
   | "onboarding-complete"
   | "curriculum-preference"
   | "account-settings"

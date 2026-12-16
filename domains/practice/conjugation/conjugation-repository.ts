@@ -212,6 +212,23 @@ export async function getVerbCandidate(
 }
 
 /**
+ * The language a learning item belongs to, or `null` when there is no such
+ * item. The item page knows an item by its id alone, and Grammar Practice
+ * standing is per language.
+ */
+export async function getItemLanguageId(
+  db: DbClient,
+  learningItemId: string,
+): Promise<string | null> {
+  const [row] = await db
+    .select({ languageId: learningItems.languageId })
+    .from(learningItems)
+    .where(eq(learningItems.id, learningItemId))
+    .limit(1);
+  return row?.languageId ?? null;
+}
+
+/**
  * Every lesson this learner has completed in the language, whatever has become
  * of the lesson since (published, archived, even withdrawn): a completion is a
  * fact about the learner. Bounded by what exists to complete — a few shared

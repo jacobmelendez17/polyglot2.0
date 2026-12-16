@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   foreignKey,
   index,
@@ -11,6 +12,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -400,6 +402,237 @@ export const userConjugationLessonCompletions = pgTable(
     index("user_conjugation_lesson_completions_user_language_idx").on(
       t.userId,
       t.languageId,
+    ),
+  ],
+);
+
+/**
+ * Which exercise a stage asks for (spec 28 §9): the chart for Stage 1, simple
+ * sentences for Stage 2, complex sentences for Stage 3. A Mastered item is only
+ * ever practiced as a supplemental exercise, and the learner picks which. The
+ * two sentence kinds also say what an authored sentence is.
+ */
+export const conjugationExerciseKindEnum = pgEnum("conjugation_exercise_kind", [
+  "chart",
+  "simple",
+  "complex",
+]);
+export type ConjugationExerciseKind =
+  (typeof conjugationExerciseKindEnum.enumValues)[number];
+
+/** Whether an exercise is still being answered. A finished one has changed the learner's stage once, and never changes it again. */
+export const conjugationAttemptStatusEnum = pgEnum(
+  "conjugation_attempt_status",
+  ["in_progress", "finished"],
+);
+export type ConjugationAttemptStatus =
+  (typeof conjugationAttemptStatusEnum.enumValues)[number];
+
+/**
+ * One authored practice sentence (spec 28 §9, §16): one subject's sentence for
+ * one verb and tense, with a single blank (`___`) the learner fills with the
+ * conjugated form. It is official content, owned by an administrator, and it
+ * carries no learner state.
+ *
+ * `kind` says which stage uses it — `simple` for Stage 2, `complex` for Stage
+ * 3. A stage is practiceable once every subject the language requires has a
+ * published sentence of that kind (the reader checks; the table does not force
+ * six rows to exist at once, so a set can be built up while it is `pending`).
+ *
+ * `available_from_level` is the level number from which a learner may be given
+ * the sentence — by default the verb's own level — so a sentence can lean on
+ * vocabulary the learner has not met yet without being shown too early.
+ *
+ * `status` reuses the curriculum publication enum and defaults to `pending`:
+ * nothing is learner-visible until an Admin publishes it. `version` moves on
+ * every change and is the Admin editor's concurrency token.
+ */
+export const conjugationSentences = pgTable(
+  "conjugation_sentences",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    learningItemId: uuid("learning_item_id").notNull(),
+    languageId: uuid("language_id").notNull(),
+    tenseCode: text("tense_code").notNull(),
+    subjectCode: text("subject_code").notNull(),
+    kind: conjugationExerciseKindEnum("kind").notNull(),
+    status: curriculumStatusEnum("status").notNull().default("pending"),
+    /** The sentence with its one blank written `___`. */
+    text: text("text").notNull(),
+    /** What the sentence means, in the learner's own language. */
+    translation: text("translation").notNull(),
+    /** The conjugated form that fills the blank. */
+    answer: text("answer").notNull(),
+    /** Other forms an administrator accepts for the blank, in the order entered. */
+    acceptedVariations: text("accepted_variations")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    availableFromLevel: integer("available_from_level").notNull(),
+    version: integer("version").notNull().default(1),
+    ...timestamps(),
+  },
+  (t) => [
+    foreignKey({
+      name: "conjugation_sentences_learning_item_language_fk",
+      columns: [t.learningItemId, t.languageId],
+      foreignColumns: [learningItems.id, learningItems.languageId],
+    }).onDelete("restrict"),
+    // The learner read: one verb's sentences for a tense and kind. Also serves the Admin list for a verb.
+    index("conjugation_sentences_lookup_idx").on(
+      t.languageId,
+      t.learningItemId,
+      t.tenseCode,
+      t.kind,
+    ),
+    check(
+      "conjugation_sentences_kind_is_sentence",
+      sql`${t.kind} in ('simple', 'complex')`,
+    ),
+    check(
+      "conjugation_sentences_tense_code_not_blank",
+      sql`length(btrim(${t.tenseCode})) > 0`,
+    ),
+    check(
+      "conjugation_sentences_subject_code_not_blank",
+      sql`length(btrim(${t.subjectCode})) > 0`,
+    ),
+    check(
+      "conjugation_sentences_text_not_blank",
+      sql`length(btrim(${t.text})) > 0`,
+    ),
+    check(
+      "conjugation_sentences_translation_not_blank",
+      sql`length(btrim(${t.translation})) > 0`,
+    ),
+    check(
+      "conjugation_sentences_answer_not_blank",
+      sql`length(btrim(${t.answer})) > 0`,
+    ),
+    check(
+      "conjugation_sentences_available_from_level_positive",
+      sql`${t.availableFromLevel} > 0`,
+    ),
+    check("conjugation_sentences_version_positive", sql`${t.version} > 0`),
+  ],
+);
+
+/**
+ * One learner's go at one exercise — the chart for a verb and tense, or one
+ * set of six sentences (spec 28 §9). It is the record the session works from,
+ * so nothing about the exercise's progress lives in the browser: the answers
+ * are rows (see `user_conjugation_answers`) and the state of the exercise is
+ * worked out from them.
+ *
+ * An attempt changes the learner's stage **once**, when its last answer is
+ * right: `is_clean`, `stage_after` and `next_review_at` are written then, in
+ * the same transaction as the progress row, and the attempt is `finished`.
+ * Leaving halfway leaves it `in_progress` with its answers kept, to be picked
+ * up within a day; after that the exercise starts again.
+ *
+ * A **supplemental** attempt is practice of a Mastered item: it never writes a
+ * progress row, so a mistake can never take mastery away.
+ *
+ * `prompts` is set for a sentence exercise only: which sentence was given for
+ * each subject, fixed when the attempt began so a resumed exercise asks the
+ * same six, and read next time to avoid giving the same one again.
+ *
+ * At most one attempt per learner, verb and tense is open at a time, by the
+ * partial unique index, not by a convention.
+ */
+export const userConjugationAttempts = pgTable(
+  "user_conjugation_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    learningItemId: uuid("learning_item_id").notNull(),
+    languageId: uuid("language_id").notNull(),
+    tenseCode: text("tense_code").notNull(),
+    kind: conjugationExerciseKindEnum("kind").notNull(),
+    isSupplemental: boolean("is_supplemental").notNull().default(false),
+    /** The stage this exercise was for: `stage_1` for a new item's first chart, `mastered` for a supplemental one. */
+    stageBefore: conjugationStageEnum("stage_before").notNull(),
+    status: conjugationAttemptStatusEnum("status")
+      .notNull()
+      .default("in_progress"),
+    prompts: jsonb("prompts"),
+    /** Finished only: every subject was right on the first try. */
+    isClean: boolean("is_clean"),
+    /** Finished and graded only: where the item went. Null for a supplemental attempt, which moves nothing. */
+    stageAfter: conjugationStageEnum("stage_after"),
+    nextReviewAt: timestamp("next_review_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    ...timestamps(),
+  },
+  (t) => [
+    foreignKey({
+      name: "user_conjugation_attempts_learning_item_language_fk",
+      columns: [t.learningItemId, t.languageId],
+      foreignColumns: [learningItems.id, learningItems.languageId],
+    }).onDelete("restrict"),
+    uniqueIndex("user_conjugation_attempts_open_key")
+      .on(t.userId, t.learningItemId, t.tenseCode)
+      .where(sql`${t.status} = 'in_progress'`),
+    // The item page's statistics and the "not the one shown last time" read.
+    index("user_conjugation_attempts_user_item_idx").on(
+      t.userId,
+      t.learningItemId,
+      t.tenseCode,
+      t.createdAt,
+    ),
+    check(
+      "user_conjugation_attempts_prompts_is_array",
+      sql`${t.prompts} is null or jsonb_typeof(${t.prompts}) = 'array'`,
+    ),
+    check(
+      "user_conjugation_attempts_finished_consistent",
+      sql`(${t.status} = 'finished') = (${t.finishedAt} is not null and ${t.isClean} is not null)`,
+    ),
+  ],
+);
+
+/**
+ * One typed answer in an attempt. The first answer for a subject is its first
+ * try, and the first try alone decides whether the exercise was clean — so a
+ * later correction is a new row and never rewrites what happened first.
+ *
+ * `sequence` orders the answers within the attempt and is assigned under the
+ * attempt's row lock; `(attempt, subject, try)` is unique, which is what makes
+ * a double-submitted answer record once. The answer a learner typed is stored
+ * so the item page can show where they slip; it is never logged.
+ */
+export const userConjugationAnswers = pgTable(
+  "user_conjugation_answers",
+  {
+    attemptId: uuid("attempt_id")
+      .notNull()
+      .references(() => userConjugationAttempts.id, { onDelete: "cascade" }),
+    sequence: integer("sequence").notNull(),
+    subjectCode: text("subject_code").notNull(),
+    tryNumber: integer("try_number").notNull(),
+    answer: text("answer").notNull(),
+    isCorrect: boolean("is_correct").notNull(),
+    answeredAt: timestamp("answered_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    primaryKey({
+      name: "user_conjugation_answers_pkey",
+      columns: [t.attemptId, t.sequence],
+    }),
+    unique("user_conjugation_answers_try_key").on(
+      t.attemptId,
+      t.subjectCode,
+      t.tryNumber,
+    ),
+    check("user_conjugation_answers_sequence_positive", sql`${t.sequence} > 0`),
+    check("user_conjugation_answers_try_positive", sql`${t.tryNumber} > 0`),
+    check(
+      "user_conjugation_answers_answer_length",
+      sql`length(${t.answer}) <= 200`,
     ),
   ],
 );

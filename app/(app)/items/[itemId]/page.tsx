@@ -12,6 +12,7 @@ import {
   getLearningItem,
 } from "@/domains/curriculum/server";
 import { getVocabularyMappingView } from "@/domains/lexicon/server";
+import { getVerbGrammarProgress } from "@/domains/practice/conjugation/server";
 import { requireUser } from "@/domains/users/server";
 
 type ItemDetailPageProps = {
@@ -74,9 +75,16 @@ export default async function ItemDetailPage({ params }: ItemDetailPageProps) {
     notFound();
   }
 
-  const adminSlots = canManageCurriculum(user)
-    ? await buildAdminSlots(itemId, data.status, data.source.type)
-    : undefined;
+  // A verb also shows its Grammar Practice progress (spec 28 §18). Only a
+  // vocabulary item can be a verb, so grammar points skip the read entirely.
+  const [adminSlots, grammarProgress] = await Promise.all([
+    canManageCurriculum(user)
+      ? buildAdminSlots(itemId, data.status, data.source.type)
+      : undefined,
+    data.source.type === "vocabulary"
+      ? getVerbGrammarProgress({ userId: user.id, learningItemId: itemId })
+      : null,
+  ]);
 
   return (
     <ItemDetailLayout
@@ -86,6 +94,7 @@ export default async function ItemDetailPage({ params }: ItemDetailPageProps) {
       mode="page"
       status={data.status}
       progress={data.progress}
+      grammarProgress={grammarProgress}
       levelUnlockedAt={data.levelUnlockedAt}
       timeZone={user.timezone}
       // Server time, not the browser's: `architecture.md` requires

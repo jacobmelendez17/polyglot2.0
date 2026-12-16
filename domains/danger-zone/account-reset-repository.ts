@@ -20,6 +20,11 @@ import {
   userVacationPeriods,
 } from "@/db/schema";
 
+import {
+  deleteGrammarPracticeData,
+  deletePracticeSessionHistory,
+} from "./grammar-practice-reset-repository";
+
 /**
  * Every table Reset Entire Account clears, one row per table here (spec
  * 20's own "Remove/reset" list, cross-checked against this codebase's real
@@ -32,6 +37,12 @@ import {
  * broader than the existing development-only reset progress operation"
  * calls for a genuinely new, bespoke operation rather than stitching
  * together mismatched existing ones.
+ *
+ * Grammar Practice (spec 28) goes through its own repository, for every
+ * language: completed lessons, stages and review dates, exercises and their
+ * answers. So does the Practice activity log, which Reset Entire Account — and
+ * only it — clears, because a fresh account has never practiced. The Settings
+ * "Reset Grammar Practice" keeps that log.
  *
  * `deck_items` needs no entry of its own — its foreign key to `decks`
  * cascades (`db/schema/decks.ts`), so deleting a learner's personal decks
@@ -75,6 +86,8 @@ export async function deleteAllLearnerApplicationData(
   await db
     .delete(userSentenceGhostProgress)
     .where(eq(userSentenceGhostProgress.userId, userId));
+  await deleteGrammarPracticeData(db, { userId });
+  await deletePracticeSessionHistory(db, userId);
   await db.delete(userItemProgress).where(eq(userItemProgress.userId, userId));
   await db
     .delete(userLevelProgress)

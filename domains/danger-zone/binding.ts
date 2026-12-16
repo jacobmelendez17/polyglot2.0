@@ -14,6 +14,8 @@ import type {
 } from "./account-deletion-service";
 import * as accountResetService from "./account-reset-service";
 import type { ResetEntireAccountInput } from "./account-reset-service";
+import * as grammarPracticeResetService from "./grammar-practice-reset-service";
+import type { ResetGrammarPracticeInput } from "./grammar-practice-reset-service";
 import * as noticesService from "./notices-service";
 import type { ResetDismissedWarningsInput } from "./notices-service";
 import * as resetService from "./reset-service";
@@ -62,6 +64,13 @@ export async function resetToLevel(
 ): Promise<ContentTypeResetResult> {
   await checkDangerZoneRateLimit(input.userId);
   return resetService.resetToLevel(db, input);
+}
+
+export async function resetGrammarPractice(
+  input: ResetGrammarPracticeInput,
+): Promise<{ affectedItemCount: number }> {
+  await checkDangerZoneRateLimit(input.userId);
+  return grammarPracticeResetService.resetGrammarPractice(db, input);
 }
 
 export async function setManualStreak(

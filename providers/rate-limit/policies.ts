@@ -85,6 +85,17 @@ export const RATE_LIMIT_POLICIES: Record<RateLimitPolicyName, RateLimitPolicy> =
       maxRequests: 60,
       failOpen: false,
     },
+    // Spec 28 Units 5-7 — beginning a Grammar Practice exercise, submitting
+    // answers to it, and logging a finished session. Sized like "review-submit":
+    // a chart is checked a handful of answers at a time and a sentence exercise
+    // one answer at a time, at keyboard speed. Fails closed like every other
+    // progress-affecting write; an answer refused while the limiter is
+    // unreachable is simply asked again, and nothing is lost.
+    "conjugation-exercise": {
+      windowSeconds: 60,
+      maxRequests: 60,
+      failOpen: false,
+    },
     // Spec 15 — finishing onboarding. A learner does this once, so the limit
     // only needs to be generous enough to absorb a double-click and a retry.
     // Fails closed like every other policy here; the underlying write is

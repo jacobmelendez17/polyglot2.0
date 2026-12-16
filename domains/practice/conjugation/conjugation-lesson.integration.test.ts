@@ -21,6 +21,7 @@ import {
   submitConjugationLessonAnswer,
 } from "./conjugation-lesson-service";
 import type { ConjugationLessonQuizResult } from "./conjugation-lesson-types";
+import { buildConjugationSessionHref } from "./conjugation-setup-params";
 import {
   HABLAR_FORMS,
   PUBLISHABLE_LESSON_CONTENT,
@@ -196,12 +197,15 @@ describe("a shared lesson, from the study screen to the record", () => {
 
       const done = await complete(w, quiz.token);
 
+      // No lesson is left, and hablar's chart is waiting: the session goes on
+      // to its exercises (spec 28 Unit 5).
       expect(done).toEqual({
         title: "Regular -AR verbs · Present indicative",
         accuracy: 100,
         alreadyCompleted: false,
         remainingLessonCount: 0,
-        nextHref: null,
+        nextStep: "exercises",
+        nextHref: buildConjugationSessionHref(PARAMS),
       });
       expect(await completions(w)).toEqual([
         expect.objectContaining({ lessonId, languageId: w.languageId }),
