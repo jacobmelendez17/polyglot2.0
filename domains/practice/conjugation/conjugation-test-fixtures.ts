@@ -329,6 +329,7 @@ export async function createConjugation(
     status = "published",
     subjectCodes,
     forms = {},
+    acceptedVariations = {},
   }: {
     languageId: string;
     learningItemId: string;
@@ -337,6 +338,8 @@ export async function createConjugation(
     status?: CurriculumStatus;
     subjectCodes?: readonly string[];
     forms?: Readonly<Record<string, string>>;
+    /** Other approved answers, by subject code. */
+    acceptedVariations?: Readonly<Record<string, readonly string[]>>;
   },
 ): Promise<string> {
   const codes =
@@ -353,6 +356,7 @@ export async function createConjugation(
         subjectCode,
         form: forms[subjectCode] ?? `${subjectCode}-form`,
         origin: "authored" as const,
+        acceptedVariations: [...(acceptedVariations[subjectCode] ?? [])],
       })),
     );
   }
@@ -583,6 +587,7 @@ export async function createSentenceSet(
     learningItemId,
     kind,
     forms,
+    acceptedVariations = {},
     status = "published",
     availableFromLevel = 1,
     tenseCode = "present_indicative",
@@ -591,6 +596,8 @@ export async function createSentenceSet(
     learningItemId: string;
     kind: "simple" | "complex";
     forms: Readonly<Record<string, string>>;
+    /** Other approved answers, by subject code. */
+    acceptedVariations?: Readonly<Record<string, readonly string[]>>;
     status?: CurriculumStatus;
     availableFromLevel?: number;
     tenseCode?: string;
@@ -607,6 +614,7 @@ export async function createSentenceSet(
         kind,
         status,
         answer: forms[subject.code] ?? `${subject.code}-form`,
+        acceptedVariations: acceptedVariations[subject.code] ?? [],
         availableFromLevel,
       }),
     );

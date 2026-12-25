@@ -71,7 +71,17 @@ type World = Awaited<ReturnType<typeof world>>;
  * A Spanish learner with seven qualifying verbs (the unlock), the -AR lesson
  * already completed, and `hablar` ready for its first chart.
  */
-async function world(tx: TestTx, { lessonDone = true } = {}) {
+async function world(
+  tx: TestTx,
+  {
+    lessonDone = true,
+    chartVariations = {},
+  }: {
+    lessonDone?: boolean;
+    /** Other answers approved for `hablar`'s chart cells, by subject code. */
+    chartVariations?: Readonly<Record<string, readonly string[]>>;
+  } = {},
+) {
   const languageId = await ensureSpanish(tx);
   const userId = await createLearner(tx, languageId);
   const level = await createLevel(tx, { languageId, unlockedFor: [userId] });
@@ -98,6 +108,7 @@ async function world(tx: TestTx, { lessonDone = true } = {}) {
     languageId,
     learningItemId: hablarId,
     forms: HABLAR_FORMS,
+    acceptedVariations: chartVariations,
   });
 
   return {
@@ -297,6 +308,22 @@ describe("a chart exercise", () => {
         result.results.map((entry) => [entry.subjectCode, entry.isCorrect]),
       );
       expect(byCode).toMatchObject({ yo: false, tu: false, el: true });
+    });
+  });
+
+  it("accepts an answer an Admin approved as a variation — for that subject only", async () => {
+    await withTestTransaction(async (tx) => {
+      const w = await world(tx, { chartVariations: { tu: ["hablás"] } });
+      const view = await startFor(w);
+      const result = await submit(
+        w,
+        view.attemptId,
+        firstTries(HABLAR_FORMS, { tu: "hablás", yo: "hablás" }),
+      );
+      const byCode = Object.fromEntries(
+        result.results.map((entry) => [entry.subjectCode, entry.isCorrect]),
+      );
+      expect(byCode).toMatchObject({ tu: true, yo: false });
     });
   });
 
@@ -604,6 +631,29 @@ describe("sentence exercises", () => {
     });
   });
 
+  it("accepts a variation an Admin approved for a sentence: typing it first time keeps the exercise clean", async () => {
+    await withTestTransaction(async (tx) => {
+      const w = await world(tx);
+      await dueAtStage(w, "stage_2");
+      await createSentenceSet(tx, {
+        languageId: w.languageId,
+        learningItemId: w.hablarId,
+        kind: "simple",
+        forms: HABLAR_FORMS,
+        acceptedVariations: { tu: ["hablás"] },
+      });
+
+      const view = await startFor(w);
+      const result = await submit(
+        w,
+        view.attemptId,
+        firstTries(HABLAR_FORMS, { tu: "hablás" }),
+      );
+      expect(result.exercise.outcome).toMatchObject({ isClean: true });
+      expect(await progressOf(w)).toMatchObject({ stage: "stage_3" });
+    });
+  });
+
   it("a miss at Stage 3 drops the item to Stage 2 in 8 hours; a clean Stage 3 masters it", async () => {
     await withTestTransaction(async (tx) => {
       const w = await world(tx);
@@ -648,6 +698,48 @@ describe("sentence exercises", () => {
       expect(await progressOf(w)).toMatchObject({
         stage: "mastered",
         nextReviewAt: null,
+      });
+    });
+  });
+
+  it("never moves an item off Mastered, even by an exercise that was already open when it was mastered", async () => {
+    await withTestTransaction(async (tx) => {
+      const w = await world(tx);
+      await dueAtStage(w, "stage_3");
+      await createSentenceSet(tx, {
+        languageId: w.languageId,
+        learningItemId: w.hablarId,
+        kind: "complex",
+        forms: HABLAR_FORMS,
+      });
+      const open = await startFor(w);
+
+      // Meanwhile the item becomes Mastered (set directly: this is the guard's
+      // job, whatever way it happened).
+      await tx
+        .update(userConjugationProgress)
+        .set({ stage: "mastered", nextReviewAt: null })
+        .where(eq(userConjugationProgress.userId, w.userId));
+
+      // A first-try miss, corrected: on its own it drops a Stage 3 item to Stage 2.
+      await submit(
+        w,
+        open.attemptId,
+        firstTries(HABLAR_FORMS, { yo: "hablé" }),
+      );
+      await submit(w, open.attemptId, [
+        { subjectCode: "yo", tryNumber: 2, answer: "hablo" },
+      ]);
+
+      expect(await progressOf(w)).toMatchObject({
+        stage: "mastered",
+        nextReviewAt: null,
+      });
+      const [attempt] = await attemptsOf(w);
+      expect(attempt).toMatchObject({
+        status: "finished",
+        isClean: false,
+        stageAfter: null,
       });
     });
   });
@@ -843,7 +935,7 @@ describe("a verb's item page", () => {
 });
 
 describe("Vacation Mode", () => {
-  it("shifts a review date by the vacation, restarts a wait begun during it, and leaves mastery and the anchor alone", async () => {
+  it("shifts a review date by the vacation, restarts a wait begun during it, and leaves mastery, the anchor and everyone else's dates alone", async () => {
     await withTestTransaction(async (tx) => {
       const w = await world(tx);
       const vacationStart = new Date("2026-12-01T00:00:00.000Z");
@@ -880,6 +972,14 @@ describe("Vacation Mode", () => {
           ...row,
         })),
       );
+      // Someone not on vacation, with exactly the date the first row has.
+      const bystander = await createLearner(tx, w.languageId);
+      await tx.insert(userConjugationProgress).values({
+        userId: bystander,
+        languageId: w.languageId,
+        learningItemId: w.hablarId,
+        ...rows[0]!,
+      });
 
       await applyConjugationVacationSchedulingAdjustment(
         tx,
@@ -906,6 +1006,12 @@ describe("Vacation Mode", () => {
       for (const row of rows) {
         expect(after.get(row.tenseCode)?.updatedAt).toEqual(row.updatedAt);
       }
+
+      const [other] = await tx
+        .select()
+        .from(userConjugationProgress)
+        .where(eq(userConjugationProgress.userId, bystander));
+      expect(other?.nextReviewAt).toEqual(rows[0]!.nextReviewAt);
     });
   });
 });
